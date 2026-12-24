@@ -726,6 +726,10 @@
             <i data-lucide="download" class="w-3.5 h-3.5"></i>
             <span class="hidden md:inline" data-i18n="exportBtn">تصدير</span>
           </button>
+          <button type="button" data-nav="prices" id="navPrices" class="rounded-lg px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 transition hover:brightness-110 shadow-sm" style="background: linear-gradient(135deg, #7c3aed, #4f46e5); color:#fff; border:1px solid rgba(255,255,255,0.2);">
+            <i data-lucide="tag" class="w-3.5 h-3.5"></i>
+            <span data-i18n="navPrices">الأسعار</span>
+          </button>
           <button id="langToggleBtn" type="button" class="btn-secondary rounded-lg px-2.5 py-1.5 text-xs font-semibold">EN</button>
           <button id="themeToggleBtn" type="button" class="btn-secondary rounded-lg p-1.5" aria-label="Toggle theme">
             <i data-lucide="moon" class="w-4 h-4"></i>
@@ -1055,6 +1059,72 @@
           <div id="depositsEmpty" class="hidden py-12 text-center text-xs" style="color: var(--text-muted);" data-i18n="depositsEmpty">
             لا توجد عرابين مسجلة حالياً. اضغط "إضافة عربون جديد" للبدء.
           </div>
+        </div>
+      </section>
+
+      <!-- ================= PRICES PAGE (الأسعار) ================= -->
+      <section id="pricesSection" class="hidden space-y-4 view-animate">
+        <div class="inner-page-banner flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button type="button" data-nav="home" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              <span data-i18n="backHome">رجوع للرئيسية</span>
+            </button>
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold leading-tight" data-i18n="pricesTitle">جدول الأسعار الرسمي (Renew & Upgrade)</h2>
+              <p class="text-xs" style="color: var(--text-muted);" data-i18n="pricesDesc">الأسعار قبل وبعد الخصم مع نسبة ومبلغ الخصم ومدة الدراسة بناءً على 12 حصة شهرياً.</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="priceCountrySelect" class="text-xs font-bold" style="color:var(--text-secondary);" data-i18n="countryLabel">الدولة:</label>
+            <select id="priceCountrySelect" class="input rounded-xl px-3 py-2 text-xs font-bold cursor-pointer">
+              <option value="SAR">🇸🇦 السعودية (SAR)</option>
+              <option value="QAR">🇶🇦 قطر (QAR)</option>
+              <option value="BHD">🇧🇭 البحرين (BHD)</option>
+              <option value="AED">🇦🇪 الإمارات (AED)</option>
+              <option value="KWD">🇰🇼 الكويت (KWD)</option>
+              <option value="OMR">🇴🇲 عُمان (OMR)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Clean Type & Family Filters -->
+        <div class="filter-bar justify-between">
+          <div class="flex flex-wrap items-center gap-1">
+            <span class="filter-group-label" data-i18n="priceTypeLabel">نوع الباقة</span>
+            <button type="button" data-ptype="Renew" class="chip-tab active">Renew</button>
+            <button type="button" data-ptype="Upgrade" class="chip-tab">Upgrade</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1">
+            <span class="filter-group-label" data-i18n="priceKidsLabel">الطلاب</span>
+            <button type="button" data-pkids="1" class="chip-tab active" data-i18n="kids1">طالب واحد</button>
+            <button type="button" data-pkids="2" class="chip-tab" data-i18n="kids2">طالبين (Family ×2)</button>
+            <button type="button" data-pkids="3" class="chip-tab" data-i18n="kids3">3 طلاب (Family ×3)</button>
+          </div>
+        </div>
+
+        <div class="surface rounded-2xl overflow-hidden shadow-sm">
+          <div class="overflow-x-auto scrollbar-thin">
+            <table class="crm-table">
+              <thead>
+                <tr>
+                  <th data-i18n="prPkg">الخطة</th>
+                  <th data-i18n="prClasses">إجمالي الحصص</th>
+                  <th data-i18n="prDuration">مدة الدراسة (12 حصة/شهر)</th>
+                  <th data-i18n="prOrig">السعر قبل الخصم</th>
+                  <th data-i18n="prDiscAmt">مبلغ الخصم</th>
+                  <th data-i18n="prDiscPct">نسبة الخصم</th>
+                  <th data-i18n="prFinal">السعر بعد الخصم</th>
+                  <th data-i18n="prPerClass">سعر الحصة</th>
+                </tr>
+              </thead>
+              <tbody id="pricesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="text-[11.5px] px-1" style="color:var(--text-muted);" data-i18n="pricesNote">
+          ملاحظة: الباقات التي لا يتوفر لها سعر مسجل للدولة المختارة في الجدول الرسمي تظهر بعلامة (—). في الباقات العائلية مدة الدراسة محسوبة لكل طالب على حدة.
         </div>
       </section>
     </main>
@@ -1409,6 +1479,24 @@ alter table public.students add column if not exists interest_rank text;`;
           navPotential: 'المحتملين',
           navPerformance: 'الأداء',
           navDeposits: 'العربون',
+          navPrices: 'الأسعار',
+          pricesTitle: 'جدول الأسعار الرسمي (Renew & Upgrade)',
+          pricesDesc: 'الأسعار قبل وبعد الخصم مع مبلغ ونسبة الخصم ومدة الدراسة بناءً على 12 حصة شهرياً.',
+          countryLabel: 'الدولة:',
+          priceTypeLabel: 'نوع الباقة',
+          priceKidsLabel: 'الطلاب',
+          kids1: 'طالب واحد',
+          kids2: 'طالبين (×2)',
+          kids3: '3 طلاب (×3)',
+          prPkg: 'الخطة',
+          prClasses: 'إجمالي الحصص',
+          prDuration: 'مدة الدراسة (12/شهر)',
+          prOrig: 'قبل الخصم',
+          prDiscAmt: 'مبلغ الخصم',
+          prDiscPct: 'نسبة الخصم',
+          prFinal: 'بعد الخصم',
+          prPerClass: 'سعر الحصة',
+          pricesNote: 'ملاحظة: الباقات غير المتوفرة في جدول الدولة المختارة تظهر (—). مدة الدراسة للباقات العائلية محسوبة لكل طالب.',
           depositsTitle: 'إدارة العربون (Deposits)',
           depositsDesc: 'متابعة الدفعات الجزئية والخطط التعليمية ومواعيد استحقاق الباقي بأسعار Renew و Upgrade الرسمية.',
           addDepositBtn: 'إضافة عربون جديد',
@@ -1555,6 +1643,24 @@ alter table public.students add column if not exists interest_rank text;`;
           navPotential: 'Potential',
           navPerformance: 'Performance',
           navDeposits: 'Deposits',
+          navPrices: 'Prices',
+          pricesTitle: 'Official Pricing (Renew & Upgrade)',
+          pricesDesc: 'Original price, discount amount & percentage, final price, and study duration at 12 classes/month.',
+          countryLabel: 'Country:',
+          priceTypeLabel: 'Package Type',
+          priceKidsLabel: 'Students',
+          kids1: '1 Student',
+          kids2: '2 Students (×2)',
+          kids3: '3 Students (×3)',
+          prPkg: 'Package',
+          prClasses: 'Total Classes',
+          prDuration: 'Duration (12/mo)',
+          prOrig: 'Original',
+          prDiscAmt: 'Discount',
+          prDiscPct: 'Discount %',
+          prFinal: 'Final Price',
+          prPerClass: 'Per Class',
+          pricesNote: 'Note: Packages not listed for the selected country show (—). Family durations are shown per student.',
           depositsTitle: 'Deposits Management',
           depositsDesc: 'Track partial payments, offered packages, and remaining balance due dates using official Renew & Upgrade pricing.',
           addDepositBtn: 'Add Deposit',
@@ -1714,6 +1820,9 @@ alter table public.students add column if not exists interest_rank text;`;
         filterPool: '',
         filterStatus: '',
         execAgent: '',
+        priceType: 'Renew',
+        priceKids: '1',
+        priceCountry: 'SAR',
         sortCol: 'stable',
         sortDir: 'asc',
         perfSortCol: 'contactedPct',
@@ -2182,6 +2291,7 @@ alter table public.students add column if not exists interest_rank text;`;
         $('homeSection').classList.toggle('hidden', state.view !== 'home');
         $('performanceSection').classList.toggle('hidden', state.view !== 'performance');
         $('depositsSection').classList.toggle('hidden', state.view !== 'deposits');
+        $('pricesSection').classList.toggle('hidden', state.view !== 'prices');
         $('leadsSection').classList.toggle('hidden', !['leads', 'followups', 'potential'].includes(state.view));
 
         updateLastVisitedHint();
@@ -2197,6 +2307,8 @@ alter table public.students add column if not exists interest_rank text;`;
           renderImportLogUI();
         } else if (state.view === 'deposits') {
           renderDepositsView();
+        } else if (state.view === 'prices') {
+          renderPricesView();
         } else {
           if (state.view === 'followups') {
             $('listPageTitle').textContent = t('navFollowups');
@@ -3145,6 +3257,106 @@ alter table public.students add column if not exists interest_rank text;`;
         URL.revokeObjectURL(url);
       }
 
+      // ================== OFFICIAL PRICES CATALOG (GCC + 202507) ==================
+      const FULL_PRICES = {
+        Upgrade: {
+          1: [
+            { pkg: '75 Upgrade', perKid: 75, total: 75, origSAR: 3975, discSAR: 1800, gcc: { SAR: 2175, QAR: 2128.6, BHD: 220.4, AED: 2134.4, KWD: 185.6, OMR: 232 } },
+            { pkg: '90 Upgrade', perKid: 90, total: 90, origSAR: null, discSAR: null, gcc: { SAR: 2370, QAR: 2319.44, BHD: 240.16, AED: 2325.76, KWD: 202.24, OMR: null } },
+            { pkg: '105 Upgrade', perKid: 105, total: 105, origSAR: null, discSAR: null, gcc: { SAR: 2625, QAR: 2569, BHD: 266, AED: 2576, KWD: 224, OMR: null } },
+            { pkg: '150 Upgrade', perKid: 150, total: 150, origSAR: 6000, discSAR: 2700, gcc: { SAR: 3300, QAR: 3229.6, BHD: 334.4, AED: 3228.4, KWD: 281.6, OMR: 352 } },
+            { pkg: '225 Upgrade', perKid: 225, total: 225, origSAR: 8775, discSAR: 3975, gcc: { SAR: 4800, QAR: 4697.6, BHD: 486.4, AED: 4720.4, KWD: 409.6, OMR: 512 } },
+            { pkg: '300 Upgrade', perKid: 300, total: 300, origSAR: 11325, discSAR: 5100, gcc: { SAR: 6225, QAR: 6092.2, BHD: 630.8, AED: 6180.4, KWD: 546.4, OMR: 682 } },
+            { pkg: '375 Upgrade', perKid: 375, total: 375, origSAR: 14250, discSAR: 6450, gcc: { SAR: 7800, QAR: 7633.6, BHD: 790.4, AED: 7654.4, KWD: 665.6, OMR: 832 } }
+          ],
+          2: [
+            { pkg: 'Fam 75 × 2', perKid: 75, total: 150, origSAR: 7950, discSAR: 3900, gcc: { SAR: 4050, QAR: 3963.6, BHD: 410.4, AED: 3974.4, KWD: 345.6, OMR: null } },
+            { pkg: 'Fam 90 × 2', perKid: 90, total: 180, origSAR: null, discSAR: null, gcc: { SAR: 4440, QAR: 4345.28, BHD: 449.92, AED: 4357.12, KWD: 378.88, OMR: null } },
+            { pkg: 'Fam 105 × 2', perKid: 105, total: 210, origSAR: null, discSAR: null, gcc: { SAR: 4905, QAR: 4800.36, BHD: 497.04, AED: 4813.44, KWD: 418.56, OMR: null } },
+            { pkg: 'Fam 150 × 2', perKid: 150, total: 300, origSAR: 12000, discSAR: 5775, gcc: { SAR: 6225, QAR: 6092.2, BHD: 630.8, AED: 6108.8, KWD: 531.2, OMR: null } },
+            { pkg: 'Fam 225 × 2', perKid: 225, total: 450, origSAR: 17550, discSAR: 8775, gcc: { SAR: 8775, QAR: 8587.8, BHD: 889.2, AED: 8611.2, KWD: 748.8, OMR: null } }
+          ],
+          3: [
+            { pkg: 'Fam 75 × 3', perKid: 75, total: 225, origSAR: 11925, discSAR: 6480, gcc: { SAR: 5445, QAR: 5328.84, BHD: 551.76, AED: 5343.36, KWD: 464.64, OMR: null } },
+            { pkg: 'Fam 90 × 3', perKid: 90, total: 270, origSAR: null, discSAR: null, gcc: { SAR: 6030, QAR: 5901.36, BHD: 611.04, AED: 5917.44, KWD: 514.56, OMR: null } },
+            { pkg: 'Fam 105 × 3', perKid: 105, total: 315, origSAR: null, discSAR: null, gcc: { SAR: 6705, QAR: 6561.96, BHD: 679.44, AED: 6579.84, KWD: 572.16, OMR: null } },
+            { pkg: 'Fam 150 × 3', perKid: 150, total: 450, origSAR: 18000, discSAR: 9180, gcc: { SAR: 8820, QAR: 8631.84, BHD: 893.76, AED: 8655.36, KWD: 752.64, OMR: null } },
+            { pkg: 'Fam 225 × 3', perKid: 225, total: 675, origSAR: 26325, discSAR: 13905, gcc: { SAR: 12420, QAR: 12155.04, BHD: 1258.56, AED: 12188.16, KWD: 1059.84, OMR: null } }
+          ]
+        },
+        Renew: {
+          1: [
+            { pkg: '75 Renew', perKid: 75, total: 75, origSAR: 4500, discSAR: 2025, gcc: { SAR: 2475, QAR: 2422.2, BHD: 250.8, AED: 2428.6, KWD: 211.2, OMR: 264 } },
+            { pkg: '90 Renew', perKid: 90, total: 90, origSAR: null, discSAR: null, gcc: { SAR: 2700, QAR: 2642.4, BHD: 273.6, AED: 2649.6, KWD: 230.4, OMR: null } },
+            { pkg: '105 Renew', perKid: 105, total: 105, origSAR: null, discSAR: null, gcc: { SAR: 3000, QAR: 2936, BHD: 304, AED: 2944, KWD: 256, OMR: null } },
+            { pkg: '150 Renew', perKid: 150, total: 150, origSAR: 6975, discSAR: 3150, gcc: { SAR: 3825, QAR: 3743.4, BHD: 387.6, AED: 3753.6, KWD: 326.4, OMR: 408 } },
+            { pkg: '225 Renew', perKid: 225, total: 225, origSAR: 9975, discSAR: 4500, gcc: { SAR: 5475, QAR: 5369.6, BHD: 554.8, AED: 5348, KWD: 472.4, OMR: 590 } },
+            { pkg: '300 Renew', perKid: 300, total: 300, origSAR: 12450, discSAR: 5625, gcc: { SAR: 6825, QAR: 6679.4, BHD: 691.6, AED: 6697.6, KWD: 582.4, OMR: 728 } },
+            { pkg: '375 Renew', perKid: 375, total: 375, origSAR: 14775, discSAR: 6675, gcc: { SAR: 8100, QAR: 7927.2, BHD: 820.8, AED: 7948.8, KWD: 691.2, OMR: 864 } }
+          ],
+          2: [
+            { pkg: 'Fam 75 × 2', perKid: 75, total: 150, origSAR: 9000, discSAR: 4650, gcc: { SAR: 4350, QAR: 4257.2, BHD: 440.8, AED: 4268.8, KWD: 371.2, OMR: null } },
+            { pkg: 'Fam 90 × 2', perKid: 90, total: 180, origSAR: null, discSAR: null, gcc: { SAR: 4575, QAR: 4477.4, BHD: 463.6, AED: 4489.6, KWD: 390.4, OMR: null } },
+            { pkg: 'Fam 105 × 2', perKid: 105, total: 210, origSAR: null, discSAR: null, gcc: { SAR: 5025, QAR: 4917.8, BHD: 509.2, AED: 4931.2, KWD: 428.8, OMR: null } },
+            { pkg: 'Fam 150 × 2', perKid: 150, total: 300, origSAR: 13950, discSAR: 7388, gcc: { SAR: 6562.5, QAR: 6422.5, BHD: 665, AED: 6440, KWD: 560, OMR: null } },
+            { pkg: 'Fam 225 × 2', perKid: 225, total: 450, origSAR: 19950, discSAR: 10725, gcc: { SAR: 9225, QAR: 9028.2, BHD: 934.8, AED: 9052.8, KWD: 787.2, OMR: null } }
+          ],
+          3: [
+            { pkg: 'Fam 75 × 3', perKid: 75, total: 225, origSAR: 13500, discSAR: 7605, gcc: { SAR: 5895, QAR: 5769.24, BHD: 597.36, AED: 5784.96, KWD: 503.04, OMR: null } },
+            { pkg: 'Fam 90 × 3', perKid: 90, total: 270, origSAR: null, discSAR: null, gcc: { SAR: 6165, QAR: 6033.48, BHD: 624.72, AED: 6049.92, KWD: 526.08, OMR: null } },
+            { pkg: 'Fam 105 × 3', perKid: 105, total: 315, origSAR: null, discSAR: null, gcc: { SAR: 6885, QAR: 6738.12, BHD: 697.68, AED: 6756.48, KWD: 587.52, OMR: null } },
+            { pkg: 'Fam 150 × 3', perKid: 150, total: 450, origSAR: 20925, discSAR: 11813, gcc: { SAR: 9112.5, QAR: 8918.1, BHD: 923.4, AED: 8942.4, KWD: 777.6, OMR: null } },
+            { pkg: 'Fam 225 × 3', perKid: 225, total: 675, origSAR: 29925, discSAR: 17100, gcc: { SAR: 12825, QAR: 12551.4, BHD: 1299.6, AED: 12585.6, KWD: 1094.4, OMR: null } }
+          ]
+        }
+      };
+
+      function fmtMoney(val, cur) {
+        if (val === null || val === undefined) return '—';
+        const decimals = (cur === 'SAR' && Number.isInteger(val)) ? 0 : 1;
+        return `${Number(val).toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: 2 })} ${cur}`;
+      }
+
+      function renderPricesView() {
+        const cur = state.priceCountry || 'SAR';
+        const list = FULL_PRICES[state.priceType]?.[Number(state.priceKids)] || [];
+        document.querySelectorAll('[data-ptype]').forEach(b => b.classList.toggle('active', b.dataset.ptype === state.priceType));
+        document.querySelectorAll('[data-pkids]').forEach(b => b.classList.toggle('active', b.dataset.pkids === String(state.priceKids)));
+
+        const isAr = state.lang === 'ar';
+        $('pricesTableBody').innerHTML = list.map(row => {
+          const finalVal = row.gcc[cur];
+          const sarFinal = row.gcc.SAR;
+          const months = (row.perKid / 12).toFixed(1).replace(/\.0$/, '');
+          const durLabel = isAr ? `${months} شهر` : `${months} mo`;
+          if (finalVal === null || finalVal === undefined) {
+            return `
+              <tr style="opacity:0.65;">
+                <td class="font-bold">${escapeHtml(row.pkg)}</td>
+                <td class="tabular">${row.total}</td>
+                <td><span class="badge badge-blue">${durLabel}</span></td>
+                <td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>
+              </tr>`;
+          }
+          const ratio = sarFinal ? (finalVal / sarFinal) : 1;
+          const origVal = row.origSAR ? row.origSAR * ratio : null;
+          const discVal = row.discSAR ? row.discSAR * ratio : null;
+          const discPct = row.origSAR && row.discSAR ? Math.round((row.discSAR / row.origSAR) * 100) : null;
+          const perClass = finalVal / row.total;
+          return `
+            <tr>
+              <td class="font-extrabold">${escapeHtml(row.pkg)}</td>
+              <td class="tabular font-semibold">${row.total}</td>
+              <td><span class="badge badge-blue">${durLabel}</span></td>
+              <td class="tabular text-xs" style="color:var(--text-muted); text-decoration: line-through;">${origVal !== null ? fmtMoney(origVal, cur) : '—'}</td>
+              <td class="tabular text-xs font-semibold" style="color:var(--rose);">${discVal !== null ? fmtMoney(discVal, cur) : '—'}</td>
+              <td>${discPct !== null ? `<span class="badge badge-green">-${discPct}%</span>` : '—'}</td>
+              <td class="tabular font-extrabold text-sm" style="color:var(--accent);">${fmtMoney(finalVal, cur)}</td>
+              <td class="tabular text-xs font-semibold">${fmtMoney(perClass, cur)}</td>
+            </tr>`;
+        }).join('');
+      }
+
       // ================== DEPOSITS ==================
       async function loadDeposits() {
         try {
@@ -3273,7 +3485,10 @@ alter table public.students add column if not exists interest_rank text;`;
         state.execAgent = e.target.value;
         renderAll();
       });
-      $('logoutBtn').addEventListener('click', () => sb.auth.signOut());
+      $('priceCountrySelect').addEventListener('change', e => { state.priceCountry = e.target.value; renderPricesView(); });
+      document.querySelectorAll('[data-ptype]').forEach(b => b.addEventListener('click', () => { state.priceType = b.dataset.ptype; renderPricesView(); }));
+      document.querySelectorAll('[data-pkids]').forEach(b => b.addEventListener('click', () => { state.priceKids = b.dataset.pkids; renderPricesView(); }));
+            $('logoutBtn').addEventListener('click', () => sb.auth.signOut());
       $('themeToggleBtn').addEventListener('click', toggleTheme);
       $('loginThemeBtn').addEventListener('click', toggleTheme);
       $('langToggleBtn').addEventListener('click', toggleLang);
