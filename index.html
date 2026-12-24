@@ -254,6 +254,52 @@
       font-weight: 600;
       box-shadow: inset 0 0 0 1px var(--accent-border);
     }
+    .nav-highlight-rose {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border: 1px solid rgba(225, 29, 72, 0.25);
+      font-weight: 700;
+      padding: 7px 14px !important;
+      font-size: 13.5px !important;
+    }
+    .nav-highlight-rose:hover {
+      background: rgba(225, 29, 72, 0.16);
+      color: var(--rose);
+      border-color: rgba(225, 29, 72, 0.42);
+    }
+    .nav-highlight-rose.active {
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 3px 10px rgba(225, 29, 72, 0.3);
+    }
+    .nav-highlight-rose.active .badge {
+      background: rgba(255,255,255,0.25);
+      color: #fff;
+    }
+    .nav-highlight-amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid rgba(217, 119, 6, 0.28);
+      font-weight: 700;
+      padding: 7px 14px !important;
+      font-size: 13.5px !important;
+    }
+    .nav-highlight-amber:hover {
+      background: rgba(217, 119, 6, 0.18);
+      color: var(--amber);
+      border-color: rgba(217, 119, 6, 0.45);
+    }
+    .nav-highlight-amber.active {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 3px 10px rgba(217, 119, 6, 0.3);
+    }
+    .nav-highlight-amber.active .badge {
+      background: rgba(255,255,255,0.25);
+      color: #fff;
+    }
 
     /* Professional Filter Segmented Bar */
     .filter-bar {
@@ -570,12 +616,12 @@
               <span id="navLeadsLabel" data-i18n="navMyLeads">الطلاب</span>
               <span id="navLeadsCount" class="badge badge-neutral tabular">0</span>
             </button>
-            <button type="button" data-nav="followups" id="navFollowups" class="nav-item px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
+            <button type="button" data-nav="followups" id="navFollowups" class="nav-item nav-highlight-rose px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
               <i data-lucide="calendar-clock" class="w-4 h-4"></i>
               <span data-i18n="navFollowups">المتابعات</span>
               <span id="navFollowupsCount" class="badge badge-red tabular">0</span>
             </button>
-            <button type="button" data-nav="potential" id="navPotential" class="nav-item px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
+            <button type="button" data-nav="potential" id="navPotential" class="nav-item nav-highlight-amber px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
               <i data-lucide="star" class="w-4 h-4"></i>
               <span data-i18n="navPotential">المحتملين</span>
               <span id="navPotentialCount" class="badge badge-amber tabular">0</span>
@@ -823,6 +869,7 @@
                   <th class="sortable" data-sort="pool"><span data-i18n="colPool">Pool</span><span class="sort-arrow">⇅</span></th>
                   <th class="sortable" data-sort="current_point"><span data-i18n="colPoints">الرصيد</span><span class="sort-arrow">⇅</span></th>
                   <th class="sortable" data-sort="this_month_consumption"><span data-i18n="colCons">الاستهلاك</span><span class="sort-arrow">⇅</span></th>
+                  <th class="sortable" data-sort="fixed_teacher"><span>Fixed</span><span class="sort-arrow">⇅</span></th>
                   <th class="sortable" data-sort="contacted"><span data-i18n="colContacted">تواصل الشهر</span><span class="sort-arrow">⇅</span></th>
                   <th class="sortable" data-sort="crm_status"><span data-i18n="colStatus">الحالة</span><span class="sort-arrow">⇅</span></th>
                   <th class="sortable" data-sort="next_follow_up"><span data-i18n="colFollowUp">تاريخ المتابعة</span><span class="sort-arrow">⇅</span></th>
@@ -1690,6 +1737,8 @@ alter table public.students add column if not exists is_dead_case boolean not nu
           list = list.filter(isDueOrOverdue);
         } else if (state.quickFilter === 'uncontacted') {
           list = list.filter(s => !isContactedThisMonth(s));
+        } else if (state.quickFilter === 'M0M1') {
+          list = list.filter(s => { const c = getCategory(s); return c === 'M0' || c === 'M1'; });
         } else if (['M0', 'M1', 'M2', 'M3+', 'Expiring', 'Expired'].includes(state.quickFilter)) {
           list = list.filter(s => getCategory(s) === state.quickFilter);
         }
@@ -1736,6 +1785,7 @@ alter table public.students add column if not exists is_dead_case boolean not nu
             case 'pool': return ((isInsidePool(a) ? 1 : 0) - (isInsidePool(b) ? 1 : 0)) * dir;
             case 'current_point': return ((Number(a.current_point) || 0) - (Number(b.current_point) || 0)) * dir;
             case 'this_month_consumption': return ((Number(a.this_month_consumption) || 0) - (Number(b.this_month_consumption) || 0)) * dir;
+            case 'fixed_teacher': return ((a.fixed_teacher ? 1 : 0) - (b.fixed_teacher ? 1 : 0)) * dir;
             case 'contacted': return ((isContactedThisMonth(a) ? 1 : 0) - (isContactedThisMonth(b) ? 1 : 0)) * dir;
             case 'crm_status': return String(a.crm_status || 'zzz').localeCompare(String(b.crm_status || 'zzz')) * dir;
             case 'next_follow_up': return String(a.next_follow_up || '9999-12-31').localeCompare(String(b.next_follow_up || '9999-12-31')) * dir;
@@ -1828,11 +1878,11 @@ alter table public.students add column if not exists is_dead_case boolean not nu
         const count = fn => s.filter(fn).length;
         const tiles = [
           { label: state.profile?.role === 'admin' ? t('navAllLeads') : t('navMyLeads'), count: s.length, icon: 'users', color: 'var(--accent)', soft: 'var(--accent-soft)', view: 'leads', quick: 'all' },
-          { label: t('navFollowups'), count: count(isFollowUpLead), icon: 'calendar-clock', color: 'var(--rose)', soft: 'var(--rose-soft)', view: 'followups', quick: 'all' },
-          { label: t('navPotential'), count: count(x => x.is_potential), icon: 'star', color: 'var(--amber)', soft: 'var(--amber-soft)', view: 'potential', quick: 'all' },
+          { label: 'M0 & M1 · Service', count: count(x => { const c = getCategory(x); return c === 'M0' || c === 'M1'; }), icon: 'heart-handshake', color: 'var(--cyan)', soft: 'var(--cyan-soft)', view: 'leads', quick: 'M0M1' },
           { label: 'M2 · Upgrade', count: count(x => getCategory(x) === 'M2'), icon: 'trending-up', color: 'var(--indigo)', soft: 'var(--indigo-soft)', view: 'leads', quick: 'M2' },
           { label: 'M3+ (>24)', count: count(x => getCategory(x) === 'M3+'), icon: 'repeat', color: 'var(--emerald)', soft: 'var(--emerald-soft)', view: 'leads', quick: 'M3+' },
-          { label: 'Expiring (1–24)', count: count(x => getCategory(x) === 'Expiring'), icon: 'hourglass', color: 'var(--amber)', soft: 'var(--amber-soft)', view: 'leads', quick: 'Expiring' }
+          { label: 'Expiring (1–24)', count: count(x => getCategory(x) === 'Expiring'), icon: 'hourglass', color: 'var(--amber)', soft: 'var(--amber-soft)', view: 'leads', quick: 'Expiring' },
+          { label: 'Expired (0)', count: count(x => getCategory(x) === 'Expired'), icon: 'alert-circle', color: 'var(--rose)', soft: 'var(--rose-soft)', view: 'leads', quick: 'Expired' }
         ];
         $('hubCardsGrid').innerHTML = tiles.map(c => `
           <button type="button" data-hub-view="${c.view}" data-hub-quick="${c.quick}" class="hub-tile">
@@ -1868,6 +1918,56 @@ alter table public.students add column if not exists is_dead_case boolean not nu
         `).join('') : `<div class="col-span-3 text-center text-xs py-4" style="color:var(--text-muted);">—</div>`;
       }
 
+      const barLabelPlugin = (suffix = '') => ({
+        id: 'barDataLabels',
+        afterDatasetsDraw(chart) {
+          const { ctx } = chart;
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.font = '700 11.5px Inter, system-ui, sans-serif';
+          const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+          ctx.fillStyle = isDark ? '#e2e8f0' : '#1e293b';
+          chart.data.datasets.forEach((ds, di) => {
+            const meta = chart.getDatasetMeta(di);
+            if (!meta || meta.hidden) return;
+            meta.data.forEach((bar, i) => {
+              const val = ds.data[i];
+              if (val === null || val === undefined) return;
+              ctx.fillText(`${val}${suffix}`, bar.x, bar.y - 6);
+            });
+          });
+          ctx.restore();
+        }
+      });
+
+      const doughnutLabelPlugin = {
+        id: 'doughnutDataLabels',
+        afterDatasetsDraw(chart) {
+          const { ctx } = chart;
+          const ds = chart.data.datasets[0];
+          const total = ds.data.reduce((a, b) => a + b, 0);
+          if (!total) return;
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = '700 11.5px Inter, system-ui, sans-serif';
+          ctx.fillStyle = '#ffffff';
+          const meta = chart.getDatasetMeta(0);
+          meta.data.forEach((arc, i) => {
+            const val = ds.data[i];
+            if (!val) return;
+            const pct = (val / total) * 100;
+            // Only draw inside slice if >= 5% so labels never overlap!
+            if (pct >= 5) {
+              const pos = arc.tooltipPosition();
+              ctx.fillText(String(val), pos.x, pos.y);
+            }
+          });
+          ctx.restore();
+        }
+      };
+
       function renderHomeCharts() {
         const isDark = state.theme === 'dark';
         const textColor = isDark ? '#b6c2d3' : '#475569';
@@ -1876,6 +1976,9 @@ alter table public.students add column if not exists is_dead_case boolean not nu
 
         const catCounts = { M0: 0, M1: 0, M2: 0, 'M3+': 0, Expiring: 0, Expired: 0 };
         state.students.forEach(s => { catCounts[getCategory(s)]++; });
+        const catVals = [catCounts.M0, catCounts.M1, catCounts.M2, catCounts['M3+'], catCounts.Expiring, catCounts.Expired];
+        const catNames = ['M0', 'M1', 'M2', 'M3+ (>24)', 'Expiring (1–24)', 'Expired (0)'];
+        const catColors = ['#0891b2', '#3b82f6', '#4f46e5', '#10b981', '#f59e0b', '#e11d48'];
 
         if (state.primaryChart) state.primaryChart.destroy();
         if (isAdmin) {
@@ -1894,32 +1997,37 @@ alter table public.students add column if not exists is_dead_case boolean not nu
                 { label: t('kpiCoverage'), data: agents.map(r => r.k.coveredPct), backgroundColor: '#10b981', borderRadius: 6, maxBarThickness: 28 }
               ]
             },
+            plugins: [barLabelPlugin('%')],
             options: {
               responsive: true, maintainAspectRatio: false,
+              layout: { padding: { top: 22 } },
               plugins: { legend: { labels: { color: textColor, boxWidth: 10, font: { size: 11 } } } },
               scales: {
-                y: { beginAtZero: true, max: 100, ticks: { color: textColor, callback: v => `${v}%` }, grid: { color: gridColor } },
+                y: { beginAtZero: true, max: 112, ticks: { color: textColor, callback: v => v <= 100 ? `${v}%` : '' }, grid: { color: gridColor } },
                 x: { ticks: { color: textColor, font: { size: 11 } }, grid: { display: false } }
               }
             }
           });
         } else {
           $('primaryChartTitle').textContent = t('agentStageChartTitle');
+          const maxVal = Math.max(10, ...catVals);
           state.primaryChart = new Chart($('primaryChart'), {
             type: 'bar',
             data: {
-              labels: ['M0', 'M1', 'M2', 'M3+ (>24)', 'Expiring (1–24)', 'Expired (0)'],
+              labels: catNames,
               datasets: [{
-                data: [catCounts.M0, catCounts.M1, catCounts.M2, catCounts['M3+'], catCounts.Expiring, catCounts.Expired],
-                backgroundColor: ['#0891b2', '#3b82f6', '#4f46e5', '#10b981', '#f59e0b', '#e11d48'],
-                borderRadius: 7, maxBarThickness: 40
+                data: catVals,
+                backgroundColor: catColors,
+                borderRadius: 7, maxBarThickness: 42
               }]
             },
+            plugins: [barLabelPlugin('')],
             options: {
               responsive: true, maintainAspectRatio: false,
+              layout: { padding: { top: 22 } },
               plugins: { legend: { display: false } },
               scales: {
-                y: { beginAtZero: true, ticks: { color: textColor }, grid: { color: gridColor } },
+                y: { beginAtZero: true, suggestedMax: Math.ceil(maxVal * 1.18), ticks: { color: textColor }, grid: { color: gridColor } },
                 x: { ticks: { color: textColor, font: { size: 11 } }, grid: { display: false } }
               }
             }
@@ -1930,16 +2038,20 @@ alter table public.students add column if not exists is_dead_case boolean not nu
         state.secondaryChart = new Chart($('secondaryChart'), {
           type: 'doughnut',
           data: {
-            labels: ['M0', 'M1', 'M2', 'M3+ (>24)', 'Expiring (1–24)', 'Expired (0)'],
+            labels: catNames.map((n, i) => `${n} (${catVals[i]})`),
             datasets: [{
-              data: [catCounts.M0, catCounts.M1, catCounts.M2, catCounts['M3+'], catCounts.Expiring, catCounts.Expired],
-              backgroundColor: ['#0891b2', '#3b82f6', '#4f46e5', '#10b981', '#f59e0b', '#e11d48'],
-              borderWidth: 0
+              data: catVals,
+              backgroundColor: catColors,
+              borderWidth: isDark ? 2 : 1.5,
+              borderColor: isDark ? '#111827' : '#ffffff'
             }]
           },
+          plugins: [doughnutLabelPlugin],
           options: {
-            responsive: true, maintainAspectRatio: false, cutout: '62%',
-            plugins: { legend: { position: 'bottom', labels: { color: textColor, boxWidth: 10, font: { size: 10.5 } } } }
+            responsive: true, maintainAspectRatio: false, cutout: '56%',
+            plugins: {
+              legend: { position: 'bottom', labels: { color: textColor, boxWidth: 10, padding: 10, font: { size: 11 } } }
+            }
           }
         });
       }
@@ -2030,6 +2142,7 @@ alter table public.students add column if not exists is_dead_case boolean not nu
           { key: 'all', label: t('qfAll'), count: base.length },
           { key: 'due', label: t('qfDue'), count: cnt(isDueOrOverdue) },
           { key: 'uncontacted', label: t('qfUncontacted'), count: cnt(s => !isContactedThisMonth(s)) },
+          { key: 'M0M1', label: 'M0 & M1 · Service', count: cnt(s => { const c = getCategory(s); return c === 'M0' || c === 'M1'; }) },
           { key: 'M0', label: 'M0', count: cnt(s => getCategory(s) === 'M0') },
           { key: 'M1', label: 'M1', count: cnt(s => getCategory(s) === 'M1') },
           { key: 'M2', label: 'M2', count: cnt(s => getCategory(s) === 'M2') },
@@ -2107,6 +2220,9 @@ alter table public.students add column if not exists is_dead_case boolean not nu
               <td><span class="badge ${inside ? 'badge-green' : 'badge-neutral'}">${inside ? 'Inside Pool' : 'Outside Pool'}</span></td>
               <td class="tabular font-bold">${Number(s.current_point) || 0}</td>
               <td class="tabular text-xs">${Number(s.this_month_consumption) || 0} <span style="color:var(--text-muted);">/ ${Number(s.last_month_consumption) || 0}</span></td>
+              <td>
+                ${s.fixed_teacher === true ? '<span class="badge badge-green">✓ Fixed</span>' : '<span style="color:var(--text-muted);">—</span>'}
+              </td>
               <td>
                 <button type="button" data-toggle-contacted="${id}" class="contacted-pill ${contacted ? 'is-yes' : ''}">
                   ${contacted ? `✓ ${t('yes')}` : t('no')}
