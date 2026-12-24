@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SS Tasks Manager</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g1' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360a5fa'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3ClinearGradient id='g2' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%231d4ed8'/%3E%3Cstop offset='100%25' stop-color='%231e3a8a'/%3E%3C/linearGradient%3E%3ClinearGradient id='g3' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%23312e81'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpolygon points='32,9 53,21 32,33 11,21' fill='url(%23g1)'/%3E%3Cpolygon points='11,21 32,33 32,55 11,43' fill='url(%23g2)'/%3E%3Cpolygon points='53,21 32,33 32,55 53,43' fill='url(%23g3)'/%3E%3Cpath d='M23 21.5l5.5 3.2L41 17.5' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3ClinearGradient id='gloss' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff' stop-opacity='0.28'/%3E%3Cstop offset='100%25' stop-color='%23ffffff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='15' fill='url(%23bg)'/%3E%3Crect x='2' y='2' width='60' height='28' rx='15' fill='url(%23gloss)'/%3E%3Crect x='2.5' y='2.5' width='59' height='59' rx='14.5' fill='none' stroke='%23ffffff' stroke-opacity='0.22' stroke-width='1.5'/%3E%3Cpath d='M16 42V29M28 42V22M40 42V32' stroke='%23ffffff' stroke-opacity='0.45' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M18 33l10 10 20-23' fill='none' stroke='%23ffffff' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -134,6 +134,80 @@
       50% { opacity: 0.55; transform: scale(0.85); }
     }
     .pulse-dot { animation: pulseDot 2s ease-in-out infinite; }
+
+    /* Login Magnetic Interactive Backdrop */
+    #loginView {
+      position: relative;
+      overflow: hidden;
+    }
+    #loginCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    #loginGlow {
+      position: fixed;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.22) 0%, rgba(79, 70, 229, 0.1) 38%, transparent 70%);
+      transition: opacity 250ms ease;
+      opacity: 0;
+    }
+    html[data-theme="dark"] #loginGlow {
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.28) 0%, rgba(99, 102, 241, 0.14) 38%, transparent 70%);
+    }
+    .login-glass {
+      background: color-mix(in srgb, var(--surface) 82%, transparent);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid color-mix(in srgb, var(--border-strong) 70%, transparent);
+      box-shadow: 0 24px 64px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255,255,255,0.45);
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+    }
+    html[data-theme="dark"] .login-glass {
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+    .inner-page-banner {
+      background: linear-gradient(135deg, var(--surface) 0%, var(--surface-subtle) 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .filter-group-wrap {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    @media (min-width: 1024px) {
+      .filter-group-wrap {
+        grid-template-columns: auto 1px 1fr;
+        align-items: center;
+        gap: 12px;
+      }
+    }
+    .filter-group-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      padding-inline: 4px;
+    }
+    .filter-divider {
+      display: none;
+      width: 1px;
+      height: 26px;
+      background: var(--border);
+    }
+    @media (min-width: 1024px) { .filter-divider { display: block; } }
 
     /* Clean Quick Action Tiles on Home */
     .hub-tile {
@@ -434,6 +508,9 @@
     .inline-select.st-paid { background: var(--emerald-soft); color: var(--emerald); border-color: rgba(5,150,105,0.3); }
     .inline-select.st-followup { background: var(--amber-soft); color: var(--amber); border-color: rgba(217,119,6,0.3); }
     .inline-select.st-noanswer { background: var(--accent-soft); color: var(--accent); border-color: rgba(37,99,235,0.3); }
+    .inline-select.rk-high { background: var(--rose-soft); color: var(--rose); border-color: rgba(225,29,72,0.35); }
+    .inline-select.rk-medium { background: var(--amber-soft); color: var(--amber); border-color: rgba(217,119,6,0.35); }
+    .inline-select.rk-low { background: var(--accent-soft); color: var(--accent); border-color: rgba(37,99,235,0.3); }
     .inline-select.st-notint { background: var(--rose-soft); color: var(--rose); border-color: rgba(225,29,72,0.3); }
 
     .inline-date {
@@ -549,7 +626,9 @@
 
   <!-- ================= LOGIN VIEW ================= -->
   <div id="loginView" class="min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-[420px] view-animate">
+    <canvas id="loginCanvas"></canvas>
+    <div id="loginGlow"></div>
+    <div id="loginMagnetBox" class="w-full max-w-[430px] view-animate relative z-10">
       <div class="flex items-center justify-between mb-6">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-white text-sm shadow-md" style="background: linear-gradient(135deg, #2563eb, #4f46e5);">SS</div>
@@ -566,7 +645,7 @@
         </div>
       </div>
 
-      <div class="surface rounded-2xl p-6 shadow-md">
+      <div class="login-glass rounded-3xl p-7">
         <h1 class="text-xl font-bold mb-1" data-i18n="loginTitle">تسجيل الدخول</h1>
         <p class="text-xs mb-5" style="color: var(--text-muted);" data-i18n="loginDesc">ادخل بحسابك للوصول إلى طلابك وإدارة المتابعات الشهرية.</p>
 
@@ -687,7 +766,10 @@
               <h1 class="text-xl sm:text-2xl font-extrabold" id="welcomeTitle">أهلاً</h1>
               <p class="text-sm opacity-95 mt-1.5 font-medium" id="motivationalQuote"></p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="execAgentFilter" class="hidden rounded-xl px-3 py-2 text-xs font-semibold outline-none cursor-pointer" style="background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3); color:#fff;">
+                <option value="" style="color:#0f172a;">كل الفريق (All Team)</option>
+              </select>
               <button id="refreshDataBtn" type="button" class="rounded-xl px-3.5 py-2 text-xs font-semibold flex items-center gap-1.5 transition hover:opacity-90" style="background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); color:#fff;">
                 <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
                 <span data-i18n="refresh">تحديث</span>
@@ -706,18 +788,32 @@
         <!-- Clean Quick Access Tiles (Uncluttered) -->
         <div id="hubCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
 
-        <!-- Visual Charts + Top 3 Leaderboard -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div class="surface rounded-2xl p-5 lg:col-span-2">
-            <h3 class="text-sm font-bold mb-3" id="primaryChartTitle" data-i18n="chartAgentsTitle">مقارنة الإيجنتس (التواصل والتغطية)</h3>
+        <!-- Visual Charts (Clickable to Filter!) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="surface rounded-2xl p-5 lg:col-span-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold" id="primaryChartTitle" data-i18n="chartAgentsTitle">مقارنة الإيجنتس (التواصل والتغطية)</h3>
+              <span class="text-[10.5px] font-medium" style="color:var(--text-muted);" data-i18n="clickToFilter">اضغط للفلترة</span>
+            </div>
             <div class="relative h-64">
               <canvas id="primaryChart"></canvas>
             </div>
           </div>
-          <div class="surface rounded-2xl p-5">
-            <h3 class="text-sm font-bold mb-3" data-i18n="chartStagesTitle">توزيع المراحل والرصيد</h3>
+          <div class="surface rounded-2xl p-5 lg:col-span-3">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold" data-i18n="chartStagesTitle">توزيع الفئات</h3>
+            </div>
             <div class="relative h-64">
               <canvas id="secondaryChart"></canvas>
+            </div>
+          </div>
+          <div class="surface rounded-2xl p-5 lg:col-span-4">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold" data-i18n="chartStatusTitle">توزيع حالات المتابعة</h3>
+              <span class="text-[10.5px] font-medium" style="color:var(--text-muted);" data-i18n="clickToFilter">اضغط للفلترة</span>
+            </div>
+            <div class="relative h-64">
+              <canvas id="statusChart"></canvas>
             </div>
           </div>
         </div>
@@ -806,21 +902,21 @@
 
       <!-- ================= LEADS / FOLLOW-UPS / POTENTIAL VIEW ================= -->
       <section id="leadsSection" class="hidden space-y-3.5 view-animate">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="inner-page-banner flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <button id="backToHomeBtn" type="button" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
               <span data-i18n="backHome">رجوع للرئيسية</span>
             </button>
             <div>
-              <h2 id="listPageTitle" class="text-base sm:text-lg font-bold leading-tight">الطلاب</h2>
+              <h2 id="listPageTitle" class="text-base sm:text-lg font-extrabold leading-tight">الطلاب</h2>
               <p id="listPageDesc" class="text-xs" style="color: var(--text-muted);">—</p>
             </div>
           </div>
 
           <div class="flex items-center gap-2">
             <span id="lastVisitedHint" class="hidden text-[11.5px] badge badge-blue cursor-pointer"></span>
-            <div class="badge badge-neutral tabular text-xs px-3 py-1" id="filteredCountLabel">0 / 0</div>
+            <div class="badge badge-blue tabular text-xs px-3 py-1" id="filteredCountLabel">0 / 0</div>
           </div>
         </div>
 
@@ -863,6 +959,7 @@
               <thead>
                 <tr>
                   <th class="sortable" data-sort="is_potential" style="width: 48px;">★<span class="sort-arrow">⇅</span></th>
+                  <th id="thRankCol" class="sortable hidden" data-sort="interest_rank"><span data-i18n="colRank">درجة الاهتمام</span><span class="sort-arrow">⇅</span></th>
                   <th class="sortable" data-sort="student_id"><span data-i18n="colStudent">رقم الطالب / CRM</span><span class="sort-arrow">⇅</span></th>
                   <th id="thAgentCol" class="sortable hidden" data-sort="agent_name"><span data-i18n="colAgent">الإيجنت</span><span class="sort-arrow">⇅</span></th>
                   <th class="sortable" data-sort="category"><span data-i18n="colCategory">الفئة</span><span class="sort-arrow">⇅</span></th>
@@ -1072,7 +1169,8 @@
       const SMARTCRM_BASE = 'https://smartcrm.51talk.com/SmartCrm/userDetail#/info/user-detail-info/studentMag?user_id=';
       const PAGE_SIZE = 40;
       const SCHEMA_SQL = `alter table public.students add column if not exists is_potential boolean not null default false;
-alter table public.students add column if not exists is_dead_case boolean not null default false;`;
+alter table public.students add column if not exists is_dead_case boolean not null default false;
+alter table public.students add column if not exists interest_rank text;`;
 
       const QUOTES = {
         ar: [
@@ -1125,7 +1223,12 @@ alter table public.students add column if not exists is_dead_case boolean not nu
           copySql: 'نسخ كود SQL',
           chartAgentsTitle: 'مقارنة الإيجنتس (التواصل والتغطية %)',
           agentStageChartTitle: 'توزيع طلابك حسب الفئة',
-          chartStagesTitle: 'توزيع المراحل والرصيد',
+          chartStagesTitle: 'توزيع الفئات',
+          chartStatusTitle: 'توزيع حالات المتابعة',
+          clickToFilter: 'اضغط للفلترة',
+          allTeamOption: 'كل الفريق (All Team)',
+          grpFocus: 'المتابعة',
+          grpCategory: 'الفئة',
           leaderboardTitle: 'أعلى 3 إيجنتس هذا الشهر',
           viewAllPerf: 'عرض جدول الأداء الكامل',
           agentTableTitle: 'جدول أداء الإيجنتس التفصيلي',
@@ -1148,6 +1251,10 @@ alter table public.students add column if not exists is_dead_case boolean not nu
           colPaid: 'Paid',
           colFollowups: 'متابعات',
           colDead: 'Dead case',
+          colRank: 'درجة الاهتمام',
+          rankHigh: 'عالي (Hot)',
+          rankMedium: 'متوسط (Warm)',
+          rankLow: 'منخفض (Cold)',
           colStudent: 'رقم الطالب / CRM',
           colCategory: 'الفئة',
           colPool: 'Pool',
@@ -1249,7 +1356,12 @@ alter table public.students add column if not exists is_dead_case boolean not nu
           copySql: 'Copy SQL',
           chartAgentsTitle: 'Agent Comparison (Contacted & Coverage %)',
           agentStageChartTitle: 'Your Students by Category',
-          chartStagesTitle: 'Lifecycle & Credit Distribution',
+          chartStagesTitle: 'Category Breakdown',
+          chartStatusTitle: 'Status Breakdown',
+          clickToFilter: 'Click to filter',
+          allTeamOption: 'All Team',
+          grpFocus: 'Focus',
+          grpCategory: 'Category',
           leaderboardTitle: 'Top 3 Agents This Month',
           viewAllPerf: 'View Full Performance Table',
           agentTableTitle: 'Detailed Agent Performance',
@@ -1272,6 +1384,10 @@ alter table public.students add column if not exists is_dead_case boolean not nu
           colPaid: 'Paid',
           colFollowups: 'Follow-ups',
           colDead: 'Dead case',
+          colRank: 'درجة الاهتمام',
+          rankHigh: 'عالي (Hot)',
+          rankMedium: 'متوسط (Warm)',
+          rankLow: 'منخفض (Cold)',
           colStudent: 'Student ID / CRM',
           colCategory: 'Category',
           colPool: 'Pool',
@@ -1374,6 +1490,7 @@ alter table public.students add column if not exists is_dead_case boolean not nu
         filterAgent: '',
         filterPool: '',
         filterStatus: '',
+        execAgent: '',
         sortCol: 'stable',
         sortDir: 'asc',
         perfSortCol: 'contactedPct',
@@ -1382,10 +1499,12 @@ alter table public.students add column if not exists is_dead_case boolean not nu
         selectedStudentId: null,
         potentialSupported: true,
         deadSupported: true,
+        rankSupported: true,
         parsedImportRows: [],
         selectedImportFileName: '',
         primaryChart: null,
         secondaryChart: null,
+        statusChart: null,
         toastTimer: null
       };
 
@@ -1460,6 +1579,12 @@ alter table public.students add column if not exists is_dead_case boolean not nu
       }
       function isDueOrOverdue(student) {
         return Boolean(student.next_follow_up && student.next_follow_up <= todayStr());
+      }
+      function rankSelectClass(rank) {
+        if (rank === 'High') return 'rk-high';
+        if (rank === 'Medium') return 'rk-medium';
+        if (rank === 'Low') return 'rk-low';
+        return '';
       }
       function statusSelectClass(status) {
         if (status === 'Paid') return 'st-paid';
@@ -1671,6 +1796,7 @@ alter table public.students add column if not exists is_dead_case boolean not nu
         $('openImportBtn').classList.toggle('hidden', !isAdmin);
         $('emptyImportBtn').classList.toggle('hidden', !isAdmin);
         $('filterAgent').classList.toggle('hidden', !isAdmin);
+        $('execAgentFilter').classList.toggle('hidden', !isAdmin);
         $('thAgentCol').classList.toggle('hidden', !isAdmin);
         $('navLeadsLabel').textContent = isAdmin ? t('navAllLeads') : t('navMyLeads');
 
@@ -1700,7 +1826,8 @@ alter table public.students add column if not exists is_dead_case boolean not nu
           state.students = all;
           state.potentialSupported = all.length === 0 ? true : Object.prototype.hasOwnProperty.call(all[0], 'is_potential');
           state.deadSupported = all.length === 0 ? true : Object.prototype.hasOwnProperty.call(all[0], 'is_dead_case');
-          $('schemaWarning').classList.toggle('hidden', state.potentialSupported && state.deadSupported);
+          state.rankSupported = all.length === 0 ? true : Object.prototype.hasOwnProperty.call(all[0], 'interest_rank');
+          $('schemaWarning').classList.toggle('hidden', state.potentialSupported && state.deadSupported && state.rankSupported);
 
           buildStableOrder();
           populateAgentDropdown();
@@ -1719,6 +1846,13 @@ alter table public.students add column if not exists is_dead_case boolean not nu
         select.innerHTML = `<option value="">${escapeHtml(t('allAgents'))}</option>` +
           agents.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
         select.value = prev;
+        const execSel = $('execAgentFilter');
+        if (execSel) {
+          const prevExec = state.execAgent;
+          execSel.innerHTML = `<option value="" style="color:#0f172a;">${escapeHtml(t('allTeamOption'))}</option>` +
+            agents.map(a => `<option value="${escapeHtml(a)}" style="color:#0f172a;">${escapeHtml(a)}</option>`).join('');
+          execSel.value = prevExec;
+        }
       }
 
       // ================== FILTERING & SORTING ==================
@@ -1778,6 +1912,10 @@ alter table public.students add column if not exists is_dead_case boolean not nu
           let va, vb;
           switch (state.sortCol) {
             case 'is_potential': va = a.is_potential ? 1 : 0; vb = b.is_potential ? 1 : 0; return (va - vb) * dir;
+            case 'interest_rank': {
+              const rr = { High: 3, Medium: 2, Low: 1 };
+              return ((rr[a.interest_rank] || 0) - (rr[b.interest_rank] || 0)) * dir;
+            }
             case 'is_dead_case': va = a.is_dead_case ? 1 : 0; vb = b.is_dead_case ? 1 : 0; return (va - vb) * dir;
             case 'student_id': return String(a.student_id || '').localeCompare(String(b.student_id || ''), undefined, { numeric: true }) * dir;
             case 'agent_name': return String(a.agent_name || '').localeCompare(String(b.agent_name || '')) * dir;
@@ -1816,9 +1954,10 @@ alter table public.students add column if not exists is_dead_case boolean not nu
         updateLastVisitedHint();
 
         if (state.view === 'home') {
-          renderKpiRings(state.students);
-          renderHubTiles();
-          renderHomeCharts();
+          const homeList = state.execAgent ? state.students.filter(s => s.agent_name === state.execAgent) : state.students;
+          renderKpiRings(homeList);
+          renderHubTiles(homeList);
+          renderHomeCharts(homeList);
           if (state.profile?.role === 'admin') renderLeaderboard();
         } else if (state.view === 'performance') {
           renderExecTable();
@@ -1835,6 +1974,7 @@ alter table public.students add column if not exists is_dead_case boolean not nu
             $('listPageDesc').textContent = t('pageDescLeads');
           }
           renderQuickFilters();
+          $('thRankCol').classList.toggle('hidden', state.view !== 'potential');
           updateSortHeaders('#leadsTable', state.sortCol, state.sortDir, 'data-sort');
           renderLeadsTable();
         }
@@ -1873,8 +2013,8 @@ alter table public.students add column if not exists is_dead_case boolean not nu
         ].join('');
       }
 
-      function renderHubTiles() {
-        const s = state.students;
+      function renderHubTiles(scopeList) {
+        const s = scopeList || state.students;
         const count = fn => s.filter(fn).length;
         const tiles = [
           { label: state.profile?.role === 'admin' ? t('navAllLeads') : t('navMyLeads'), count: s.length, icon: 'users', color: 'var(--accent)', soft: 'var(--accent-soft)', view: 'leads', quick: 'all' },
@@ -1968,20 +2108,34 @@ alter table public.students add column if not exists is_dead_case boolean not nu
         }
       };
 
-      function renderHomeCharts() {
+      function renderHomeCharts(scopeList) {
+        const list = scopeList || state.students;
         const isDark = state.theme === 'dark';
         const textColor = isDark ? '#b6c2d3' : '#475569';
         const gridColor = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.07)';
         const isAdmin = state.profile?.role === 'admin';
 
+        const catKeys = ['M0', 'M1', 'M2', 'M3+', 'Expiring', 'Expired'];
         const catCounts = { M0: 0, M1: 0, M2: 0, 'M3+': 0, Expiring: 0, Expired: 0 };
-        state.students.forEach(s => { catCounts[getCategory(s)]++; });
-        const catVals = [catCounts.M0, catCounts.M1, catCounts.M2, catCounts['M3+'], catCounts.Expiring, catCounts.Expired];
+        list.forEach(s => { catCounts[getCategory(s)]++; });
+        const catVals = catKeys.map(k => catCounts[k]);
         const catNames = ['M0', 'M1', 'M2', 'M3+ (>24)', 'Expiring (1–24)', 'Expired (0)'];
         const catColors = ['#0891b2', '#3b82f6', '#4f46e5', '#10b981', '#f59e0b', '#e11d48'];
 
+        // Status breakdown counts
+        const statusKeys = ['Paid', 'Follow up needed', 'No Answer', 'Not Interested', '__none__'];
+        const statusLabels = ['Paid', 'Follow up', 'No Answer', 'Not Int.', t('statusNone')];
+        const statusColors = ['#10b981', '#f59e0b', '#3b82f6', '#e11d48', isDark ? '#475569' : '#94a3b8'];
+        const statusCounts = { 'Paid': 0, 'Follow up needed': 0, 'No Answer': 0, 'Not Interested': 0, '__none__': 0 };
+        list.forEach(s => {
+          const st = s.crm_status || '__none__';
+          if (statusCounts[st] !== undefined) statusCounts[st]++;
+          else statusCounts['__none__']++;
+        });
+        const statusVals = statusKeys.map(k => statusCounts[k]);
+
         if (state.primaryChart) state.primaryChart.destroy();
-        if (isAdmin) {
+        if (isAdmin && !state.execAgent) {
           $('primaryChartTitle').textContent = t('chartAgentsTitle');
           const agents = [...new Set(state.students.map(s => s.agent_name).filter(Boolean))].sort().map(agent => ({
             agent,
@@ -2001,6 +2155,15 @@ alter table public.students add column if not exists is_dead_case boolean not nu
             options: {
               responsive: true, maintainAspectRatio: false,
               layout: { padding: { top: 22 } },
+              onHover: (e, el) => { e.native.target.style.cursor = el.length ? 'pointer' : 'default'; },
+              onClick: (_e, el) => {
+                if (!el.length) return;
+                const agent = agents[el[0].index]?.agent;
+                if (!agent) return;
+                state.filterAgent = agent;
+                $('filterAgent').value = agent;
+                navigateTo('leads', 'all');
+              },
               plugins: { legend: { labels: { color: textColor, boxWidth: 10, font: { size: 11 } } } },
               scales: {
                 y: { beginAtZero: true, max: 112, ticks: { color: textColor, callback: v => v <= 100 ? `${v}%` : '' }, grid: { color: gridColor } },
@@ -2009,7 +2172,7 @@ alter table public.students add column if not exists is_dead_case boolean not nu
             }
           });
         } else {
-          $('primaryChartTitle').textContent = t('agentStageChartTitle');
+          $('primaryChartTitle').textContent = state.execAgent ? `${state.execAgent.replace(/^EGSS-/i, '')} — ${t('chartStagesTitle')}` : t('agentStageChartTitle');
           const maxVal = Math.max(10, ...catVals);
           state.primaryChart = new Chart($('primaryChart'), {
             type: 'bar',
@@ -2025,6 +2188,13 @@ alter table public.students add column if not exists is_dead_case boolean not nu
             options: {
               responsive: true, maintainAspectRatio: false,
               layout: { padding: { top: 22 } },
+              onHover: (e, el) => { e.native.target.style.cursor = el.length ? 'pointer' : 'default'; },
+              onClick: (_e, el) => {
+                if (!el.length) return;
+                const key = catKeys[el[0].index];
+                if (state.execAgent) { state.filterAgent = state.execAgent; $('filterAgent').value = state.execAgent; }
+                navigateTo('leads', key);
+              },
               plugins: { legend: { display: false } },
               scales: {
                 y: { beginAtZero: true, suggestedMax: Math.ceil(maxVal * 1.18), ticks: { color: textColor }, grid: { color: gridColor } },
@@ -2049,8 +2219,49 @@ alter table public.students add column if not exists is_dead_case boolean not nu
           plugins: [doughnutLabelPlugin],
           options: {
             responsive: true, maintainAspectRatio: false, cutout: '56%',
+            onHover: (e, el) => { e.native.target.style.cursor = el.length ? 'pointer' : 'default'; },
+            onClick: (_e, el) => {
+              if (!el.length) return;
+              const key = catKeys[el[0].index];
+              if (state.execAgent) { state.filterAgent = state.execAgent; $('filterAgent').value = state.execAgent; }
+              navigateTo('leads', key);
+            },
             plugins: {
-              legend: { position: 'bottom', labels: { color: textColor, boxWidth: 10, padding: 10, font: { size: 11 } } }
+              legend: { position: 'bottom', labels: { color: textColor, boxWidth: 9, padding: 8, font: { size: 10.5 } } }
+            }
+          }
+        });
+
+        // New Status Breakdown Chart (Clickable!)
+        if (state.statusChart) state.statusChart.destroy();
+        const stMax = Math.max(10, ...statusVals);
+        state.statusChart = new Chart($('statusChart'), {
+          type: 'bar',
+          data: {
+            labels: statusLabels,
+            datasets: [{
+              data: statusVals,
+              backgroundColor: statusColors,
+              borderRadius: 7, maxBarThickness: 38
+            }]
+          },
+          plugins: [barLabelPlugin('')],
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            layout: { padding: { top: 22 } },
+            onHover: (e, el) => { e.native.target.style.cursor = el.length ? 'pointer' : 'default'; },
+            onClick: (_e, el) => {
+              if (!el.length) return;
+              const key = statusKeys[el[0].index];
+              state.filterStatus = key;
+              $('filterStatus').value = key;
+              if (state.execAgent) { state.filterAgent = state.execAgent; $('filterAgent').value = state.execAgent; }
+              navigateTo('leads', 'all');
+            },
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, suggestedMax: Math.ceil(stMax * 1.18), ticks: { color: textColor }, grid: { color: gridColor } },
+              x: { ticks: { color: textColor, font: { size: 10.5 } }, grid: { display: false } }
             }
           }
         });
@@ -2138,25 +2349,37 @@ alter table public.students add column if not exists is_dead_case boolean not nu
       function renderQuickFilters() {
         const base = getBaseScopedStudents();
         const cnt = fn => base.filter(fn).length;
-        const pills = [
+        const focusPills = [
           { key: 'all', label: t('qfAll'), count: base.length },
           { key: 'due', label: t('qfDue'), count: cnt(isDueOrOverdue) },
           { key: 'uncontacted', label: t('qfUncontacted'), count: cnt(s => !isContactedThisMonth(s)) },
-          { key: 'M0M1', label: 'M0 & M1 · Service', count: cnt(s => { const c = getCategory(s); return c === 'M0' || c === 'M1'; }) },
-          { key: 'M0', label: 'M0', count: cnt(s => getCategory(s) === 'M0') },
-          { key: 'M1', label: 'M1', count: cnt(s => getCategory(s) === 'M1') },
-          { key: 'M2', label: 'M2', count: cnt(s => getCategory(s) === 'M2') },
-          { key: 'M3+', label: 'M3+ (>24)', count: cnt(s => getCategory(s) === 'M3+') },
-          { key: 'Expiring', label: 'Expiring (1–24)', count: cnt(s => getCategory(s) === 'Expiring') },
-          { key: 'Expired', label: 'Expired (0)', count: cnt(s => getCategory(s) === 'Expired') },
           { key: 'dead', label: t('qfDead'), count: cnt(s => Boolean(s.is_dead_case)), dead: true }
         ];
-        $('quickFilterBar').innerHTML = pills.map(p => `
-          <button type="button" data-quick="${p.key}" class="chip-tab ${p.dead ? 'dead-chip' : ''} ${state.quickFilter === p.key ? 'active' : ''}">
+        const catPills = [
+          { key: 'M0M1', label: 'M0 & M1', count: cnt(s => { const c = getCategory(s); return c === 'M0' || c === 'M1'; }), title: 'Service Only' },
+          { key: 'M2', label: 'M2', count: cnt(s => getCategory(s) === 'M2'), title: 'Upgrade' },
+          { key: 'M3+', label: 'M3+', count: cnt(s => getCategory(s) === 'M3+'), title: 'More than 24 credits' },
+          { key: 'Expiring', label: 'Expiring', count: cnt(s => getCategory(s) === 'Expiring'), title: '1–24 credits' },
+          { key: 'Expired', label: 'Expired', count: cnt(s => getCategory(s) === 'Expired'), title: '0 credits' }
+        ];
+        const mkPill = p => `
+          <button type="button" data-quick="${p.key}" title="${escapeHtml(p.title || p.label)}" class="chip-tab ${p.dead ? 'dead-chip' : ''} ${state.quickFilter === p.key ? 'active' : ''}">
             <span>${escapeHtml(p.label)}</span>
             <span class="chip-count">${p.count}</span>
-          </button>
-        `).join('');
+          </button>`;
+        $('quickFilterBar').innerHTML = `
+          <div class="filter-group-wrap w-full">
+            <div class="flex flex-wrap items-center gap-1">
+              <span class="filter-group-label">${escapeHtml(t('grpFocus'))}</span>
+              ${focusPills.map(mkPill).join('')}
+            </div>
+            <div class="filter-divider"></div>
+            <div class="flex flex-wrap items-center gap-1">
+              <span class="filter-group-label">${escapeHtml(t('grpCategory'))}</span>
+              ${catPills.map(mkPill).join('')}
+            </div>
+          </div>
+        `;
       }
 
       function renderLeadsTable() {
@@ -2198,6 +2421,7 @@ alter table public.students add column if not exists is_dead_case boolean not nu
           const isVisited = !isDead && String(s.student_id) === String(state.lastVisitedId);
           const isDue = s.next_follow_up && s.next_follow_up <= today;
           const stVal = s.crm_status || '';
+          const rkVal = s.interest_rank || '';
           const rowClass = isDead ? 'row-dead-case' : (isVisited ? 'row-last-visited' : '');
           return `
             <tr data-row-id="${id}" class="${rowClass}">
@@ -2206,6 +2430,15 @@ alter table public.students add column if not exists is_dead_case boolean not nu
                   <i data-lucide="star" class="w-3.5 h-3.5" ${s.is_potential ? 'fill="currentColor"' : ''}></i>
                 </button>
               </td>
+              ${state.view === 'potential' ? `
+              <td>
+                <select data-inline-rank="${id}" class="inline-select ${rankSelectClass(rkVal)}" aria-label="Interest Rank">
+                  <option value="" ${rkVal === '' ? 'selected' : ''}>—</option>
+                  <option value="High" ${rkVal === 'High' ? 'selected' : ''}>🔥 ${escapeHtml(t('rankHigh'))}</option>
+                  <option value="Medium" ${rkVal === 'Medium' ? 'selected' : ''}>⚡ ${escapeHtml(t('rankMedium'))}</option>
+                  <option value="Low" ${rkVal === 'Low' ? 'selected' : ''}>❄️ ${escapeHtml(t('rankLow'))}</option>
+                </select>
+              </td>` : ''}
               <td>
                 <div class="inline-flex items-center justify-center gap-2">
                   <span class="font-bold tabular">${id}</span>
@@ -2339,6 +2572,31 @@ alter table public.students add column if not exists is_dead_case boolean not nu
           showToast(error.message); return;
         }
         refreshBadgesAndChips();
+        showToast(t('saved'));
+      }
+
+      async function updateInlineRank(studentId, newVal, selectEl) {
+        const s = state.students.find(x => String(x.student_id) === String(studentId));
+        if (!s) return;
+        const rankVal = newVal || null;
+        if (!state.rankSupported) {
+          $('schemaWarning').classList.remove('hidden');
+          showToast('Run SQL snippet from top banner first');
+          return;
+        }
+        const patch = { interest_rank: rankVal, last_updated_by: state.profile.id, last_updated_at: new Date().toISOString() };
+        updateLocalStudent(studentId, patch);
+        if (selectEl) selectEl.className = `inline-select ${rankSelectClass(rankVal || '')}`;
+
+        const { error } = await sb.from('students').update(patch).eq('student_id', studentId);
+        if (error) {
+          if (String(error.message || '').includes('interest_rank')) {
+            state.rankSupported = false;
+            $('schemaWarning').classList.remove('hidden');
+          }
+          updateLocalStudent(studentId, { interest_rank: s.interest_rank });
+          showToast(error.message); return;
+        }
         showToast(t('saved'));
       }
 
@@ -2642,6 +2900,10 @@ alter table public.students add column if not exists is_dead_case boolean not nu
         await handleSignedIn(data.user);
       });
 
+      $('execAgentFilter').addEventListener('change', e => {
+        state.execAgent = e.target.value;
+        renderAll();
+      });
       $('logoutBtn').addEventListener('click', () => sb.auth.signOut());
       $('themeToggleBtn').addEventListener('click', toggleTheme);
       $('loginThemeBtn').addEventListener('click', toggleTheme);
@@ -2729,6 +2991,8 @@ alter table public.students add column if not exists is_dead_case boolean not nu
       });
 
       $('leadsTableBody').addEventListener('change', e => {
+        const rk = e.target.closest('[data-inline-rank]');
+        if (rk) { updateInlineRank(rk.dataset.inlineRank, rk.value, rk); return; }
         const sel = e.target.closest('[data-inline-status]');
         if (sel) { updateInlineStatus(sel.dataset.inlineStatus, sel.value, sel); return; }
         const dt = e.target.closest('[data-inline-date]');
@@ -2767,6 +3031,108 @@ alter table public.students add column if not exists is_dead_case boolean not nu
       $('cancelImportBtn').addEventListener('click', () => $('importModal').classList.remove('open'));
       $('excelFileInput').addEventListener('change', e => handleExcelSelect(e.target.files[0]));
       $('confirmImportBtn').addEventListener('click', runImport);
+
+      // Interactive Magnetic Particles & Cursor Glow on Login Screen
+      (function initLoginMagnet() {
+        const canvas = $('loginCanvas');
+        const glow = $('loginGlow');
+        const box = $('loginMagnetBox');
+        if (!canvas || !glow) return;
+        const ctx = canvas.getContext('2d');
+        let w = 0, h = 0, pts = [];
+        const mouse = { x: -999, y: -999, active: false };
+
+        function resize() {
+          w = canvas.width = window.innerWidth;
+          h = canvas.height = window.innerHeight;
+          const count = Math.min(58, Math.max(26, Math.floor((w * h) / 24000)));
+          pts = Array.from({ length: count }, () => ({
+            x: Math.random() * w, y: Math.random() * h,
+            vx: (Math.random() - 0.5) * 0.45, vy: (Math.random() - 0.5) * 0.45,
+            r: 1.6 + Math.random() * 2.2
+          }));
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        window.addEventListener('mousemove', e => {
+          mouse.x = e.clientX; mouse.y = e.clientY; mouse.active = true;
+          glow.style.left = `${e.clientX}px`;
+          glow.style.top = `${e.clientY}px`;
+          glow.style.opacity = '1';
+          if (box && !$('loginView').classList.contains('hidden')) {
+            const rect = box.getBoundingClientRect();
+            const dx = (e.clientX - (rect.left + rect.width / 2)) / 36;
+            const dy = (e.clientY - (rect.top + rect.height / 2)) / 36;
+            box.style.transform = `translate(${Math.max(-8, Math.min(8, dx))}px, ${Math.max(-8, Math.min(8, dy))}px)`;
+          }
+        });
+        window.addEventListener('mouseleave', () => {
+          mouse.active = false;
+          glow.style.opacity = '0';
+          if (box) box.style.transform = '';
+        });
+
+        function tick() {
+          if (!$('loginView').classList.contains('hidden')) {
+            ctx.clearRect(0, 0, w, h);
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const dotColor = isDark ? 'rgba(96, 165, 250, 0.55)' : 'rgba(37, 99, 235, 0.45)';
+            const lineBase = isDark ? [96, 165, 250] : [37, 99, 235];
+
+            for (const p of pts) {
+              if (mouse.active) {
+                const dx = mouse.x - p.x;
+                const dy = mouse.y - p.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist < 170 && dist > 1) {
+                  // Gentle magnetic pull toward cursor
+                  p.vx += (dx / dist) * 0.045;
+                  p.vy += (dy / dist) * 0.045;
+                }
+              }
+              p.vx *= 0.985;
+              p.vy *= 0.985;
+              p.x += p.vx;
+              p.y += p.vy;
+              if (p.x < 0 || p.x > w) p.vx *= -1;
+              if (p.y < 0 || p.y > h) p.vy *= -1;
+
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+              ctx.fillStyle = dotColor;
+              ctx.fill();
+            }
+
+            for (let i = 0; i < pts.length; i++) {
+              for (let j = i + 1; j < pts.length; j++) {
+                const d = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
+                if (d < 125) {
+                  ctx.beginPath();
+                  ctx.moveTo(pts[i].x, pts[i].y);
+                  ctx.lineTo(pts[j].x, pts[j].y);
+                  ctx.strokeStyle = `rgba(${lineBase[0]}, ${lineBase[1]}, ${lineBase[2]}, ${(1 - d / 125) * 0.22})`;
+                  ctx.lineWidth = 1;
+                  ctx.stroke();
+                }
+              }
+              if (mouse.active) {
+                const dm = Math.hypot(pts[i].x - mouse.x, pts[i].y - mouse.y);
+                if (dm < 160) {
+                  ctx.beginPath();
+                  ctx.moveTo(pts[i].x, pts[i].y);
+                  ctx.lineTo(mouse.x, mouse.y);
+                  ctx.strokeStyle = `rgba(${lineBase[0]}, ${lineBase[1]}, ${lineBase[2]}, ${(1 - dm / 160) * 0.35})`;
+                  ctx.lineWidth = 1.1;
+                  ctx.stroke();
+                }
+              }
+            }
+          }
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      })();
 
       applyTheme();
       applyLang();
