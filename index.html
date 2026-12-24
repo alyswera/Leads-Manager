@@ -1263,8 +1263,12 @@
           .eq('id', user.id)
           .maybeSingle();
 
-        if (error || !profile) {
-          showLogin(t('profileMissing'));
+        if (error) {
+          showLogin(`${error.message} (${error.code || 'RLS'})`);
+          return;
+        }
+        if (!profile) {
+          showLogin(`${t('profileMissing')} [UID: ${user.id}]`);
           return;
         }
         state.profile = profile;
