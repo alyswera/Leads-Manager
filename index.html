@@ -705,6 +705,11 @@
               <span data-i18n="navPotential">المحتملين</span>
               <span id="navPotentialCount" class="badge badge-amber tabular">0</span>
             </button>
+            <button type="button" data-nav="deposits" id="navDeposits" class="nav-item px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5" style="background:var(--emerald-soft); color:var(--emerald); border:1px solid rgba(5,150,105,0.28); font-weight:700;">
+              <i data-lucide="wallet" class="w-4 h-4"></i>
+              <span data-i18n="navDeposits">العربون</span>
+              <span id="navDepositsCount" class="badge badge-green tabular">0</span>
+            </button>
             <button type="button" data-nav="performance" id="navPerformance" class="nav-item hidden px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
               <i data-lucide="trophy" class="w-4 h-4"></i>
               <span data-i18n="navPerformance">الأداء</span>
@@ -762,6 +767,7 @@
               <div class="flex flex-wrap items-center gap-2 mb-2">
                 <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full" style="background: rgba(255,255,255,0.16);" id="welcomeSubtitle">SS Tasks Manager</span>
                 <span id="importLogPill" class="hidden text-[11px] font-medium px-2.5 py-0.5 rounded-full flex items-center gap-1" style="background: rgba(16,185,129,0.24); border: 1px solid rgba(255,255,255,0.2);"></span>
+                <button type="button" id="heroDepositsPill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 cursor-pointer transition hover:opacity-90" style="background: rgba(245,158,11,0.32); border: 1px solid rgba(255,255,255,0.28); color:#fff;"></button>
               </div>
               <h1 class="text-xl sm:text-2xl font-extrabold" id="welcomeTitle">أهلاً</h1>
               <p class="text-sm opacity-95 mt-1.5 font-medium" id="motivationalQuote"></p>
@@ -867,6 +873,7 @@
                   <th class="sortable" data-psort="potential"><span data-i18n="colPotential">Potential</span><span class="sort-arrow">⇅</span></th>
                   <th class="sortable" data-psort="paid"><span data-i18n="colPaid">Paid</span><span class="sort-arrow">⇅</span></th>
                   <th class="sortable" data-psort="followups"><span data-i18n="colFollowups">متابعات</span><span class="sort-arrow">⇅</span></th>
+                  <th class="sortable" data-psort="deposits"><span data-i18n="navDeposits">العربون</span><span class="sort-arrow">⇅</span></th>
                   <th class="sortable" data-psort="dead"><span data-i18n="colDead">Dead Case</span><span class="sort-arrow">⇅</span></th>
                 </tr>
               </thead>
@@ -996,6 +1003,60 @@
           </div>
         </div>
       </section>
+
+      <!-- ================= DEPOSITS (العربون) VIEW ================= -->
+      <section id="depositsSection" class="hidden space-y-4 view-animate">
+        <div class="inner-page-banner flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button type="button" data-nav="home" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              <span data-i18n="backHome">رجوع للرئيسية</span>
+            </button>
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold leading-tight" data-i18n="depositsTitle">إدارة العربون (Deposits)</h2>
+              <p class="text-xs" style="color: var(--text-muted);" data-i18n="depositsDesc">متابعة الدفعات الجزئية والخطط التعليمية ومواعيد استحقاق الباقي بأسعار Renew و Upgrade الرسمية.</p>
+            </div>
+          </div>
+          <button id="openAddDepositBtn" type="button" class="btn-primary rounded-xl px-4 py-2 text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span data-i18n="addDepositBtn">إضافة عربون جديد</span>
+          </button>
+        </div>
+
+        <div id="depositsSchemaNotice" class="hidden rounded-xl px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2" style="background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(217,119,6,0.28);">
+          <span>لتفعيل حفظ جدول العربون في Supabase، نفّذ كود إنشاء جدول <code>deposits</code> في SQL Editor.</span>
+          <button id="copyDepositSqlBtn" type="button" class="underline font-bold">نسخ كود SQL</button>
+        </div>
+
+        <div id="depositsStatsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+        <div class="surface rounded-2xl overflow-hidden shadow-sm">
+          <div class="overflow-x-auto scrollbar-thin">
+            <table class="crm-table" id="depositsTable">
+              <thead>
+                <tr>
+                  <th data-i18n="colStudent">رقم الطالب / CRM</th>
+                  <th id="thDepAgentCol" class="hidden" data-i18n="colAgent">الإيجنت</th>
+                  <th data-i18n="depPool">الـ Pool</th>
+                  <th data-i18n="depPlan">الخطة التعليمية</th>
+                  <th data-i18n="depStudents">عدد الطلاب</th>
+                  <th data-i18n="depTotal">إجمالي السعر</th>
+                  <th data-i18n="depPaid">المدفوع</th>
+                  <th data-i18n="depRemaining">المتبقي</th>
+                  <th data-i18n="depDue">تاريخ الاستحقاق</th>
+                  <th data-i18n="colStatus">الحالة</th>
+                  <th data-i18n="depNotes">ملاحظات</th>
+                  <th data-i18n="colActions">حذف</th>
+                </tr>
+              </thead>
+              <tbody id="depositsTableBody"></tbody>
+            </table>
+          </div>
+          <div id="depositsEmpty" class="hidden py-12 text-center text-xs" style="color: var(--text-muted);" data-i18n="depositsEmpty">
+            لا توجد عرابين مسجلة حالياً. اضغط "إضافة عربون جديد" للبدء.
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -1016,6 +1077,10 @@
         <div id="drawerMeta" class="text-xs mt-0.5 truncate" style="color: var(--text-muted);">—</div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
+        <button id="drawerAddDepositBtn" type="button" class="btn-secondary rounded-lg px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1" style="color:var(--emerald);" title="Add Deposit">
+          <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
+          <span data-i18n="navDeposits">عربون</span>
+        </button>
         <button id="drawerOpenCrmBtn" type="button" class="btn-primary rounded-lg px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5">
           <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
           <span>SmartCRM</span>
@@ -1158,6 +1223,89 @@
     </div>
   </div>
 
+  <!-- ================= ADD DEPOSIT MODAL ================= -->
+  <div id="depositModal" class="modal-backdrop">
+    <div class="surface rounded-2xl w-full max-w-[520px] overflow-hidden shadow-lg">
+      <div class="px-5 py-4 flex items-center justify-between" style="border-bottom: 1px solid var(--border);">
+        <h3 class="text-sm font-bold flex items-center gap-2">
+          <i data-lucide="wallet" class="w-4 h-4" style="color:var(--emerald);"></i>
+          <span data-i18n="addDepositBtn">إضافة عربون جديد</span>
+        </h3>
+        <button id="closeDepositModalBtn" type="button" class="btn-ghost rounded-lg p-1" aria-label="Close">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="depositForm" class="p-5 space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="depStudentId" class="block text-xs font-semibold mb-1" style="color:var(--text-secondary);">Student ID</label>
+            <input id="depStudentId" type="text" required class="input w-full rounded-xl px-3 py-2 text-xs tabular" placeholder="57664857" />
+          </div>
+          <div>
+            <label for="depPool" class="block text-xs font-semibold mb-1" style="color:var(--text-secondary);" data-i18n="depPool">الـ Pool</label>
+            <select id="depPool" class="input w-full rounded-xl px-3 py-2 text-xs font-semibold">
+              <option value="Renew">Renew</option>
+              <option value="Upgrade">Upgrade</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="depPlan" class="block text-xs font-semibold mb-1" style="color:var(--text-secondary);" data-i18n="depPlan">الخطة التعليمية</label>
+            <select id="depPlan" class="input w-full rounded-xl px-3 py-2 text-xs font-semibold tabular">
+              <option value="75">75 حصة</option>
+              <option value="90">90 حصة</option>
+              <option value="105">105 حصة</option>
+              <option value="150">150 حصة</option>
+              <option value="225">225 حصة</option>
+              <option value="300">300 حصة</option>
+              <option value="375">375 حصة</option>
+            </select>
+          </div>
+          <div>
+            <label for="depCount" class="block text-xs font-semibold mb-1" style="color:var(--text-secondary);" data-i18n="depStudents">عدد الطلاب</label>
+            <select id="depCount" class="input w-full rounded-xl px-3 py-2 text-xs font-semibold">
+              <option value="1">طالب واحد (1)</option>
+              <option value="2">طالبين (2)</option>
+              <option value="3">3 طلاب (3)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 text-center surface-subtle rounded-xl p-3">
+          <div>
+            <div class="text-[10.5px]" style="color:var(--text-muted);" data-i18n="depTotal">إجمالي السعر</div>
+            <div id="depTotalPreview" class="text-sm font-extrabold tabular mt-0.5" style="color:var(--accent);">2,475</div>
+          </div>
+          <div>
+            <label for="depPaidAmount" class="block text-[10.5px]" style="color:var(--text-muted);" data-i18n="depPaid">المدفوع</label>
+            <input id="depPaidAmount" type="number" min="0" required class="input w-full rounded-lg px-2 py-1 text-xs font-bold tabular text-center mt-0.5" placeholder="0" />
+          </div>
+          <div>
+            <div class="text-[10.5px]" style="color:var(--text-muted);" data-i18n="depRemaining">المتبقي</div>
+            <div id="depRemainingPreview" class="text-sm font-extrabold tabular mt-0.5" style="color:var(--rose);">2,475</div>
+          </div>
+        </div>
+
+        <div>
+          <label for="depDueDate" class="block text-xs font-semibold mb-1" style="color:var(--text-secondary);" data-i18n="depDue">تاريخ استحقاق الباقي</label>
+          <input id="depDueDate" type="date" required class="input w-full rounded-xl px-3 py-2 text-xs tabular" />
+        </div>
+
+        <div>
+          <label for="depNotes" class="block text-xs font-semibold mb-1" style="color:var(--text-secondary);" data-i18n="depNotes">ملاحظات</label>
+          <textarea id="depNotes" rows="2" class="input w-full rounded-xl px-3 py-2 text-xs resize-none" placeholder="..."></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button id="cancelDepositBtn" type="button" class="btn-secondary rounded-lg px-3.5 py-2 text-xs font-medium" data-i18n="cancel">إلغاء</button>
+          <button id="saveDepositBtn" type="submit" class="btn-primary rounded-lg px-4 py-2 text-xs font-bold" data-i18n="saveChanges">حفظ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -1168,6 +1316,53 @@
       const SUPABASE_KEY = 'sb_publishable_-9cYCHmUIpt40i9VEhBj7Q_R1dVZtQE';
       const SMARTCRM_BASE = 'https://smartcrm.51talk.com/SmartCrm/userDetail#/info/user-detail-info/studentMag?user_id=';
       const PAGE_SIZE = 40;
+      const PLAN_PRICES = {
+        Renew: {
+          75: { 1: 2475, 2: 4350, 3: 5895 },
+          90: { 1: 2700, 2: 4575, 3: 6165 },
+          105: { 1: 3000, 2: 5025, 3: 6885 },
+          150: { 1: 3825, 2: 6563, 3: 9113 },
+          225: { 1: 5475, 2: 9225, 3: 12825 },
+          300: { 1: 6825, 2: null, 3: null },
+          375: { 1: 8100, 2: null, 3: null }
+        },
+        Upgrade: {
+          75: { 1: 2175, 2: 4050, 3: 5445 },
+          90: { 1: 2370, 2: 4440, 3: 6030 },
+          105: { 1: 2625, 2: 4905, 3: 6705 },
+          150: { 1: 3300, 2: 6225, 3: 8820 },
+          225: { 1: 4800, 2: 8775, 3: 12420 },
+          300: { 1: 6225, 2: null, 3: null },
+          375: { 1: 7800, 2: null, 3: null }
+        }
+      };
+      const DEPOSIT_SQL = `create table if not exists public.deposits (
+  id bigint generated always as identity primary key,
+  student_id text not null,
+  agent_name text not null,
+  pool_type text not null check (pool_type in ('Renew', 'Upgrade')),
+  plan_classes integer not null,
+  student_count integer not null default 1 check (student_count in (1, 2, 3)),
+  total_price numeric not null,
+  deposit_paid numeric not null default 0,
+  remaining_amount numeric not null default 0,
+  due_date date not null,
+  status text not null default 'Pending' check (status in ('Pending', 'Completed', 'Cancelled')),
+  notes text,
+  created_by uuid references public.profiles(id),
+  created_at timestamptz not null default now()
+);
+alter table public.deposits enable row level security;
+drop policy if exists "deposits_select_own_or_admin" on public.deposits;
+drop policy if exists "deposits_insert_own_or_admin" on public.deposits;
+drop policy if exists "deposits_update_own_or_admin" on public.deposits;
+drop policy if exists "deposits_delete_own_or_admin" on public.deposits;
+create policy "deposits_select_own_or_admin" on public.deposits for select to authenticated using (agent_name = public.my_agent_name() or public.is_admin());
+create policy "deposits_insert_own_or_admin" on public.deposits for insert to authenticated with check (agent_name = public.my_agent_name() or public.is_admin());
+create policy "deposits_update_own_or_admin" on public.deposits for update to authenticated using (agent_name = public.my_agent_name() or public.is_admin());
+create policy "deposits_delete_own_or_admin" on public.deposits for delete to authenticated using (agent_name = public.my_agent_name() or public.is_admin());
+grant select, insert, update, delete on public.deposits to authenticated;
+grant usage, select on all sequences in schema public to authenticated;`;
       const SCHEMA_SQL = `alter table public.students add column if not exists is_potential boolean not null default false;
 alter table public.students add column if not exists is_dead_case boolean not null default false;
 alter table public.students add column if not exists interest_rank text;`;
@@ -1213,6 +1408,19 @@ alter table public.students add column if not exists interest_rank text;`;
           navFollowups: 'المتابعات',
           navPotential: 'المحتملين',
           navPerformance: 'الأداء',
+          navDeposits: 'العربون',
+          depositsTitle: 'إدارة العربون (Deposits)',
+          depositsDesc: 'متابعة الدفعات الجزئية والخطط التعليمية ومواعيد استحقاق الباقي بأسعار Renew و Upgrade الرسمية.',
+          addDepositBtn: 'إضافة عربون جديد',
+          depPool: 'الـ Pool',
+          depPlan: 'الخطة التعليمية',
+          depStudents: 'عدد الطلاب',
+          depTotal: 'إجمالي السعر',
+          depPaid: 'المدفوع',
+          depRemaining: 'المتبقي',
+          depDue: 'تاريخ الاستحقاق',
+          depNotes: 'ملاحظات',
+          depositsEmpty: 'لا توجد عرابين مسجلة حالياً. اضغط "إضافة عربون جديد" للبدء.',
           importBtn: 'رفع إكسل',
           exportBtn: 'تصدير',
           refresh: 'تحديث',
@@ -1346,6 +1554,19 @@ alter table public.students add column if not exists interest_rank text;`;
           navFollowups: 'Follow-ups',
           navPotential: 'Potential',
           navPerformance: 'Performance',
+          navDeposits: 'Deposits',
+          depositsTitle: 'Deposits Management',
+          depositsDesc: 'Track partial payments, offered packages, and remaining balance due dates using official Renew & Upgrade pricing.',
+          addDepositBtn: 'Add Deposit',
+          depPool: 'Pool',
+          depPlan: 'Package Plan',
+          depStudents: 'Students',
+          depTotal: 'Total Price',
+          depPaid: 'Paid Deposit',
+          depRemaining: 'Remaining',
+          depDue: 'Due Date',
+          depNotes: 'Notes',
+          depositsEmpty: 'No deposits logged yet. Click "Add Deposit" to get started.',
           importBtn: 'Import Excel',
           exportBtn: 'Export',
           refresh: 'Refresh',
@@ -1483,6 +1704,8 @@ alter table public.students add column if not exists interest_rank text;`;
         user: null,
         profile: null,
         students: [],
+        deposits: [],
+        depositsSupported: true,
         stableOrderMap: new Map(),
         view: 'home', // 'home' | 'leads' | 'followups' | 'potential' | 'performance'
         quickFilter: 'all',
@@ -1798,6 +2021,7 @@ alter table public.students add column if not exists interest_rank text;`;
         $('filterAgent').classList.toggle('hidden', !isAdmin);
         $('execAgentFilter').classList.toggle('hidden', !isAdmin);
         $('thAgentCol').classList.toggle('hidden', !isAdmin);
+        $('thDepAgentCol').classList.toggle('hidden', !isAdmin);
         $('navLeadsLabel').textContent = isAdmin ? t('navAllLeads') : t('navMyLeads');
 
         state.view = 'home';
@@ -1829,6 +2053,7 @@ alter table public.students add column if not exists interest_rank text;`;
           state.rankSupported = all.length === 0 ? true : Object.prototype.hasOwnProperty.call(all[0], 'interest_rank');
           $('schemaWarning').classList.toggle('hidden', state.potentialSupported && state.deadSupported && state.rankSupported);
 
+          await loadDeposits();
           buildStableOrder();
           populateAgentDropdown();
           renderImportLogUI();
@@ -1897,11 +2122,12 @@ alter table public.students add column if not exists interest_rank text;`;
         const catRank = { M0: 0, M1: 1, M2: 2, 'M3+': 3, Expiring: 4, Expired: 5 };
 
         list.sort((a, b) => {
-          // ALWAYS sink Dead Cases to the bottom (unless explicitly sorting by is_dead_case)
-          if (state.sortCol !== 'is_dead_case') {
-            const da = a.is_dead_case ? 1 : 0;
-            const db = b.is_dead_case ? 1 : 0;
-            if (da !== db) return da - db;
+          // ALWAYS sink Paid / Not Interested and Dead Cases to the bottom
+          if (state.sortCol !== 'is_dead_case' && state.sortCol !== 'crm_status') {
+            const bottomRank = s => s.is_dead_case ? 2 : (s.crm_status === 'Paid' || s.crm_status === 'Not Interested' ? 1 : 0);
+            const ra = bottomRank(a);
+            const rb = bottomRank(b);
+            if (ra !== rb) return ra - rb;
           }
 
           if (state.sortCol === 'stable') {
@@ -1947,8 +2173,15 @@ alter table public.students add column if not exists interest_rank text;`;
           btn.classList.toggle('active', btn.dataset.nav === state.view);
         });
 
+        $('navDepositsCount').textContent = state.deposits.length;
+        const heroDep = $('heroDepositsPill');
+        if (heroDep) {
+          const scopedDeps = state.execAgent ? state.deposits.filter(d => d.agent_name === state.execAgent) : state.deposits;
+          heroDep.innerHTML = `<i data-lucide="wallet" class="w-3 h-3"></i><span>${t('navDeposits')}: ${scopedDeps.length}</span>`;
+        }
         $('homeSection').classList.toggle('hidden', state.view !== 'home');
         $('performanceSection').classList.toggle('hidden', state.view !== 'performance');
+        $('depositsSection').classList.toggle('hidden', state.view !== 'deposits');
         $('leadsSection').classList.toggle('hidden', !['leads', 'followups', 'potential'].includes(state.view));
 
         updateLastVisitedHint();
@@ -1962,6 +2195,8 @@ alter table public.students add column if not exists interest_rank text;`;
         } else if (state.view === 'performance') {
           renderExecTable();
           renderImportLogUI();
+        } else if (state.view === 'deposits') {
+          renderDepositsView();
         } else {
           if (state.view === 'followups') {
             $('listPageTitle').textContent = t('navFollowups');
@@ -2016,23 +2251,39 @@ alter table public.students add column if not exists interest_rank text;`;
       function renderHubTiles(scopeList) {
         const s = scopeList || state.students;
         const count = fn => s.filter(fn).length;
+        const covPct = list => formatPct(list.filter(x => x.is_effective_covered).length, list.length);
+        const mkTile = (label, filterFn, icon, color, soft, view, quick) => {
+          const subset = s.filter(filterFn);
+          return { label, count: subset.length, cov: covPct(subset), icon, color, soft, view, quick };
+        };
         const tiles = [
-          { label: state.profile?.role === 'admin' ? t('navAllLeads') : t('navMyLeads'), count: s.length, icon: 'users', color: 'var(--accent)', soft: 'var(--accent-soft)', view: 'leads', quick: 'all' },
-          { label: 'M0 & M1 · Service', count: count(x => { const c = getCategory(x); return c === 'M0' || c === 'M1'; }), icon: 'heart-handshake', color: 'var(--cyan)', soft: 'var(--cyan-soft)', view: 'leads', quick: 'M0M1' },
-          { label: 'M2 · Upgrade', count: count(x => getCategory(x) === 'M2'), icon: 'trending-up', color: 'var(--indigo)', soft: 'var(--indigo-soft)', view: 'leads', quick: 'M2' },
-          { label: 'M3+ (>24)', count: count(x => getCategory(x) === 'M3+'), icon: 'repeat', color: 'var(--emerald)', soft: 'var(--emerald-soft)', view: 'leads', quick: 'M3+' },
-          { label: 'Expiring (1–24)', count: count(x => getCategory(x) === 'Expiring'), icon: 'hourglass', color: 'var(--amber)', soft: 'var(--amber-soft)', view: 'leads', quick: 'Expiring' },
-          { label: 'Expired (0)', count: count(x => getCategory(x) === 'Expired'), icon: 'alert-circle', color: 'var(--rose)', soft: 'var(--rose-soft)', view: 'leads', quick: 'Expired' }
+          mkTile(state.profile?.role === 'admin' ? t('navAllLeads') : t('navMyLeads'), () => true, 'users', 'var(--accent)', 'var(--accent-soft)', 'leads', 'all'),
+          mkTile('M0 & M1 · Service', x => { const c = getCategory(x); return c === 'M0' || c === 'M1'; }, 'heart-handshake', 'var(--cyan)', 'var(--cyan-soft)', 'leads', 'M0M1'),
+          mkTile('M2 · Upgrade', x => getCategory(x) === 'M2', 'trending-up', 'var(--indigo)', 'var(--indigo-soft)', 'leads', 'M2'),
+          mkTile('M3+ (>24)', x => getCategory(x) === 'M3+', 'repeat', 'var(--emerald)', 'var(--emerald-soft)', 'leads', 'M3+'),
+          mkTile('Expiring (1–24)', x => getCategory(x) === 'Expiring', 'hourglass', 'var(--amber)', 'var(--amber-soft)', 'leads', 'Expiring'),
+          mkTile('Expired (0)', x => getCategory(x) === 'Expired', 'alert-circle', 'var(--rose)', 'var(--rose-soft)', 'leads', 'Expired')
         ];
         $('hubCardsGrid').innerHTML = tiles.map(c => `
-          <button type="button" data-hub-view="${c.view}" data-hub-quick="${c.quick}" class="hub-tile">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="hub-icon shrink-0" style="background:${c.soft}; color:${c.color};">
-                <i data-lucide="${c.icon}" class="w-4 h-4"></i>
+          <button type="button" data-hub-view="${c.view}" data-hub-quick="${c.quick}" class="hub-tile flex-col items-stretch gap-2.5">
+            <div class="flex items-center justify-between gap-2 w-full">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="hub-icon shrink-0" style="background:${c.soft}; color:${c.color};">
+                  <i data-lucide="${c.icon}" class="w-4 h-4"></i>
+                </div>
+                <span class="text-xs font-bold truncate">${escapeHtml(c.label)}</span>
               </div>
-              <span class="text-xs font-bold truncate">${escapeHtml(c.label)}</span>
+              <span class="text-lg font-extrabold tabular" style="color:${c.color};">${c.count.toLocaleString()}</span>
             </div>
-            <span class="text-lg font-extrabold tabular" style="color:${c.color};">${c.count.toLocaleString()}</span>
+            <div class="w-full space-y-1">
+              <div class="flex items-center justify-between text-[10.5px] font-semibold" style="color:var(--text-muted);">
+                <span>Coverage</span>
+                <span class="tabular" style="color:${c.color};">${c.cov}%</span>
+              </div>
+              <div class="progress-track" style="height:5px;">
+                <div class="progress-fill" style="width:${c.cov}%; background:${c.color};"></div>
+              </div>
+            </div>
           </button>
         `).join('');
       }
@@ -2284,7 +2535,8 @@ alter table public.students add column if not exists interest_rank text;`;
         const agents = [...new Set(state.students.map(s => s.agent_name).filter(Boolean))];
         const rows = agents.map(agent => {
           const k = computeKpis(state.students.filter(s => s.agent_name === agent));
-          return { agent, ...k };
+          const deposits = state.deposits.filter(d => d.agent_name === agent).length;
+          return { agent, ...k, deposits };
         });
 
         const dir = state.perfSortDir === 'desc' ? -1 : 1;
@@ -2311,9 +2563,10 @@ alter table public.students add column if not exists interest_rank text;`;
             <td class="tabular">${r.potential}</td>
             <td class="tabular font-bold" style="color:var(--emerald);">${r.paid}</td>
             <td class="tabular">${r.followups > 0 ? `<span class="badge badge-red">${r.followups}</span>` : '0'}</td>
+            <td class="tabular">${r.deposits > 0 ? `<span class="badge badge-green">${r.deposits}</span>` : '0'}</td>
             <td class="tabular">${r.dead > 0 ? `<span class="badge badge-red">${r.dead}</span>` : '0'}</td>
           </tr>
-        `).join('') : `<tr><td colspan="11" class="py-8" style="color:var(--text-muted);">${escapeHtml(t('emptyNoStudents'))}</td></tr>`;
+        `).join('') : `<tr><td colspan="12" class="py-8" style="color:var(--text-muted);">${escapeHtml(t('emptyNoStudents'))}</td></tr>`;
       }
 
       function renderImportLogUI() {
@@ -2611,6 +2864,9 @@ alter table public.students add column if not exists interest_rank text;`;
 
         const { error } = await sb.from('students').update(patch).eq('student_id', studentId);
         if (error) { updateLocalStudent(studentId, { crm_status: s.crm_status }); showToast(error.message); return; }
+        if (statusVal === 'Paid' || statusVal === 'Not Interested' || s.crm_status === 'Paid' || s.crm_status === 'Not Interested') {
+          renderLeadsTable();
+        }
         showToast(t('saved'));
       }
 
@@ -2889,6 +3145,119 @@ alter table public.students add column if not exists interest_rank text;`;
         URL.revokeObjectURL(url);
       }
 
+      // ================== DEPOSITS ==================
+      async function loadDeposits() {
+        try {
+          const { data, error } = await sb.from('deposits').select('*').order('created_at', { ascending: false });
+          if (error) throw error;
+          state.deposits = data || [];
+          state.depositsSupported = true;
+          $('depositsSchemaNotice').classList.add('hidden');
+        } catch (err) {
+          state.deposits = [];
+          state.depositsSupported = false;
+          $('depositsSchemaNotice').classList.remove('hidden');
+        }
+      }
+
+      function updateDepositPricePreview() {
+        const pool = $('depPool').value;
+        const plan = Number($('depPlan').value);
+        const countSel = $('depCount');
+        const row = PLAN_PRICES[pool]?.[plan] || {};
+        Array.from(countSel.options).forEach(opt => {
+          const n = Number(opt.value);
+          opt.disabled = row[n] === null || row[n] === undefined;
+        });
+        if (countSel.options[countSel.selectedIndex]?.disabled) countSel.value = '1';
+        const total = row[Number(countSel.value)] || 0;
+        const paid = Number($('depPaidAmount').value) || 0;
+        const rem = Math.max(0, total - paid);
+        $('depTotalPreview').textContent = total.toLocaleString();
+        $('depRemainingPreview').textContent = rem.toLocaleString();
+        return { total, paid, rem };
+      }
+
+      function openDepositModal(prefillStudentId = '') {
+        if (!state.depositsSupported) {
+          $('depositsSchemaNotice').classList.remove('hidden');
+          showToast('Run the deposits SQL script first');
+          return;
+        }
+        $('depStudentId').value = prefillStudentId || '';
+        $('depPool').value = 'Renew';
+        $('depPlan').value = '75';
+        $('depCount').value = '1';
+        $('depPaidAmount').value = '';
+        $('depDueDate').value = todayStr();
+        $('depNotes').value = '';
+        updateDepositPricePreview();
+        $('depositModal').classList.add('open');
+      }
+
+      function renderDepositsView() {
+        const deps = state.deposits || [];
+        const isAdmin = state.profile?.role === 'admin';
+        const totalPaid = deps.reduce((a, d) => a + (Number(d.deposit_paid) || 0), 0);
+        const totalRem = deps.filter(d => d.status === 'Pending').reduce((a, d) => a + (Number(d.remaining_amount) || 0), 0);
+        const pendingCnt = deps.filter(d => d.status === 'Pending').length;
+
+        $('depositsStatsGrid').innerHTML = [
+          { label: state.lang === 'ar' ? 'عدد العرابين' : 'Total Deposits', val: deps.length.toLocaleString(), color: 'var(--accent)' },
+          { label: state.lang === 'ar' ? 'قيد السداد' : 'Pending', val: pendingCnt.toLocaleString(), color: 'var(--amber)' },
+          { label: state.lang === 'ar' ? 'إجمالي المحصّل' : 'Collected', val: totalPaid.toLocaleString(), color: 'var(--emerald)' },
+          { label: state.lang === 'ar' ? 'إجمالي المتبقي' : 'Remaining Due', val: totalRem.toLocaleString(), color: 'var(--rose)' }
+        ].map(c => `
+          <div class="surface rounded-2xl p-4 text-center">
+            <div class="text-xs font-semibold" style="color:var(--text-muted);">${escapeHtml(c.label)}</div>
+            <div class="text-2xl font-extrabold tabular mt-1" style="color:${c.color};">${c.val}</div>
+          </div>
+        `).join('');
+
+        if (!deps.length) {
+          $('depositsTableBody').innerHTML = '';
+          $('depositsEmpty').classList.remove('hidden');
+          return;
+        }
+        $('depositsEmpty').classList.add('hidden');
+        const today = todayStr();
+        $('depositsTableBody').innerHTML = deps.map(d => {
+          const isDue = d.status === 'Pending' && d.due_date && d.due_date <= today;
+          return `
+            <tr>
+              <td>
+                <div class="inline-flex items-center gap-1.5">
+                  <span class="font-bold tabular">${escapeHtml(d.student_id)}</span>
+                  <button type="button" data-open-crm="${escapeHtml(d.student_id)}" class="btn-secondary rounded px-1.5 py-0.5 text-[10.5px] font-semibold" style="color:var(--accent);">CRM</button>
+                </div>
+              </td>
+              ${isAdmin ? `<td class="text-xs">${escapeHtml(d.agent_name)}</td>` : ''}
+              <td><span class="badge ${d.pool_type === 'Upgrade' ? 'badge-indigo' : 'badge-green'}">${escapeHtml(d.pool_type)}</span></td>
+              <td class="font-bold tabular">${d.plan_classes}</td>
+              <td class="tabular">${d.student_count}</td>
+              <td class="tabular font-semibold">${Number(d.total_price || 0).toLocaleString()}</td>
+              <td class="tabular font-bold" style="color:var(--emerald);">${Number(d.deposit_paid || 0).toLocaleString()}</td>
+              <td class="tabular font-bold" style="color:var(--rose);">${Number(d.remaining_amount || 0).toLocaleString()}</td>
+              <td class="tabular text-xs" ${isDue ? 'style="color:var(--rose);font-weight:700;"' : ''}>${escapeHtml(d.due_date || '—')}</td>
+              <td>
+                <select data-dep-status="${d.id}" class="inline-select ${d.status === 'Completed' ? 'st-paid' : d.status === 'Cancelled' ? 'st-notint' : 'st-followup'}">
+                  <option value="Pending" ${d.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                  <option value="Completed" ${d.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                  <option value="Cancelled" ${d.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+                </select>
+              </td>
+              <td class="text-xs max-w-[160px] truncate" title="${escapeHtml(d.notes || '')}">${escapeHtml(d.notes || '—')}</td>
+              <td>
+                <button type="button" data-del-dep="${d.id}" class="dead-btn" title="Delete">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+        if (window.lucide) lucide.createIcons();
+      }
+
       // ================== EVENTS ==================
       $('loginForm').addEventListener('submit', async e => {
         e.preventDefault();
@@ -3010,6 +3379,75 @@ alter table public.students add column if not exists interest_rank text;`;
       $('closeDrawerBtn').addEventListener('click', closeDrawer);
       $('drawerBackdrop').addEventListener('click', closeDrawer);
       $('drawerOpenCrmBtn').addEventListener('click', () => { if (state.selectedStudentId) openSmartCrm(state.selectedStudentId); });
+      $('drawerAddDepositBtn').addEventListener('click', () => { openDepositModal(state.selectedStudentId || ''); });
+      $('heroDepositsPill').addEventListener('click', () => navigateTo('deposits', 'all'));
+      $('openAddDepositBtn').addEventListener('click', () => openDepositModal(''));
+      $('closeDepositModalBtn').addEventListener('click', () => $('depositModal').classList.remove('open'));
+      $('cancelDepositBtn').addEventListener('click', () => $('depositModal').classList.remove('open'));
+      $('copyDepositSqlBtn').addEventListener('click', () => { copyText(DEPOSIT_SQL); showToast(t('copied')); });
+      ['depPool', 'depPlan', 'depCount', 'depPaidAmount'].forEach(id => {
+        $(id).addEventListener('input', updateDepositPricePreview);
+        $(id).addEventListener('change', updateDepositPricePreview);
+      });
+      $('depositForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const studentId = $('depStudentId').value.trim();
+        if (!studentId) return;
+        const { total, paid, rem } = updateDepositPricePreview();
+        const stObj = state.students.find(s => String(s.student_id) === studentId);
+        const agentName = state.profile.role === 'admin'
+          ? (stObj?.agent_name || state.profile.agent_name || 'ADMIN')
+          : state.profile.agent_name;
+
+        const payload = {
+          student_id: studentId,
+          agent_name: agentName,
+          pool_type: $('depPool').value,
+          plan_classes: Number($('depPlan').value),
+          student_count: Number($('depCount').value),
+          total_price: total,
+          deposit_paid: paid,
+          remaining_amount: rem,
+          due_date: $('depDueDate').value,
+          status: rem === 0 ? 'Completed' : 'Pending',
+          notes: $('depNotes').value.trim() || null,
+          created_by: state.profile.id
+        };
+        $('saveDepositBtn').disabled = true;
+        const { error } = await sb.from('deposits').insert(payload);
+        $('saveDepositBtn').disabled = false;
+        if (error) { showToast(error.message); return; }
+        $('depositModal').classList.remove('open');
+        await loadDeposits();
+        renderAll();
+        showToast(t('saved'));
+      });
+      $('depositsTableBody').addEventListener('click', async e => {
+        const crmBtn = e.target.closest('[data-open-crm]');
+        if (crmBtn) { openSmartCrm(crmBtn.dataset.openCrm); return; }
+        const delBtn = e.target.closest('[data-del-dep]');
+        if (delBtn) {
+          const id = Number(delBtn.dataset.delDep);
+          const { error } = await sb.from('deposits').delete().eq('id', id);
+          if (error) { showToast(error.message); return; }
+          state.deposits = state.deposits.filter(d => d.id !== id);
+          refreshBadgesAndChips();
+          renderDepositsView();
+          showToast(t('saved'));
+        }
+      });
+      $('depositsTableBody').addEventListener('change', async e => {
+        const sel = e.target.closest('[data-dep-status]');
+        if (!sel) return;
+        const id = Number(sel.dataset.depStatus);
+        const status = sel.value;
+        const { error } = await sb.from('deposits').update({ status }).eq('id', id);
+        if (error) { showToast(error.message); return; }
+        const d = state.deposits.find(x => x.id === id);
+        if (d) d.status = status;
+        renderDepositsView();
+        showToast(t('saved'));
+      });
       $('drawerPotentialBtn').addEventListener('click', () => { if (state.selectedStudentId) togglePotential(state.selectedStudentId); });
       $('drawerDeadBtn').addEventListener('click', () => { if (state.selectedStudentId) toggleDeadCase(state.selectedStudentId); });
       $('dContactedToggle').addEventListener('change', e => { $('dContactedText').textContent = e.target.checked ? t('yes') : t('no'); });
