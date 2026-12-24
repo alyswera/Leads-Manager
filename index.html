@@ -1,0 +1,2112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SS Renewal CRM Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-subtle: #f1f3f6;
+      --surface-hover: #f8f9fb;
+      --border: #e3e6ec;
+      --border-strong: #cdd3dd;
+      --text: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --success: #15803d;
+      --success-soft: #f0fdf4;
+      --warning: #b45309;
+      --warning-soft: #fffbeb;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --neutral-soft: #f3f4f6;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 6px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-subtle: #1c222b;
+      --surface-hover: #1f2630;
+      --border: #2c333d;
+      --border-strong: #3d4654;
+      --text: #e6edf3;
+      --text-secondary: #a8b3c2;
+      --text-muted: #7d8794;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --accent-border: rgba(59, 130, 246, 0.35);
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.12);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.12);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.12);
+      --neutral-soft: #212833;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+      font-size: 13.5px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    html[lang="ar"] body {
+      font-family: "IBM Plex Sans Arabic", "Inter", system-ui, -apple-system, sans-serif;
+    }
+    .tabular { font-variant-numeric: tabular-nums; font-family: "Inter", system-ui, sans-serif; }
+
+    .surface {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .surface-subtle {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: 1px solid transparent;
+      transition: background 140ms ease, opacity 140ms ease;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+    .btn-secondary:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+    }
+    .btn-ghost:hover {
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+    .input {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      outline: none;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .input::placeholder { color: var(--text-muted); }
+
+    .nav-item {
+      color: var(--text-secondary);
+      border-radius: 7px;
+      transition: background 120ms ease, color 120ms ease;
+    }
+    .nav-item:hover {
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    table.crm-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    table.crm-table th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      text-align: start;
+    }
+    table.crm-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    table.crm-table tbody tr {
+      background: var(--surface);
+      transition: background 100ms ease;
+    }
+    table.crm-table tbody tr:hover {
+      background: var(--surface-hover);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.5;
+      white-space: nowrap;
+    }
+    .badge-neutral { background: var(--neutral-soft); color: var(--text-secondary); }
+    .badge-blue { background: var(--accent-soft); color: var(--accent); }
+    .badge-green { background: var(--success-soft); color: var(--success); }
+    .badge-amber { background: var(--warning-soft); color: var(--warning); }
+    .badge-red { background: var(--danger-soft); color: var(--danger); }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.38);
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .drawer-panel {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      inset-inline-end: 0;
+      width: min(460px, 100vw);
+      background: var(--surface);
+      border-inline-start: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      z-index: 50;
+      transform: translateX(-100%);
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+    }
+    html[dir="ltr"] .drawer-panel { transform: translateX(100%); }
+    .drawer-panel.open { transform: translateX(0); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      inset-inline-start: 50%;
+      transform: translateX(50%) translateY(16px);
+      background: #111827;
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease, transform 160ms ease;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: calc(100vw - 32px);
+    }
+    html[dir="ltr"] .toast { transform: translateX(-50%) translateY(16px); }
+    .toast.show { opacity: 1; transform: translateX(50%) translateY(0); }
+    html[dir="ltr"] .toast.show { transform: translateX(-50%) translateY(0); }
+    html[data-theme="dark"] .toast { background: #262e3a; border: 1px solid #3d4654; }
+
+    .star-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 120ms ease;
+    }
+    .star-btn:hover { border-color: var(--warning); color: var(--warning); }
+    .star-btn.active {
+      background: var(--warning-soft);
+      border-color: var(--warning);
+      color: var(--warning);
+    }
+
+    .progress-track {
+      height: 6px;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 300ms ease;
+    }
+
+    .chip-tab {
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 120ms ease;
+    }
+    .chip-tab:hover { background: var(--surface-subtle); color: var(--text); }
+    .chip-tab.active {
+      background: var(--text);
+      color: var(--surface);
+      border-color: var(--text);
+    }
+
+    .hidden { display: none !important; }
+    .scrollbar-thin::-webkit-scrollbar { height: 7px; width: 7px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+  </style>
+</head>
+<body>
+
+  <!-- ================= LOGIN VIEW ================= -->
+  <div id="loginView" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-[400px]">
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg flex items-center justify-center font-bold text-white text-sm" style="background: var(--accent);">SS</div>
+          <div>
+            <div class="font-semibold text-[15px] leading-tight" data-i18n="appName">SS Renewal CRM</div>
+            <div class="text-xs" style="color: var(--text-muted);" data-i18n="appSub">Student Operations Portal</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="loginLangBtn" type="button" class="btn-secondary rounded-md px-2.5 py-1.5 text-xs font-semibold">EN</button>
+          <button id="loginThemeBtn" type="button" class="btn-secondary rounded-md p-1.5" aria-label="Toggle theme">
+            <i data-lucide="moon" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="surface rounded-xl p-6">
+        <h1 class="text-lg font-semibold mb-1" data-i18n="loginTitle">تسجيل الدخول</h1>
+        <p class="text-xs mb-5" style="color: var(--text-muted);" data-i18n="loginDesc">ادخل بحسابك للوصول إلى طلابك وإدارة المتابعات الشهرية.</p>
+
+        <div id="loginError" class="hidden mb-4 rounded-lg px-3 py-2 text-xs font-medium" style="background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(185,28,28,0.2);"></div>
+
+        <form id="loginForm" class="space-y-3.5">
+          <div>
+            <label for="loginEmail" class="block text-xs font-medium mb-1.5" style="color: var(--text-secondary);" data-i18n="emailLabel">البريد الإلكتروني</label>
+            <input id="loginEmail" type="email" required autocomplete="email" class="input w-full rounded-lg px-3 py-2 text-sm" placeholder="name@company.com" />
+          </div>
+          <div>
+            <label for="loginPassword" class="block text-xs font-medium mb-1.5" style="color: var(--text-secondary);" data-i18n="passwordLabel">كلمة المرور</label>
+            <input id="loginPassword" type="password" required autocomplete="current-password" class="input w-full rounded-lg px-3 py-2 text-sm" placeholder="••••••••" />
+          </div>
+          <button id="loginSubmitBtn" type="submit" class="btn-primary w-full rounded-lg py-2.5 text-sm font-semibold mt-1" data-i18n="loginBtn">دخول</button>
+        </form>
+      </div>
+      <p class="text-center text-[11px] mt-4" style="color: var(--text-muted);" data-i18n="loginFooter">الحسابات تُدار بواسطة مسؤول الفريق عبر Supabase Auth.</p>
+    </div>
+  </div>
+
+  <!-- ================= APP SHELL ================= -->
+  <div id="appView" class="hidden min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="surface sticky top-0 z-30 border-x-0 border-t-0">
+      <div class="max-w-[1520px] mx-auto px-4 h-14 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-white text-xs shrink-0" style="background: var(--accent);">SS</div>
+          <div class="hidden sm:block min-w-0">
+            <div class="font-semibold text-sm leading-tight truncate" data-i18n="appName">SS Renewal CRM</div>
+            <div class="text-[11px] leading-tight truncate" style="color: var(--text-muted);" id="headerMonthLabel">2026-12</div>
+          </div>
+
+          <div class="h-5 w-px mx-1 hidden md:block" style="background: var(--border);"></div>
+
+          <!-- Primary Nav -->
+          <nav class="flex items-center gap-1 overflow-x-auto scrollbar-thin">
+            <button type="button" data-nav="exec" id="navExec" class="nav-item hidden px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
+              <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+              <span data-i18n="navExec">الملخص التنفيذي</span>
+            </button>
+            <button type="button" data-nav="leads" id="navLeads" class="nav-item active px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
+              <i data-lucide="users" class="w-4 h-4"></i>
+              <span id="navLeadsLabel" data-i18n="navMyLeads">طلاب المتابعة</span>
+              <span id="navLeadsCount" class="badge badge-neutral tabular">0</span>
+            </button>
+            <button type="button" data-nav="potential" id="navPotential" class="nav-item px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
+              <i data-lucide="star" class="w-4 h-4"></i>
+              <span data-i18n="navPotential">العملاء المحتملين</span>
+              <span id="navPotentialCount" class="badge badge-amber tabular">0</span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="openImportBtn" type="button" class="btn-secondary hidden rounded-lg px-2.5 py-1.5 text-xs font-medium flex items-center gap-1.5">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline" data-i18n="importBtn">رفع إكسل</span>
+          </button>
+          <button id="exportCsvBtn" type="button" class="btn-secondary rounded-lg px-2.5 py-1.5 text-xs font-medium flex items-center gap-1.5" title="Export CSV">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span class="hidden md:inline" data-i18n="exportBtn">تصدير</span>
+          </button>
+          <button id="langToggleBtn" type="button" class="btn-secondary rounded-lg px-2.5 py-1.5 text-xs font-semibold">EN</button>
+          <button id="themeToggleBtn" type="button" class="btn-secondary rounded-lg p-1.5" aria-label="Toggle theme">
+            <i data-lucide="moon" class="w-4 h-4"></i>
+          </button>
+          <div class="h-5 w-px hidden sm:block" style="background: var(--border);"></div>
+          <div class="hidden sm:flex flex-col items-end leading-tight max-w-[140px]">
+            <span id="userNameDisplay" class="text-xs font-semibold truncate w-full text-end">—</span>
+            <span id="userRoleDisplay" class="text-[10.5px] uppercase tracking-wide" style="color: var(--text-muted);">agent</span>
+          </div>
+          <button id="logoutBtn" type="button" class="btn-ghost rounded-lg p-1.5" title="Sign out">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Schema Warning Banner (shown only if is_potential column missing) -->
+    <div id="schemaWarning" class="hidden max-w-[1520px] w-full mx-auto px-4 pt-3">
+      <div class="rounded-lg px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2" style="background: var(--warning-soft); color: var(--warning); border: 1px solid rgba(180,83,9,0.25);">
+        <span data-i18n="schemaWarningText">لتفعيل صفحة Potential في قاعدة البيانات، نفّذ سطر SQL هذا مرة واحدة في Supabase SQL Editor: <code dir="ltr" class="px-1.5 py-0.5 rounded font-mono" style="background: rgba(0,0,0,0.08);">alter table public.students add column if not exists is_potential boolean not null default false;</code></span>
+        <button id="copyAlterSqlBtn" type="button" class="underline font-semibold whitespace-nowrap" data-i18n="copySql">نسخ الكود</button>
+      </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-[1520px] w-full mx-auto px-4 py-5 space-y-5">
+
+      <!-- Refresh Error Notice -->
+      <div id="dataErrorBanner" class="hidden rounded-lg px-4 py-3 text-xs flex items-center justify-between gap-3" style="background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(185,28,28,0.25);">
+        <span id="dataErrorText"></span>
+        <button id="retryLoadBtn" type="button" class="btn-secondary px-2.5 py-1 rounded text-xs" data-i18n="retry">إعادة المحاولة</button>
+      </div>
+
+      <!-- KPI Strip (Always visible for both Admin & Agent, scoped to current view/agent) -->
+      <section id="kpiStrip" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3"></section>
+
+      <!-- ================= EXECUTIVE SUMMARY VIEW (ADMIN ONLY) ================= -->
+      <section id="execSection" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold" data-i18n="execTitle">الملخص التنفيذي للفريق</h2>
+            <p class="text-xs" style="color: var(--text-muted);" id="ecWindowNote"></p>
+          </div>
+          <button id="refreshDataBtn" type="button" class="btn-secondary rounded-lg px-3 py-1.5 text-xs font-medium flex items-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span data-i18n="refresh">تحديث</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="surface rounded-xl p-4 lg:col-span-2">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-semibold" data-i18n="chartAgentsTitle">مقارنة الإيجنتس (نسبة التواصل والتغطية)</h3>
+            </div>
+            <div class="relative h-64">
+              <canvas id="agentChart"></canvas>
+            </div>
+          </div>
+          <div class="surface rounded-xl p-4">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-semibold" data-i18n="chartStagesTitle">توزيع المراحل (M0 – M3+)</h3>
+            </div>
+            <div class="relative h-64">
+              <canvas id="stageChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="surface rounded-xl overflow-hidden">
+          <div class="px-4 py-3 flex items-center justify-between" style="border-bottom: 1px solid var(--border);">
+            <h3 class="text-sm font-semibold" data-i18n="agentTableTitle">أداء الإيجنتس</h3>
+            <span class="text-xs tabular" style="color: var(--text-muted);" id="agentCountLabel">0 agents</span>
+          </div>
+          <div class="overflow-x-auto scrollbar-thin">
+            <table class="crm-table">
+              <thead>
+                <tr>
+                  <th data-i18n="colAgent">الإيجنت</th>
+                  <th data-i18n="colTotal">إجمالي الطلاب</th>
+                  <th data-i18n="colContacted">تواصل الشهر</th>
+                  <th data-i18n="colCoverage">التغطية</th>
+                  <th data-i18n="colConsumptionKpi">استهلاك 12+</th>
+                  <th data-i18n="colFixedKpi">Fixed Teacher (80%)</th>
+                  <th data-i18n="colEcKpi">English Club (40%)</th>
+                  <th data-i18n="colPotential">Potential</th>
+                  <th data-i18n="colPaid">Paid</th>
+                  <th data-i18n="colDue">متابعات متأخرة/اليوم</th>
+                </tr>
+              </thead>
+              <tbody id="agentPerfBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= LEADS & POTENTIAL VIEW ================= -->
+      <section id="leadsSection" class="space-y-3">
+        <!-- Quick Stage & Segment Filter Pills -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5" id="quickFilterBar">
+            <button type="button" data-quick="all" class="chip-tab active" data-i18n="qfAll">الكل</button>
+            <button type="button" data-quick="due" class="chip-tab" data-i18n="qfDue">متابعات اليوم/متأخرة</button>
+            <button type="button" data-quick="uncontacted" class="chip-tab" data-i18n="qfUncontacted">لم يتم التواصل</button>
+            <button type="button" data-quick="M0M1" class="chip-tab">M0 / M1 (Service)</button>
+            <button type="button" data-quick="M2" class="chip-tab">M2 (Upgrade)</button>
+            <button type="button" data-quick="M3+" class="chip-tab">M3+ (Renew)</button>
+            <button type="button" data-quick="Expiring" class="chip-tab">Expiring (1–24)</button>
+            <button type="button" data-quick="Period" class="chip-tab">Period (25+)</button>
+            <button type="button" data-quick="Expired" class="chip-tab">Expired (0)</button>
+          </div>
+          <div class="text-xs tabular" style="color: var(--text-muted);" id="filteredCountLabel">0 / 0</div>
+        </div>
+
+        <!-- Search & Dropdown Filters -->
+        <div class="surface rounded-xl p-3 flex flex-wrap items-center gap-2">
+          <div class="relative flex-1 min-w-[200px]">
+            <i data-lucide="search" class="w-4 h-4 absolute top-1/2 -translate-y-1/2 inset-inline-start-3" style="color: var(--text-muted);"></i>
+            <input id="searchInput" type="text" class="input w-full rounded-lg py-1.5 ps-9 pe-3 text-sm" data-i18n-placeholder="searchPlaceholder" placeholder="بحث برقم الطالب أو الملاحظات..." />
+          </div>
+
+          <select id="filterAgent" class="input hidden rounded-lg px-2.5 py-1.5 text-xs min-w-[140px]">
+            <option value="" data-i18n="allAgents">كل الإيجنتس</option>
+          </select>
+
+          <select id="filterPool" class="input rounded-lg px-2.5 py-1.5 text-xs">
+            <option value="" data-i18n="allPools">كل الـ Pools</option>
+            <option value="inside">Inside Pool (12+)</option>
+            <option value="outside">Outside Pool (&lt;12)</option>
+          </select>
+
+          <select id="filterStatus" class="input rounded-lg px-2.5 py-1.5 text-xs">
+            <option value="" data-i18n="allStatuses">كل الحالات</option>
+            <option value="__none__" data-i18n="statusNone">بدون حالة</option>
+            <option value="No Answer">No Answer</option>
+            <option value="Not Interested">Not Interested</option>
+            <option value="Paid">Paid</option>
+            <option value="Follow up needed">Follow up needed</option>
+          </select>
+
+          <select id="sortSelect" class="input rounded-lg px-2.5 py-1.5 text-xs">
+            <option value="priority" data-i18n="sortPriority">الأولوية</option>
+            <option value="followup" data-i18n="sortFollowup">ميعاد المتابعة</option>
+            <option value="points_desc" data-i18n="sortPoints">الأعلى رصيداً</option>
+            <option value="cons_desc" data-i18n="sortCons">الأعلى استهلاكاً</option>
+            <option value="newest" data-i18n="sortNewest">الأحدث تسجيلاً</option>
+          </select>
+
+          <button id="clearFiltersBtn" type="button" class="btn-ghost rounded-lg px-2.5 py-1.5 text-xs font-medium" data-i18n="clearFilters">مسح</button>
+        </div>
+
+        <!-- Leads Table -->
+        <div class="surface rounded-xl overflow-hidden">
+          <div class="overflow-x-auto scrollbar-thin max-h-[62vh]">
+            <table class="crm-table">
+              <thead>
+                <tr>
+                  <th style="width: 44px;">★</th>
+                  <th data-i18n="colStudent">Student ID / SmartCRM</th>
+                  <th id="thAgentCol" class="hidden" data-i18n="colAgent">الإيجنت</th>
+                  <th data-i18n="colStage">المرحلة</th>
+                  <th data-i18n="colSegment">الشريحة</th>
+                  <th data-i18n="colPool">Pool</th>
+                  <th data-i18n="colPoints">الرصيد</th>
+                  <th data-i18n="colCons">الاستهلاك (حالي / سابق)</th>
+                  <th data-i18n="colContacted">تواصل الشهر</th>
+                  <th data-i18n="colStatus">الحالة</th>
+                  <th data-i18n="colFollowUp">المتابعة القادمة</th>
+                  <th data-i18n="colActions">إدارة</th>
+                </tr>
+              </thead>
+              <tbody id="leadsTableBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Empty State -->
+          <div id="emptyState" class="hidden py-14 px-4 text-center">
+            <div class="w-11 h-11 rounded-full mx-auto mb-3 flex items-center justify-center" style="background: var(--surface-subtle); color: var(--text-muted);">
+              <i data-lucide="inbox" class="w-5 h-5"></i>
+            </div>
+            <div class="text-sm font-semibold mb-1" id="emptyStateTitle" data-i18n="emptyTitle">لا توجد بيانات مطابقة</div>
+            <div class="text-xs mb-4" style="color: var(--text-muted);" id="emptyStateDesc" data-i18n="emptyDesc">جرّب تغيير الفلاتر أو البحث.</div>
+            <button id="emptyImportBtn" type="button" class="btn-primary hidden rounded-lg px-4 py-2 text-xs font-semibold" data-i18n="importBtn">رفع إكسل</button>
+          </div>
+
+          <!-- Pagination -->
+          <div class="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs" style="border-top: 1px solid var(--border); color: var(--text-muted);">
+            <span id="pageInfo" class="tabular">0 – 0 / 0</span>
+            <div class="flex items-center gap-1.5">
+              <button id="prevPageBtn" type="button" class="btn-secondary rounded-md px-2.5 py-1 text-xs" data-i18n="prev">السابق</button>
+              <button id="nextPageBtn" type="button" class="btn-secondary rounded-md px-2.5 py-1 text-xs" data-i18n="next">التالي</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= LEAD DETAIL DRAWER ================= -->
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="leadDrawer" class="drawer-panel" aria-hidden="true">
+    <div class="px-5 py-4 flex items-center justify-between gap-3" style="border-bottom: 1px solid var(--border);">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h2 id="drawerStudentId" class="text-base font-bold tabular">—</h2>
+          <button id="drawerPotentialBtn" type="button" class="star-btn" title="Potential">
+            <i data-lucide="star" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="drawerMeta" class="text-xs mt-0.5 truncate" style="color: var(--text-muted);">—</div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="drawerOpenCrmBtn" type="button" class="btn-primary rounded-lg px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1.5">
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          <span data-i18n="openCrm">SmartCRM</span>
+        </button>
+        <button id="closeDrawerBtn" type="button" class="btn-ghost rounded-lg p-1.5" aria-label="Close">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto scrollbar-thin p-5 space-y-5">
+      <!-- Stage / Segment Badges -->
+      <div id="drawerBadges" class="flex flex-wrap gap-1.5"></div>
+
+      <!-- Read-only Metrics Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="surface-subtle rounded-lg p-2.5">
+          <div class="text-[11px]" style="color: var(--text-muted);" data-i18n="colPoints">الرصيد</div>
+          <div id="dPoints" class="text-sm font-bold tabular mt-0.5">0</div>
+        </div>
+        <div class="surface-subtle rounded-lg p-2.5">
+          <div class="text-[11px]" style="color: var(--text-muted);" data-i18n="thisMonth">الشهر الحالي</div>
+          <div id="dThisCons" class="text-sm font-bold tabular mt-0.5">0</div>
+        </div>
+        <div class="surface-subtle rounded-lg p-2.5">
+          <div class="text-[11px]" style="color: var(--text-muted);" data-i18n="lastMonth">الشهر السابق</div>
+          <div id="dLastCons" class="text-sm font-bold tabular mt-0.5">0</div>
+        </div>
+        <div class="surface-subtle rounded-lg p-2.5">
+          <div class="text-[11px]" style="color: var(--text-muted);" data-i18n="renewals">التجديدات</div>
+          <div id="dRenewals" class="text-sm font-bold tabular mt-0.5">0</div>
+        </div>
+      </div>
+
+      <!-- CRM Controls -->
+      <div class="space-y-3.5">
+        <div class="flex items-center justify-between surface-subtle rounded-lg px-3.5 py-2.5">
+          <div>
+            <div class="text-xs font-semibold" data-i18n="contactedQuestion">تم التواصل هذا الشهر؟</div>
+            <div class="text-[11px]" style="color: var(--text-muted);" id="dContactedMonthHint">—</div>
+          </div>
+          <label class="inline-flex items-center cursor-pointer gap-2">
+            <input id="dContactedToggle" type="checkbox" class="w-4 h-4 accent-blue-600 rounded" />
+            <span id="dContactedText" class="text-xs font-semibold">—</span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="dStatusSelect" class="block text-xs font-medium mb-1" style="color: var(--text-secondary);" data-i18n="colStatus">الحالة</label>
+            <select id="dStatusSelect" class="input w-full rounded-lg px-3 py-2 text-xs">
+              <option value="" data-i18n="statusNone">بدون حالة</option>
+              <option value="No Answer">No Answer</option>
+              <option value="Not Interested">Not Interested</option>
+              <option value="Paid">Paid</option>
+              <option value="Follow up needed">Follow up needed</option>
+            </select>
+          </div>
+          <div>
+            <label for="dFollowUpDate" class="block text-xs font-medium mb-1" style="color: var(--text-secondary);" data-i18n="colFollowUp">المتابعة القادمة</label>
+            <input id="dFollowUpDate" type="date" class="input w-full rounded-lg px-3 py-2 text-xs tabular" />
+          </div>
+        </div>
+
+        <!-- KPI Tracking Fields -->
+        <div class="surface-subtle rounded-lg p-3 space-y-2.5">
+          <div class="text-xs font-semibold" data-i18n="kpiFieldsTitle">بيانات مؤشرات الأداء (KPIs)</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="dStartPoint" class="block text-[11px] mb-1" style="color: var(--text-muted);" data-i18n="startPointLabel">رصيد بداية الشهر</label>
+              <input id="dStartPoint" type="number" min="0" class="input w-full rounded-md px-2.5 py-1.5 text-xs tabular" placeholder="—" />
+            </div>
+            <label class="flex items-center gap-2 pt-4 cursor-pointer text-xs">
+              <input id="dExpiredToggle" type="checkbox" class="w-4 h-4 accent-red-600 rounded" />
+              <span data-i18n="expiredLabel">صلاحية الحصص منتهية</span>
+            </label>
+          </div>
+          <div class="flex flex-wrap gap-4 pt-1">
+            <label class="flex items-center gap-2 cursor-pointer text-xs">
+              <input id="dFixedTeacher" type="checkbox" class="w-4 h-4 accent-blue-600 rounded" />
+              <span>Fixed Teacher</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer text-xs">
+              <input id="dEnglishClub" type="checkbox" class="w-4 h-4 accent-blue-600 rounded" />
+              <span>English Club</span>
+            </label>
+          </div>
+        </div>
+
+        <button id="saveLeadBtn" type="button" class="btn-primary w-full rounded-lg py-2 text-xs font-semibold" data-i18n="saveChanges">حفظ التعديلات</button>
+      </div>
+
+      <!-- Notes Log -->
+      <div class="space-y-2.5 pt-2" style="border-top: 1px solid var(--border);">
+        <div class="text-xs font-semibold" data-i18n="notesHistoryTitle">سجل الملاحظات</div>
+        <div class="flex gap-2">
+          <textarea id="newNoteInput" rows="2" class="input flex-1 rounded-lg px-3 py-2 text-xs resize-none" data-i18n-placeholder="notePlaceholder" placeholder="اكتب ملخص المكالمة أو التحديث..."></textarea>
+          <button id="addNoteBtn" type="button" class="btn-secondary rounded-lg px-3 py-2 text-xs font-semibold self-end shrink-0" data-i18n="addNote">إضافة</button>
+        </div>
+        <div id="notesList" class="space-y-2"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= EXCEL IMPORT MODAL (ADMIN) ================= -->
+  <div id="importModal" class="modal-backdrop">
+    <div class="surface rounded-xl w-full max-w-[520px] overflow-hidden">
+      <div class="px-5 py-4 flex items-center justify-between" style="border-bottom: 1px solid var(--border);">
+        <h3 class="text-sm font-semibold" data-i18n="importModalTitle">تحديث بيانات الطلاب من ملف Excel</h3>
+        <button id="closeImportBtn" type="button" class="btn-ghost rounded-lg p-1" aria-label="Close">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-xs" style="color: var(--text-secondary);" data-i18n="importDesc">
+          يتم قراءة شيت <code class="px-1 rounded" style="background: var(--surface-subtle);">Student_Detail</code> وتجاهل صف الإجمالي (<code class="px-1 rounded" style="background: var(--surface-subtle);">Total</code>) تلقائياً. لن يتم مسح ملاحظات الإيجنتس أو حالات المتابعة أو قائمة Potential.
+        </p>
+
+        <label class="block border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition" style="border-color: var(--border-strong); background: var(--surface-subtle);">
+          <input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+          <i data-lucide="file-spreadsheet" class="w-7 h-7 mx-auto mb-2" style="color: var(--accent);"></i>
+          <div class="text-xs font-semibold" id="selectedFileName" data-i18n="chooseExcel">اختر ملف Excel أو CSV</div>
+          <div class="text-[11px] mt-1" style="color: var(--text-muted);" data-i18n="excelFormats">.xlsx / .xls / .csv</div>
+        </label>
+
+        <div id="importPreview" class="hidden surface-subtle rounded-lg p-3 text-xs space-y-1"></div>
+        <div id="importProgressWrap" class="hidden space-y-1.5">
+          <div class="flex justify-between text-[11px]" style="color: var(--text-muted);">
+            <span id="importProgressLabel">0 / 0</span>
+            <span id="importProgressPct" class="tabular">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="importProgressBar" class="progress-fill" style="width: 0%; background: var(--accent);"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button id="cancelImportBtn" type="button" class="btn-secondary rounded-lg px-3.5 py-2 text-xs font-medium" data-i18n="cancel">إلغاء</button>
+          <button id="confirmImportBtn" type="button" disabled class="btn-primary rounded-lg px-4 py-2 text-xs font-semibold disabled:opacity-50" data-i18n="startImport">بدء التحديث</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      // ================== CONFIG ==================
+      const SUPABASE_URL = 'https://pwoczfszzqtngbkqovov.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_-9cYCHmUIpt40i9VEhBj7Q_R1dVZtQE';
+      const SMARTCRM_BASE = 'https://smartcrm.51talk.com/SmartCrm/userDetail#/info/user-detail-info/studentMag?user_id=';
+      const PAGE_SIZE = 40;
+      const ALTER_POTENTIAL_SQL = 'alter table public.students add column if not exists is_potential boolean not null default false;';
+
+      // ================== I18N ==================
+      const I18N = {
+        ar: {
+          appName: 'SS Renewal CRM',
+          appSub: 'بورتال إدارة طلاب التجديد والترقية',
+          loginTitle: 'تسجيل الدخول',
+          loginDesc: 'ادخل بحسابك للوصول إلى طلابك وإدارة المتابعات الشهرية.',
+          emailLabel: 'البريد الإلكتروني',
+          passwordLabel: 'كلمة المرور',
+          loginBtn: 'دخول',
+          loginFooter: 'الحسابات تُدار بواسطة مسؤول الفريق عبر Supabase Auth.',
+          navExec: 'الملخص التنفيذي',
+          navMyLeads: 'طلاب المتابعة',
+          navAllLeads: 'كل الطلاب',
+          navPotential: 'العملاء المحتملين',
+          importBtn: 'رفع إكسل',
+          exportBtn: 'تصدير',
+          refresh: 'تحديث',
+          retry: 'إعادة المحاولة',
+          schemaWarningText: 'لتفعيل حفظ قائمة Potential في قاعدة البيانات، نفّذ سطر SQL هذا مرة واحدة في Supabase SQL Editor:',
+          copySql: 'نسخ الكود',
+          execTitle: 'الملخص التنفيذي للفريق',
+          chartAgentsTitle: 'مقارنة الإيجنتس (نسبة التواصل والتغطية)',
+          chartStagesTitle: 'توزيع المراحل (M0 – M3+)',
+          agentTableTitle: 'أداء الإيجنتس',
+          colAgent: 'الإيجنت',
+          colTotal: 'الإجمالي',
+          colContacted: 'تواصل الشهر',
+          colCoverage: 'التغطية',
+          colConsumptionKpi: 'استهلاك 12+',
+          colFixedKpi: 'Fixed Teacher (80%)',
+          colEcKpi: 'English Club (40%)',
+          colPotential: 'Potential',
+          colPaid: 'Paid',
+          colDue: 'اليوم / متأخر',
+          colStudent: 'رقم الطالب / SmartCRM',
+          colStage: 'المرحلة',
+          colSegment: 'الشريحة',
+          colPool: 'Pool',
+          colPoints: 'الرصيد',
+          colCons: 'الاستهلاك (حالي / سابق)',
+          colStatus: 'الحالة',
+          colFollowUp: 'المتابعة القادمة',
+          colActions: 'إدارة',
+          qfAll: 'الكل',
+          qfDue: 'متابعات اليوم / متأخرة',
+          qfUncontacted: 'لم يتم التواصل',
+          searchPlaceholder: 'بحث برقم الطالب أو الملاحظات...',
+          allAgents: 'كل الإيجنتس',
+          allPools: 'كل الـ Pools',
+          allStatuses: 'كل الحالات',
+          statusNone: 'بدون حالة',
+          sortPriority: 'الأولوية',
+          sortFollowup: 'ميعاد المتابعة',
+          sortPoints: 'الأعلى رصيداً',
+          sortCons: 'الأعلى استهلاكاً',
+          sortNewest: 'الأحدث تسجيلاً',
+          clearFilters: 'مسح',
+          emptyTitle: 'لا توجد بيانات مطابقة',
+          emptyDesc: 'جرّب تغيير الفلاتر أو البحث.',
+          emptyNoStudents: 'لا توجد بيانات طلاب حتى الآن. ارفع ملف الإكسل للبدء.',
+          emptyPotential: 'لا يوجد عملاء محتملين حالياً. اضغط على علامة النجمة ★ بجانب أي طالب لإضافته هنا.',
+          prev: 'السابق',
+          next: 'التالي',
+          openCrm: 'SmartCRM',
+          thisMonth: 'الشهر الحالي',
+          lastMonth: 'الشهر السابق',
+          renewals: 'التجديدات',
+          contactedQuestion: 'تم التواصل هذا الشهر؟',
+          yes: 'نعم',
+          no: 'لا',
+          kpiFieldsTitle: 'بيانات مؤشرات الأداء (KPIs)',
+          startPointLabel: 'رصيد بداية الشهر',
+          expiredLabel: 'صلاحية الحصص منتهية',
+          saveChanges: 'حفظ التعديلات',
+          notesHistoryTitle: 'سجل الملاحظات',
+          notePlaceholder: 'اكتب ملخص المكالمة أو التحديث...',
+          addNote: 'إضافة',
+          noNotes: 'لا توجد ملاحظات مسجلة بعد.',
+          importModalTitle: 'تحديث بيانات الطلاب من ملف Excel',
+          importDesc: 'يتم قراءة شيت Student_Detail وتجاهل صف الإجمالي (Total) تلقائياً. لن يتم مسح ملاحظات الإيجنتس أو حالات المتابعة أو قائمة Potential.',
+          chooseExcel: 'اختر ملف Excel أو CSV',
+          excelFormats: '.xlsx / .xls / .csv',
+          cancel: 'إلغاء',
+          startImport: 'بدء التحديث',
+          manage: 'تفاصيل',
+          stageService: 'خدمة فقط (ممنوع البيع)',
+          stageUpgrade: 'Upgrade',
+          stageRenew: 'Renew',
+          copiedOpen: 'تم نسخ رقم الليد وفتح SmartCRM',
+          copied: 'تم النسخ',
+          saved: 'تم الحفظ',
+          noteAdded: 'تمت إضافة الملاحظة',
+          addedPotential: 'تمت إضافة الطالب إلى Potential',
+          removedPotential: 'تمت إزالة الطالب من Potential',
+          importDone: 'تم تحديث البيانات بنجاح',
+          loginFailed: 'تأكد من البريد الإلكتروني وكلمة المرور.',
+          profileMissing: 'لم يتم العثور على سجل لهذا الحساب في جدول profiles. أضف بياناته في Supabase.',
+          kpiTotal: 'إجمالي الطلاب',
+          kpiContacted: 'نسبة التواصل',
+          kpiCoverage: 'التغطية الفعّالة',
+          kpiCons: 'استهلاك 12+ حصة',
+          kpiFixed: 'Fixed Teacher',
+          kpiEc: 'English Club',
+          target: 'التارجت',
+          eligible: 'مؤهل',
+          ecNote: (s, e) => `نافذة استحقاق English Club للشهر الحالي: من ${s} حتى ${e}`,
+          agentsWord: 'إيجنت'
+        },
+        en: {
+          appName: 'SS Renewal CRM',
+          appSub: 'Student Renewal & Upgrade Operations',
+          loginTitle: 'Sign in',
+          loginDesc: 'Use your account to access your assigned students and monthly follow-ups.',
+          emailLabel: 'Email',
+          passwordLabel: 'Password',
+          loginBtn: 'Sign in',
+          loginFooter: 'Accounts are provisioned by your team admin via Supabase Auth.',
+          navExec: 'Executive Summary',
+          navMyLeads: 'My Leads',
+          navAllLeads: 'All Leads',
+          navPotential: 'Potential Leads',
+          importBtn: 'Import Excel',
+          exportBtn: 'Export',
+          refresh: 'Refresh',
+          retry: 'Retry',
+          schemaWarningText: 'To persist Potential leads in Supabase, run this SQL once in SQL Editor:',
+          copySql: 'Copy SQL',
+          execTitle: 'Team Executive Summary',
+          chartAgentsTitle: 'Agent Comparison (Contacted vs Coverage %)',
+          chartStagesTitle: 'Lifecycle Distribution (M0 – M3+)',
+          agentTableTitle: 'Agent Performance',
+          colAgent: 'Agent',
+          colTotal: 'Total',
+          colContacted: 'Contacted',
+          colCoverage: 'Coverage',
+          colConsumptionKpi: '12+ Cons.',
+          colFixedKpi: 'Fixed Teacher (80%)',
+          colEcKpi: 'English Club (40%)',
+          colPotential: 'Potential',
+          colPaid: 'Paid',
+          colDue: 'Due / Overdue',
+          colStudent: 'Student ID / SmartCRM',
+          colStage: 'Stage',
+          colSegment: 'Segment',
+          colPool: 'Pool',
+          colPoints: 'Credits',
+          colCons: 'Consumption (Cur / Prev)',
+          colStatus: 'Status',
+          colFollowUp: 'Next Follow-up',
+          colActions: 'Manage',
+          qfAll: 'All',
+          qfDue: 'Due / Overdue',
+          qfUncontacted: 'Uncontacted',
+          searchPlaceholder: 'Search student ID or notes...',
+          allAgents: 'All Agents',
+          allPools: 'All Pools',
+          allStatuses: 'All Statuses',
+          statusNone: 'No status',
+          sortPriority: 'Priority',
+          sortFollowup: 'Follow-up Date',
+          sortPoints: 'Highest Credits',
+          sortCons: 'Highest Consumption',
+          sortNewest: 'Newest First',
+          clearFilters: 'Clear',
+          emptyTitle: 'No matching records',
+          emptyDesc: 'Try adjusting your filters or search.',
+          emptyNoStudents: 'No students yet. Import your Excel sheet to get started.',
+          emptyPotential: 'No potential leads yet. Click the ★ button on any lead to add it here.',
+          prev: 'Previous',
+          next: 'Next',
+          openCrm: 'SmartCRM',
+          thisMonth: 'This Month',
+          lastMonth: 'Last Month',
+          renewals: 'Renewals',
+          contactedQuestion: 'Contacted this month?',
+          yes: 'Yes',
+          no: 'No',
+          kpiFieldsTitle: 'KPI Attributes',
+          startPointLabel: 'Start-of-Month Credits',
+          expiredLabel: 'Credits expired',
+          saveChanges: 'Save Changes',
+          notesHistoryTitle: 'Notes History',
+          notePlaceholder: 'Log call summary or update...',
+          addNote: 'Add',
+          noNotes: 'No notes logged yet.',
+          importModalTitle: 'Sync Students from Excel',
+          importDesc: 'Reads Student_Detail and automatically skips the Total row. Existing agent notes, statuses, and Potential flags are preserved.',
+          chooseExcel: 'Choose Excel or CSV file',
+          excelFormats: '.xlsx / .xls / .csv',
+          cancel: 'Cancel',
+          startImport: 'Start Sync',
+          manage: 'Details',
+          stageService: 'Service Only (No Sell)',
+          stageUpgrade: 'Upgrade',
+          stageRenew: 'Renew',
+          copiedOpen: 'Lead ID copied & SmartCRM opened',
+          copied: 'Copied',
+          saved: 'Saved',
+          noteAdded: 'Note added',
+          addedPotential: 'Added to Potential Leads',
+          removedPotential: 'Removed from Potential Leads',
+          importDone: 'Data synced successfully',
+          loginFailed: 'Invalid email or password.',
+          profileMissing: 'No matching profile row found in public.profiles for this user.',
+          kpiTotal: 'Total Students',
+          kpiContacted: 'Contacted %',
+          kpiCoverage: 'Effective Coverage',
+          kpiCons: '12+ Consumption',
+          kpiFixed: 'Fixed Teacher',
+          kpiEc: 'English Club',
+          target: 'Target',
+          eligible: 'eligible',
+          ecNote: (s, e) => `English Club eligibility window for this month: ${s} to ${e}`,
+          agentsWord: 'agents'
+        }
+      };
+
+      // ================== STATE ==================
+      const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+      const safeStorage = {
+        get(k, d) { try { return localStorage.getItem(k) || d; } catch { return d; } },
+        set(k, v) { try { localStorage.setItem(k, v); } catch {} }
+      };
+
+      const state = {
+        lang: safeStorage.get('crm_lang', 'ar'),
+        theme: safeStorage.get('crm_theme', 'light'),
+        user: null,
+        profile: null,
+        students: [],
+        view: 'leads', // 'exec' | 'leads' | 'potential'
+        quickFilter: 'all',
+        search: '',
+        filterAgent: '',
+        filterPool: '',
+        filterStatus: '',
+        sort: 'priority',
+        page: 1,
+        selectedStudentId: null,
+        potentialSupported: true,
+        parsedImportRows: [],
+        agentChart: null,
+        stageChart: null,
+        toastTimer: null
+      };
+
+      // ================== HELPERS ==================
+      const $ = id => document.getElementById(id);
+      const t = (key, ...args) => {
+        const val = I18N[state.lang][key];
+        return typeof val === 'function' ? val(...args) : (val ?? key);
+      };
+
+      const todayStr = () => {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      };
+      const currentMonthKey = () => {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      };
+      const ecWindow = () => {
+        const now = new Date();
+        const start = new Date(2026, 4, 1); // May 1, 2026
+        const end = new Date(now.getFullYear(), now.getMonth(), 0); // Last day of previous month
+        const fmt = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        return { start, end, startStr: fmt(start), endStr: fmt(end) };
+      };
+
+      function getStage(student) {
+        if (!student.first_pay_time) return 'M3+';
+        const fp = new Date(student.first_pay_time);
+        if (Number.isNaN(fp.getTime())) return 'M3+';
+        const now = new Date();
+        const diff = (now.getFullYear() - fp.getFullYear()) * 12 + (now.getMonth() - fp.getMonth());
+        if (diff <= 0) return 'M0';
+        if (diff === 1) return 'M1';
+        if (diff === 2) return 'M2';
+        return 'M3+';
+      }
+
+      function getStageBadge(stage) {
+        if (stage === 'M0' || stage === 'M1') return `<span class="badge badge-blue">${stage} · ${state.lang === 'ar' ? 'Service' : 'Service'}</span>`;
+        if (stage === 'M2') return `<span class="badge badge-amber">M2 · Upgrade</span>`;
+        return `<span class="badge badge-neutral">M3+ · Renew</span>`;
+      }
+
+      function getSegment(student) {
+        const pts = Number(student.current_point) || 0;
+        if (student.is_credit_expired || pts <= 0) return 'Expired';
+        if (pts <= 24) return 'Expiring';
+        return 'Period';
+      }
+
+      function getSegmentBadge(seg) {
+        if (seg === 'Expired') return `<span class="badge badge-red">Expired</span>`;
+        if (seg === 'Expiring') return `<span class="badge badge-amber">Expiring</span>`;
+        return `<span class="badge badge-green">Period</span>`;
+      }
+
+      function isInsidePool(student) {
+        const cons = Number(student.this_month_consumption) || 0;
+        if (cons >= 12) return true;
+        const poolTxt = String(student.pool_in_detail || '').toLowerCase();
+        if (poolTxt && poolTxt !== 'outside pool' && poolTxt.includes('inside')) return true;
+        return false;
+      }
+
+      function isContactedThisMonth(student) {
+        return Boolean(student.contacted_this_month) && student.contacted_month === currentMonthKey();
+      }
+
+      function isDueOrOverdue(student) {
+        if (!student.next_follow_up) return false;
+        return student.next_follow_up <= todayStr();
+      }
+
+      function getStatusBadge(status) {
+        if (!status) return `<span class="badge badge-neutral">—</span>`;
+        if (status === 'Paid') return `<span class="badge badge-green">Paid</span>`;
+        if (status === 'Follow up needed') return `<span class="badge badge-amber">Follow up needed</span>`;
+        if (status === 'No Answer') return `<span class="badge badge-blue">No Answer</span>`;
+        if (status === 'Not Interested') return `<span class="badge badge-red">Not Interested</span>`;
+        return `<span class="badge badge-neutral">${escapeHtml(status)}</span>`;
+      }
+
+      function escapeHtml(s) {
+        return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch {}
+        document.body.removeChild(ta);
+      }
+
+      function showToast(msg) {
+        const el = $('toast');
+        el.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 shrink-0" style="color:#4ade80;"></i><span>${escapeHtml(msg)}</span>`;
+        if (window.lucide) lucide.createIcons({ nodes: [el] });
+        el.classList.add('show');
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+
+      function openSmartCrm(studentId) {
+        copyText(String(studentId));
+        showToast(`${t('copiedOpen')} (${studentId})`);
+        window.open(`${SMARTCRM_BASE}${encodeURIComponent(studentId)}`, '_blank', 'noopener,noreferrer');
+      }
+
+      function formatPct(num, den) {
+        if (!den) return 0;
+        return Math.round((num / den) * 100);
+      }
+
+      function computeKpis(list) {
+        const total = list.length;
+        const contacted = list.filter(isContactedThisMonth).length;
+        const covered = list.filter(s => s.is_effective_covered).length;
+        const potential = list.filter(s => s.is_potential).length;
+        const paid = list.filter(s => s.crm_status === 'Paid').length;
+        const due = list.filter(isDueOrOverdue).length;
+
+        const basePts = s => s.start_of_month_point !== null && s.start_of_month_point !== undefined
+          ? Number(s.start_of_month_point)
+          : (Number(s.current_point) || 0);
+
+        // Class consumption KPI: 12+ classes/month for students with >=12 credits at start of month
+        const consEligibleList = list.filter(s => basePts(s) >= 12);
+        const consMet = consEligibleList.filter(s => (Number(s.this_month_consumption) || 0) >= 12).length;
+
+        // Fixed Teacher KPI: 80% of students with any credit at start of month
+        const ftEligibleList = list.filter(s => basePts(s) > 0);
+        const ftMet = ftEligibleList.filter(s => Boolean(s.fixed_teacher)).length;
+
+        // English Club KPI: 40% of students whose first_pay_time is 2026-05-01 .. last day of previous month
+        const { start, end } = ecWindow();
+        const ecEligibleList = list.filter(s => {
+          if (!s.first_pay_time) return false;
+          const d = new Date(s.first_pay_time);
+          return !Number.isNaN(d.getTime()) && d >= start && d <= end;
+        });
+        const ecMet = ecEligibleList.filter(s => Boolean(s.english_club)).length;
+
+        return {
+          total, contacted, contactedPct: formatPct(contacted, total),
+          covered, coveredPct: formatPct(covered, total),
+          potential, paid, due,
+          consEligible: consEligibleList.length, consMet, consPct: formatPct(consMet, consEligibleList.length),
+          ftEligible: ftEligibleList.length, ftMet, ftPct: formatPct(ftMet, ftEligibleList.length),
+          ecEligible: ecEligibleList.length, ecMet, ecPct: formatPct(ecMet, ecEligibleList.length)
+        };
+      }
+
+      // ================== THEME & LANG ==================
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        const iconName = state.theme === 'dark' ? 'sun' : 'moon';
+        [$('themeToggleBtn'), $('loginThemeBtn')].forEach(btn => {
+          if (btn) btn.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4"></i>`;
+        });
+        if (window.lucide) lucide.createIcons();
+        if (state.view === 'exec' && state.students.length) renderCharts();
+      }
+
+      function applyLang() {
+        const isAr = state.lang === 'ar';
+        document.documentElement.lang = state.lang;
+        document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+        $('langToggleBtn').textContent = isAr ? 'EN' : 'عربي';
+        $('loginLangBtn').textContent = isAr ? 'EN' : 'عربي';
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const k = el.getAttribute('data-i18n');
+          if (I18N[state.lang][k] !== undefined) el.textContent = t(k);
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+          const k = el.getAttribute('data-i18n-placeholder');
+          if (I18N[state.lang][k] !== undefined) el.setAttribute('placeholder', t(k));
+        });
+
+        const isAdmin = state.profile?.role === 'admin';
+        $('navLeadsLabel').textContent = isAdmin ? t('navAllLeads') : t('navMyLeads');
+
+        const { startStr, endStr } = ecWindow();
+        $('ecWindowNote').textContent = t('ecNote', startStr, endStr);
+        $('headerMonthLabel').textContent = currentMonthKey();
+
+        if (state.user) renderAll();
+      }
+
+      function toggleTheme() {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        safeStorage.set('crm_theme', state.theme);
+        applyTheme();
+      }
+
+      function toggleLang() {
+        state.lang = state.lang === 'ar' ? 'en' : 'ar';
+        safeStorage.set('crm_lang', state.lang);
+        applyLang();
+      }
+
+      // ================== AUTH & DATA ==================
+      async function initSession() {
+        const { data: { session } } = await sb.auth.getSession();
+        if (session?.user) {
+          await handleSignedIn(session.user);
+        } else {
+          showLogin();
+        }
+        sb.auth.onAuthStateChange((_event, session) => {
+          if (!session) showLogin();
+        });
+      }
+
+      function showLogin(errMsg = '') {
+        state.user = null;
+        state.profile = null;
+        $('appView').classList.add('hidden');
+        $('loginView').classList.remove('hidden');
+        const err = $('loginError');
+        if (errMsg) {
+          err.textContent = errMsg;
+          err.classList.remove('hidden');
+        } else {
+          err.classList.add('hidden');
+        }
+      }
+
+      async function handleSignedIn(user) {
+        state.user = user;
+        const { data: profile, error } = await sb
+          .from('profiles')
+          .select('*')
+          .eq('id', user.id)
+          .maybeSingle();
+
+        if (error || !profile) {
+          showLogin(t('profileMissing'));
+          return;
+        }
+        state.profile = profile;
+        const isAdmin = profile.role === 'admin';
+
+        $('loginView').classList.add('hidden');
+        $('appView').classList.remove('hidden');
+        $('userNameDisplay').textContent = profile.full_name || profile.email;
+        $('userRoleDisplay').textContent = isAdmin ? 'ADMIN' : (profile.agent_name || 'AGENT');
+
+        $('navExec').classList.toggle('hidden', !isAdmin);
+        $('openImportBtn').classList.toggle('hidden', !isAdmin);
+        $('emptyImportBtn').classList.toggle('hidden', !isAdmin);
+        $('filterAgent').classList.toggle('hidden', !isAdmin);
+        $('thAgentCol').classList.toggle('hidden', !isAdmin);
+        $('navLeadsLabel').textContent = isAdmin ? t('navAllLeads') : t('navMyLeads');
+
+        state.view = isAdmin ? 'exec' : 'leads';
+        await loadStudents();
+      }
+
+      async function loadStudents() {
+        $('dataErrorBanner').classList.add('hidden');
+        const all = [];
+        const batchSize = 1000;
+        let from = 0;
+
+        try {
+          while (true) {
+            const { data, error } = await sb
+              .from('students')
+              .select('*')
+              .order('student_id', { ascending: true })
+              .range(from, from + batchSize - 1);
+
+            if (error) throw error;
+            if (!data || !data.length) break;
+            all.push(...data);
+            if (data.length < batchSize) break;
+            from += batchSize;
+          }
+          state.students = all;
+          state.potentialSupported = all.length === 0 ? true : Object.prototype.hasOwnProperty.call(all[0], 'is_potential');
+          $('schemaWarning').classList.toggle('hidden', state.potentialSupported);
+
+          populateAgentDropdown();
+          renderAll();
+        } catch (err) {
+          $('dataErrorText').textContent = err.message || String(err);
+          $('dataErrorBanner').classList.remove('hidden');
+        }
+      }
+
+      function populateAgentDropdown() {
+        const select = $('filterAgent');
+        const prev = state.filterAgent;
+        const agents = [...new Set(state.students.map(s => s.agent_name).filter(Boolean))].sort();
+        select.innerHTML = `<option value="">${escapeHtml(t('allAgents'))}</option>` +
+          agents.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+        select.value = prev;
+      }
+
+      // ================== FILTERING & SORTING ==================
+      function getFilteredStudents() {
+        let list = state.view === 'potential'
+          ? state.students.filter(s => Boolean(s.is_potential))
+          : state.students.slice();
+
+        if (state.quickFilter === 'due') {
+          list = list.filter(isDueOrOverdue);
+        } else if (state.quickFilter === 'uncontacted') {
+          list = list.filter(s => !isContactedThisMonth(s));
+        } else if (state.quickFilter === 'M0M1') {
+          list = list.filter(s => { const st = getStage(s); return st === 'M0' || st === 'M1'; });
+        } else if (state.quickFilter === 'M2') {
+          list = list.filter(s => getStage(s) === 'M2');
+        } else if (state.quickFilter === 'M3+') {
+          list = list.filter(s => getStage(s) === 'M3+');
+        } else if (['Expired', 'Expiring', 'Period'].includes(state.quickFilter)) {
+          list = list.filter(s => getSegment(s) === state.quickFilter);
+        }
+
+        if (state.filterAgent) list = list.filter(s => s.agent_name === state.filterAgent);
+        if (state.filterPool === 'inside') list = list.filter(isInsidePool);
+        if (state.filterPool === 'outside') list = list.filter(s => !isInsidePool(s));
+
+        if (state.filterStatus === '__none__') {
+          list = list.filter(s => !s.crm_status);
+        } else if (state.filterStatus) {
+          list = list.filter(s => s.crm_status === state.filterStatus);
+        }
+
+        if (state.search.trim()) {
+          const q = state.search.trim().toLowerCase();
+          list = list.filter(s =>
+            String(s.student_id || '').toLowerCase().includes(q) ||
+            String(s.agent_name || '').toLowerCase().includes(q) ||
+            String(s.last_note || '').toLowerCase().includes(q) ||
+            String(s.pool_in_detail || '').toLowerCase().includes(q)
+          );
+        }
+
+        // Sorting
+        list.sort((a, b) => {
+          if (state.sort === 'followup') {
+            const da = a.next_follow_up || '9999-12-31';
+            const db = b.next_follow_up || '9999-12-31';
+            return da.localeCompare(db);
+          }
+          if (state.sort === 'points_desc') return (Number(b.current_point) || 0) - (Number(a.current_point) || 0);
+          if (state.sort === 'cons_desc') return (Number(b.this_month_consumption) || 0) - (Number(a.this_month_consumption) || 0);
+          if (state.sort === 'newest') return String(b.first_pay_time || '').localeCompare(String(a.first_pay_time || ''));
+          // Default priority: Due/Overdue -> Potential -> Expiring -> Uncontacted -> Credits desc
+          const score = s =>
+            (isDueOrOverdue(s) ? 1000 : 0) +
+            (s.is_potential ? 400 : 0) +
+            (getSegment(s) === 'Expiring' ? 200 : 0) +
+            (!isContactedThisMonth(s) ? 100 : 0) +
+            Math.min(Number(s.current_point) || 0, 99);
+          return score(b) - score(a);
+        });
+
+        return list;
+      }
+
+      // ================== RENDERING ==================
+      function renderAll() {
+        $('navLeadsCount').textContent = state.students.length;
+        $('navPotentialCount').textContent = state.students.filter(s => s.is_potential).length;
+
+        document.querySelectorAll('[data-nav]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.nav === state.view);
+        });
+
+        $('execSection').classList.toggle('hidden', state.view !== 'exec');
+        $('leadsSection').classList.toggle('hidden', state.view === 'exec');
+
+        const kpiScope = state.view === 'potential'
+          ? state.students.filter(s => s.is_potential)
+          : state.students;
+        renderKpiStrip(kpiScope);
+
+        if (state.view === 'exec') {
+          renderExecSummary();
+        } else {
+          renderLeadsTable();
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function kpiCard(label, value, sub, pct = null, target = null, colorVar = 'var(--accent)') {
+        const barColor = pct !== null && target !== null
+          ? (pct >= target ? 'var(--success)' : pct >= target * 0.65 ? 'var(--warning)' : 'var(--danger)')
+          : colorVar;
+        return `
+          <div class="surface rounded-xl p-3.5">
+            <div class="text-[11.5px] font-medium" style="color: var(--text-muted);">${escapeHtml(label)}</div>
+            <div class="text-xl font-bold tabular mt-1 leading-tight">${escapeHtml(value)}</div>
+            <div class="text-[11px] mt-1 tabular" style="color: var(--text-secondary);">${escapeHtml(sub)}</div>
+            ${pct !== null ? `
+              <div class="progress-track mt-2.5">
+                <div class="progress-fill" style="width:${Math.min(pct, 100)}%; background:${barColor};"></div>
+              </div>` : ''}
+          </div>
+        `;
+      }
+
+      function renderKpiStrip(list) {
+        const k = computeKpis(list);
+        $('kpiStrip').innerHTML = [
+          kpiCard(t('kpiTotal'), k.total.toLocaleString(), `${k.due} ${t('colDue')} · ${k.potential} ★`),
+          kpiCard(t('kpiContacted'), `${k.contactedPct}%`, `${k.contacted} / ${k.total}`, k.contactedPct, 100),
+          kpiCard(t('kpiCoverage'), `${k.coveredPct}%`, `${k.covered} / ${k.total}`, k.coveredPct, 80),
+          kpiCard(t('kpiCons'), `${k.consPct}%`, `${k.consMet} / ${k.consEligible} ${t('eligible')}`, k.consPct, 100),
+          kpiCard(t('kpiFixed'), `${k.ftPct}%`, `${k.ftMet} / ${k.ftEligible} · ${t('target')} 80%`, k.ftPct, 80),
+          kpiCard(t('kpiEc'), `${k.ecPct}%`, `${k.ecMet} / ${k.ecEligible} · ${t('target')} 40%`, k.ecPct, 40)
+        ].join('');
+      }
+
+      function renderExecSummary() {
+        const agents = [...new Set(state.students.map(s => s.agent_name).filter(Boolean))].sort();
+        $('agentCountLabel').textContent = `${agents.length} ${t('agentsWord')}`;
+
+        const rows = agents.map(agent => {
+          const list = state.students.filter(s => s.agent_name === agent);
+          return { agent, k: computeKpis(list) };
+        }).sort((a, b) => b.k.contactedPct - a.k.contactedPct);
+
+        $('agentPerfBody').innerHTML = rows.length ? rows.map(({ agent, k }) => `
+          <tr>
+            <td class="font-semibold">
+              <button type="button" data-filter-agent="${escapeHtml(agent)}" class="hover:underline" style="color: var(--accent);">
+                ${escapeHtml(agent)}
+              </button>
+            </td>
+            <td class="tabular">${k.total}</td>
+            <td class="tabular">
+              <span class="badge ${k.contactedPct >= 70 ? 'badge-green' : k.contactedPct >= 30 ? 'badge-amber' : 'badge-neutral'}">${k.contactedPct}%</span>
+              <span class="text-[11px] ms-1" style="color:var(--text-muted);">${k.contacted}/${k.total}</span>
+            </td>
+            <td class="tabular">${k.coveredPct}%</td>
+            <td class="tabular">${k.consEligible ? `${k.consMet}/${k.consEligible} (${k.consPct}%)` : '—'}</td>
+            <td class="tabular">${k.ftEligible ? `${k.ftMet}/${k.ftEligible} (${k.ftPct}%)` : '—'}</td>
+            <td class="tabular">${k.ecEligible ? `${k.ecMet}/${k.ecEligible} (${k.ecPct}%)` : '—'}</td>
+            <td class="tabular">${k.potential}</td>
+            <td class="tabular font-semibold" style="color:var(--success);">${k.paid}</td>
+            <td class="tabular">${k.due > 0 ? `<span class="badge badge-red">${k.due}</span>` : '0'}</td>
+          </tr>
+        `).join('') : `<tr><td colspan="10" class="text-center py-8" style="color:var(--text-muted);">${escapeHtml(t('emptyNoStudents'))}</td></tr>`;
+
+        renderCharts(rows);
+      }
+
+      function renderCharts(precomputedRows = null) {
+        const isDark = state.theme === 'dark';
+        const textColor = isDark ? '#a8b3c2' : '#4b5563';
+        const gridColor = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.07)';
+
+        const agents = precomputedRows
+          ? precomputedRows
+          : [...new Set(state.students.map(s => s.agent_name).filter(Boolean))].sort().map(agent => ({
+              agent,
+              k: computeKpis(state.students.filter(s => s.agent_name === agent))
+            }));
+
+        if (state.agentChart) state.agentChart.destroy();
+        const agentCtx = $('agentChart');
+        if (agentCtx) {
+          state.agentChart = new Chart(agentCtx, {
+            type: 'bar',
+            data: {
+              labels: agents.map(r => r.agent.replace(/^EGSS-/i, '')),
+              datasets: [
+                {
+                  label: t('kpiContacted'),
+                  data: agents.map(r => r.k.contactedPct),
+                  backgroundColor: isDark ? '#3b82f6' : '#1d4ed8',
+                  borderRadius: 5,
+                  maxBarThickness: 28
+                },
+                {
+                  label: t('kpiCoverage'),
+                  data: agents.map(r => r.k.coveredPct),
+                  backgroundColor: isDark ? '#22c55e' : '#15803d',
+                  borderRadius: 5,
+                  maxBarThickness: 28
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { labels: { color: textColor, boxWidth: 10, font: { size: 11 } } }
+              },
+              scales: {
+                y: { beginAtZero: true, max: 100, ticks: { color: textColor, callback: v => `${v}%` }, grid: { color: gridColor } },
+                x: { ticks: { color: textColor, font: { size: 11 } }, grid: { display: false } }
+              }
+            }
+          });
+        }
+
+        const stageCounts = { M0: 0, M1: 0, M2: 0, 'M3+': 0 };
+        state.students.forEach(s => { stageCounts[getStage(s)]++; });
+
+        if (state.stageChart) state.stageChart.destroy();
+        const stageCtx = $('stageChart');
+        if (stageCtx) {
+          state.stageChart = new Chart(stageCtx, {
+            type: 'doughnut',
+            data: {
+              labels: ['M0', 'M1', 'M2 (Upgrade)', 'M3+ (Renew)'],
+              datasets: [{
+                data: [stageCounts.M0, stageCounts.M1, stageCounts.M2, stageCounts['M3+']],
+                backgroundColor: ['#3b82f6', '#60a5fa', '#f59e0b', isDark ? '#475569' : '#334155'],
+                borderWidth: 0
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '64%',
+              plugins: {
+                legend: { position: 'bottom', labels: { color: textColor, boxWidth: 10, font: { size: 11 } } }
+              }
+            }
+          });
+        }
+      }
+
+      function renderLeadsTable() {
+        const filtered = getFilteredStudents();
+        const total = filtered.length;
+        const maxPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
+        if (state.page > maxPage) state.page = maxPage;
+
+        const start = (state.page - 1) * PAGE_SIZE;
+        const slice = filtered.slice(start, start + PAGE_SIZE);
+        const isAdmin = state.profile?.role === 'admin';
+
+        $('filteredCountLabel').textContent = `${total.toLocaleString()} / ${state.students.length.toLocaleString()}`;
+        $('pageInfo').textContent = total ? `${start + 1} – ${Math.min(start + PAGE_SIZE, total)} / ${total}` : '0 / 0';
+        $('prevPageBtn').disabled = state.page <= 1;
+        $('nextPageBtn').disabled = state.page >= maxPage;
+
+        const empty = $('emptyState');
+        if (!slice.length) {
+          $('leadsTableBody').innerHTML = '';
+          empty.classList.remove('hidden');
+          if (state.students.length === 0) {
+            $('emptyStateTitle').textContent = t('emptyNoStudents');
+            $('emptyStateDesc').textContent = '';
+          } else if (state.view === 'potential') {
+            $('emptyStateTitle').textContent = t('emptyPotential');
+            $('emptyStateDesc').textContent = '';
+          } else {
+            $('emptyStateTitle').textContent = t('emptyTitle');
+            $('emptyStateDesc').textContent = t('emptyDesc');
+          }
+          return;
+        }
+        empty.classList.add('hidden');
+
+        const today = todayStr();
+        $('leadsTableBody').innerHTML = slice.map(s => {
+          const id = escapeHtml(s.student_id);
+          const stage = getStage(s);
+          const seg = getSegment(s);
+          const inside = isInsidePool(s);
+          const contacted = isContactedThisMonth(s);
+          const dueClass = s.next_follow_up && s.next_follow_up <= today ? 'style="color:var(--danger);font-weight:600;"' : '';
+          return `
+            <tr data-row-id="${id}">
+              <td>
+                <button type="button" data-toggle-potential="${id}" class="star-btn ${s.is_potential ? 'active' : ''}" title="Potential">
+                  <i data-lucide="star" class="w-3.5 h-3.5" ${s.is_potential ? 'fill="currentColor"' : ''}></i>
+                </button>
+              </td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <span class="font-semibold tabular">${id}</span>
+                  <button type="button" data-open-crm="${id}" class="btn-secondary rounded px-1.5 py-0.5 text-[11px] font-medium flex items-center gap-1" title="Copy ID & Open SmartCRM">
+                    <i data-lucide="external-link" class="w-3 h-3"></i>
+                    <span>CRM</span>
+                  </button>
+                </div>
+              </td>
+              ${isAdmin ? `<td class="text-xs" style="color:var(--text-secondary);">${escapeHtml(s.agent_name)}</td>` : ''}
+              <td>${getStageBadge(stage)}</td>
+              <td>${getSegmentBadge(seg)}</td>
+              <td>
+                <span class="badge ${inside ? 'badge-green' : 'badge-neutral'}">${inside ? 'Inside Pool' : 'Outside Pool'}</span>
+              </td>
+              <td class="tabular font-semibold">${Number(s.current_point) || 0}</td>
+              <td class="tabular text-xs">${Number(s.this_month_consumption) || 0} <span style="color:var(--text-muted);">/ ${Number(s.last_month_consumption) || 0}</span></td>
+              <td>
+                <button type="button" data-toggle-contacted="${id}" class="badge cursor-pointer border-0 ${contacted ? 'badge-green' : 'badge-neutral'}">
+                  ${contacted ? `✓ ${t('yes')}` : t('no')}
+                </button>
+              </td>
+              <td>${getStatusBadge(s.crm_status)}</td>
+              <td class="tabular text-xs" ${dueClass}>${s.next_follow_up ? escapeHtml(s.next_follow_up) : '—'}</td>
+              <td>
+                <button type="button" data-open-drawer="${id}" class="btn-secondary rounded-md px-2.5 py-1 text-xs font-medium">${escapeHtml(t('manage'))}</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // ================== MUTATIONS ==================
+      function updateLocalStudent(id, patch) {
+        const idx = state.students.findIndex(s => String(s.student_id) === String(id));
+        if (idx !== -1) state.students[idx] = { ...state.students[idx], ...patch };
+      }
+
+      async function togglePotential(studentId) {
+        const s = state.students.find(x => String(x.student_id) === String(studentId));
+        if (!s) return;
+        const nextVal = !s.is_potential;
+
+        if (!state.potentialSupported) {
+          $('schemaWarning').classList.remove('hidden');
+          showToast('Run the SQL command in the top banner first');
+          return;
+        }
+
+        const { error } = await sb
+          .from('students')
+          .update({
+            is_potential: nextVal,
+            last_updated_by: state.profile.id,
+            last_updated_at: new Date().toISOString()
+          })
+          .eq('student_id', studentId);
+
+        if (error) {
+          if (String(error.message || '').includes('is_potential')) {
+            state.potentialSupported = false;
+            $('schemaWarning').classList.remove('hidden');
+          }
+          showToast(error.message || 'Update failed');
+          return;
+        }
+
+        updateLocalStudent(studentId, { is_potential: nextVal });
+        showToast(nextVal ? t('addedPotential') : t('removedPotential'));
+        renderAll();
+        if (String(state.selectedStudentId) === String(studentId)) renderDrawerHeader(studentId);
+      }
+
+      async function toggleContacted(studentId) {
+        const s = state.students.find(x => String(x.student_id) === String(studentId));
+        if (!s) return;
+        const currently = isContactedThisMonth(s);
+        const patch = {
+          contacted_this_month: !currently,
+          contacted_month: !currently ? currentMonthKey() : null,
+          last_updated_by: state.profile.id,
+          last_updated_at: new Date().toISOString()
+        };
+
+        const { error } = await sb.from('students').update(patch).eq('student_id', studentId);
+        if (error) { showToast(error.message); return; }
+        updateLocalStudent(studentId, patch);
+        showToast(t('saved'));
+        renderAll();
+      }
+
+      // ================== DRAWER ==================
+      function renderDrawerHeader(studentId) {
+        const s = state.students.find(x => String(x.student_id) === String(studentId));
+        if (!s) return;
+        $('drawerStudentId').textContent = s.student_id;
+        $('drawerMeta').textContent = `${s.agent_name || ''} · ${s.first_pay_time ? s.first_pay_time.slice(0, 10) : '—'}`;
+        $('drawerPotentialBtn').classList.toggle('active', Boolean(s.is_potential));
+        $('drawerPotentialBtn').innerHTML = `<i data-lucide="star" class="w-4 h-4" ${s.is_potential ? 'fill="currentColor"' : ''}></i>`;
+        if (window.lucide) lucide.createIcons({ nodes: [$('drawerPotentialBtn')] });
+      }
+
+      async function openDrawer(studentId) {
+        const s = state.students.find(x => String(x.student_id) === String(studentId));
+        if (!s) return;
+        state.selectedStudentId = studentId;
+        renderDrawerHeader(studentId);
+
+        const stage = getStage(s);
+        const ruleText = stage === 'M0' || stage === 'M1' ? t('stageService') : stage === 'M2' ? t('stageUpgrade') : t('stageRenew');
+        $('drawerBadges').innerHTML = `
+          ${getStageBadge(stage)}
+          ${getSegmentBadge(getSegment(s))}
+          <span class="badge ${isInsidePool(s) ? 'badge-green' : 'badge-neutral'}">${isInsidePool(s) ? 'Inside Pool' : 'Outside Pool'}</span>
+          <span class="badge badge-neutral">${escapeHtml(ruleText)}</span>
+        `;
+
+        $('dPoints').textContent = Number(s.current_point) || 0;
+        $('dThisCons').textContent = Number(s.this_month_consumption) || 0;
+        $('dLastCons').textContent = Number(s.last_month_consumption) || 0;
+        $('dRenewals').textContent = Number(s.renewal_orders) || 0;
+
+        const contacted = isContactedThisMonth(s);
+        $('dContactedToggle').checked = contacted;
+        $('dContactedText').textContent = contacted ? t('yes') : t('no');
+        $('dContactedMonthHint').textContent = currentMonthKey();
+        $('dStatusSelect').value = s.crm_status || '';
+        $('dFollowUpDate').value = s.next_follow_up || '';
+        $('dStartPoint').value = s.start_of_month_point ?? '';
+        $('dExpiredToggle').checked = Boolean(s.is_credit_expired);
+        $('dFixedTeacher').checked = Boolean(s.fixed_teacher);
+        $('dEnglishClub').checked = Boolean(s.english_club);
+        $('newNoteInput').value = '';
+
+        $('drawerBackdrop').classList.add('open');
+        $('leadDrawer').classList.add('open');
+        $('leadDrawer').setAttribute('aria-hidden', 'false');
+
+        await loadNotes(studentId);
+      }
+
+      function closeDrawer() {
+        state.selectedStudentId = null;
+        $('drawerBackdrop').classList.remove('open');
+        $('leadDrawer').classList.remove('open');
+        $('leadDrawer').setAttribute('aria-hidden', 'true');
+      }
+
+      async function saveDrawerChanges() {
+        const id = state.selectedStudentId;
+        if (!id) return;
+        const contacted = $('dContactedToggle').checked;
+        const startPtRaw = $('dStartPoint').value.trim();
+        const patch = {
+          contacted_this_month: contacted,
+          contacted_month: contacted ? currentMonthKey() : null,
+          crm_status: $('dStatusSelect').value || null,
+          next_follow_up: $('dFollowUpDate').value || null,
+          start_of_month_point: startPtRaw === '' ? null : Number(startPtRaw),
+          is_credit_expired: $('dExpiredToggle').checked,
+          fixed_teacher: $('dFixedTeacher').checked,
+          english_club: $('dEnglishClub').checked,
+          last_updated_by: state.profile.id,
+          last_updated_at: new Date().toISOString()
+        };
+
+        $('saveLeadBtn').disabled = true;
+        const { error } = await sb.from('students').update(patch).eq('student_id', id);
+        $('saveLeadBtn').disabled = false;
+
+        if (error) { showToast(error.message); return; }
+        updateLocalStudent(id, patch);
+        showToast(t('saved'));
+        renderAll();
+      }
+
+      async function loadNotes(studentId) {
+        $('notesList').innerHTML = `<div class="text-xs py-2" style="color:var(--text-muted);">...</div>`;
+        const { data, error } = await sb
+          .from('student_notes')
+          .select('*')
+          .eq('student_id', studentId)
+          .order('created_at', { ascending: false });
+
+        if (error) {
+          $('notesList').innerHTML = `<div class="text-xs" style="color:var(--danger);">${escapeHtml(error.message)}</div>`;
+          return;
+        }
+        if (!data || !data.length) {
+          $('notesList').innerHTML = `<div class="text-xs py-2" style="color:var(--text-muted);">${escapeHtml(t('noNotes'))}</div>`;
+          return;
+        }
+        $('notesList').innerHTML = data.map(n => `
+          <div class="surface-subtle rounded-lg p-2.5 text-xs space-y-1">
+            <div class="flex items-center justify-between gap-2 text-[11px]" style="color:var(--text-muted);">
+              <span class="font-semibold">${escapeHtml(n.author_name || '—')}</span>
+              <span class="tabular">${escapeHtml((n.created_at || '').slice(0, 16).replace('T', ' '))}</span>
+            </div>
+            <div style="white-space:pre-wrap;">${escapeHtml(n.note)}</div>
+          </div>
+        `).join('');
+      }
+
+      async function addNote() {
+        const id = state.selectedStudentId;
+        const text = $('newNoteInput').value.trim();
+        if (!id || !text) return;
+
+        $('addNoteBtn').disabled = true;
+        const statusSnap = $('dStatusSelect').value || null;
+        const { error } = await sb.from('student_notes').insert({
+          student_id: id,
+          author_id: state.profile.id,
+          author_name: state.profile.full_name || state.profile.email,
+          status_snapshot: statusSnap,
+          note: text
+        });
+
+        if (!error) {
+          await sb.from('students').update({ last_note: text, last_updated_at: new Date().toISOString() }).eq('student_id', id);
+          updateLocalStudent(id, { last_note: text });
+          $('newNoteInput').value = '';
+          showToast(t('noteAdded'));
+          await loadNotes(id);
+        } else {
+          showToast(error.message);
+        }
+        $('addNoteBtn').disabled = false;
+      }
+
+      // ================== EXCEL IMPORT ==================
+      function parseExcelDate(val) {
+        if (!val) return null;
+        const s = String(val).trim();
+        // Format: '20230328 00:02:04'
+        const m = s.match(/^(\d{4})(\d{2})(\d{2})(?:\s+(\d{2}):(\d{2}):(\d{2}))?/);
+        if (m) {
+          return `${m[1]}-${m[2]}-${m[3]}T${m[4] || '00'}:${m[5] || '00'}:${m[6] || '00'}Z`;
+        }
+        const d = new Date(val);
+        return Number.isNaN(d.getTime()) ? null : d.toISOString();
+      }
+
+      function normalizeKey(k) {
+        return String(k || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      }
+
+      function handleExcelSelect(file) {
+        if (!file) return;
+        $('selectedFileName').textContent = file.name;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+            const sheetName = wb.SheetNames.includes('Student_Detail') ? 'Student_Detail' : wb.SheetNames[0];
+            const ws = wb.Sheets[sheetName];
+            const raw = XLSX.utils.sheet_to_json(ws, { defval: '' });
+
+            const cleaned = [];
+            for (const row of raw) {
+              const map = {};
+              Object.keys(row).forEach(k => { map[normalizeKey(k)] = row[k]; });
+
+              const bigTeam = String(map['big team'] || '').trim();
+              const studentId = String(map['student id'] || map['student_id'] || '').trim();
+              if (!studentId || bigTeam.toLowerCase() === 'total') continue;
+
+              const rec = {
+                student_id: studentId,
+                big_team: bigTeam || null,
+                team: String(map['team'] || '').trim() || null,
+                agent_name: String(map['agent'] || map['agent_name'] || '').trim(),
+                pool: String(map['pool'] || '').trim() || null,
+                pool_in_detail: String(map['pool in detail'] || map['pool_in_detail'] || '').trim() || null,
+                first_pay_time: parseExcelDate(map['first 1v1 pay time'] || map['first_pay_time']),
+                student_num: Number(map['student num']) || 1,
+                is_effective_covered: Number(map['is effective covered this month']) === 1 || String(map['is effective covered this month']).toLowerCase() === 'true',
+                effective_coverage: Number(map['effective coverage']) || 0,
+                renewal_orders: parseInt(map['renewal orders'], 10) || 0,
+                current_point: Number(map['current point']) || 0,
+                last_month_consumption: Number(map['last month class consumption']) || 0,
+                this_month_consumption: Number(map['this month class consumption']) || 0,
+                imported_at: new Date().toISOString()
+              };
+
+              if (map['start of month point'] !== undefined && map['start of month point'] !== '') {
+                rec.start_of_month_point = Number(map['start of month point']);
+              }
+              if (map['fixed teacher'] !== undefined && map['fixed teacher'] !== '') {
+                rec.fixed_teacher = Number(map['fixed teacher']) === 1 || String(map['fixed teacher']).toLowerCase() === 'true' || String(map['fixed teacher']).toLowerCase() === 'yes';
+              }
+              if (map['english club'] !== undefined && map['english club'] !== '') {
+                rec.english_club = Number(map['english club']) === 1 || String(map['english club']).toLowerCase() === 'true' || String(map['english club']).toLowerCase() === 'yes';
+              }
+              cleaned.push(rec);
+            }
+
+            state.parsedImportRows = cleaned;
+            const agentSet = new Set(cleaned.map(r => r.agent_name).filter(Boolean));
+            $('importPreview').classList.remove('hidden');
+            $('importPreview').innerHTML = `
+              <div><strong>${sheetName}</strong> — ${cleaned.length.toLocaleString()} students ready</div>
+              <div style="color:var(--text-muted);">${agentSet.size} agents detected · Total summary row skipped</div>
+            `;
+            $('confirmImportBtn').disabled = cleaned.length === 0;
+          } catch (err) {
+            showToast(err.message || 'Failed to parse file');
+            $('confirmImportBtn').disabled = true;
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      }
+
+      async function runImport() {
+        const rows = state.parsedImportRows;
+        if (!rows.length) return;
+        const batch = 200;
+        let done = 0;
+
+        $('confirmImportBtn').disabled = true;
+        $('importProgressWrap').classList.remove('hidden');
+
+        try {
+          for (let i = 0; i < rows.length; i += batch) {
+            const chunk = rows.slice(i, i + batch);
+            const { error } = await sb.from('students').upsert(chunk, { onConflict: 'student_id' });
+            if (error) throw error;
+            done += chunk.length;
+            const pct = Math.round((done / rows.length) * 100);
+            $('importProgressLabel').textContent = `${done} / ${rows.length}`;
+            $('importProgressPct').textContent = `${pct}%`;
+            $('importProgressBar').style.width = `${pct}%`;
+          }
+          showToast(t('importDone'));
+          $('importModal').classList.remove('open');
+          await loadStudents();
+        } catch (err) {
+          showToast(err.message || 'Import error');
+        } finally {
+          $('confirmImportBtn').disabled = false;
+        }
+      }
+
+      // ================== CSV EXPORT ==================
+      function exportCsv() {
+        const list = getFilteredStudents();
+        if (!list.length) { showToast(t('emptyTitle')); return; }
+        const headers = ['student_id', 'agent_name', 'stage', 'segment', 'pool', 'current_point', 'this_month_consumption', 'last_month_consumption', 'renewal_orders', 'contacted_this_month', 'crm_status', 'is_potential', 'next_follow_up', 'last_note'];
+        const csv = [
+          headers.join(','),
+          ...list.map(s => [
+            s.student_id, s.agent_name, getStage(s), getSegment(s),
+            isInsidePool(s) ? 'Inside Pool' : 'Outside Pool',
+            s.current_point ?? 0, s.this_month_consumption ?? 0, s.last_month_consumption ?? 0,
+            s.renewal_orders ?? 0, isContactedThisMonth(s) ? 'Yes' : 'No',
+            s.crm_status || '', s.is_potential ? 'Yes' : 'No',
+            s.next_follow_up || '', s.last_note || ''
+          ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
+        ].join('\n');
+
+        const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ss-crm-${state.view}-${todayStr()}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      // ================== EVENTS ==================
+      $('loginForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        $('loginError').classList.add('hidden');
+        $('loginSubmitBtn').disabled = true;
+        const { data, error } = await sb.auth.signInWithPassword({
+          email: $('loginEmail').value.trim(),
+          password: $('loginPassword').value
+        });
+        $('loginSubmitBtn').disabled = false;
+        if (error) {
+          $('loginError').textContent = t('loginFailed');
+          $('loginError').classList.remove('hidden');
+          return;
+        }
+        await handleSignedIn(data.user);
+      });
+
+      $('logoutBtn').addEventListener('click', () => sb.auth.signOut());
+      $('themeToggleBtn').addEventListener('click', toggleTheme);
+      $('loginThemeBtn').addEventListener('click', toggleTheme);
+      $('langToggleBtn').addEventListener('click', toggleLang);
+      $('loginLangBtn').addEventListener('click', toggleLang);
+      $('refreshDataBtn').addEventListener('click', loadStudents);
+      $('retryLoadBtn').addEventListener('click', loadStudents);
+      $('exportCsvBtn').addEventListener('click', exportCsv);
+
+      $('copyAlterSqlBtn').addEventListener('click', () => {
+        copyText(ALTER_POTENTIAL_SQL);
+        showToast(t('copied'));
+      });
+
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.view = btn.dataset.nav;
+          state.page = 1;
+          renderAll();
+        });
+      });
+
+      $('quickFilterBar').addEventListener('click', e => {
+        const btn = e.target.closest('[data-quick]');
+        if (!btn) return;
+        state.quickFilter = btn.dataset.quick;
+        state.page = 1;
+        document.querySelectorAll('[data-quick]').forEach(b => b.classList.toggle('active', b === btn));
+        renderLeadsTable();
+      });
+
+      $('searchInput').addEventListener('input', e => { state.search = e.target.value; state.page = 1; renderLeadsTable(); });
+      $('filterAgent').addEventListener('change', e => { state.filterAgent = e.target.value; state.page = 1; renderLeadsTable(); });
+      $('filterPool').addEventListener('change', e => { state.filterPool = e.target.value; state.page = 1; renderLeadsTable(); });
+      $('filterStatus').addEventListener('change', e => { state.filterStatus = e.target.value; state.page = 1; renderLeadsTable(); });
+      $('sortSelect').addEventListener('change', e => { state.sort = e.target.value; state.page = 1; renderLeadsTable(); });
+
+      $('clearFiltersBtn').addEventListener('click', () => {
+        state.quickFilter = 'all';
+        state.search = '';
+        state.filterAgent = '';
+        state.filterPool = '';
+        state.filterStatus = '';
+        state.sort = 'priority';
+        state.page = 1;
+        $('searchInput').value = '';
+        $('filterAgent').value = '';
+        $('filterPool').value = '';
+        $('filterStatus').value = '';
+        $('sortSelect').value = 'priority';
+        document.querySelectorAll('[data-quick]').forEach(b => b.classList.toggle('active', b.dataset.quick === 'all'));
+        renderLeadsTable();
+      });
+
+      $('prevPageBtn').addEventListener('click', () => { if (state.page > 1) { state.page--; renderLeadsTable(); } });
+      $('nextPageBtn').addEventListener('click', () => { state.page++; renderLeadsTable(); });
+
+      $('leadsTableBody').addEventListener('click', e => {
+        const crmBtn = e.target.closest('[data-open-crm]');
+        if (crmBtn) { openSmartCrm(crmBtn.dataset.openCrm); return; }
+
+        const potBtn = e.target.closest('[data-toggle-potential]');
+        if (potBtn) { togglePotential(potBtn.dataset.togglePotential); return; }
+
+        const ctBtn = e.target.closest('[data-toggle-contacted]');
+        if (ctBtn) { toggleContacted(ctBtn.dataset.toggleContacted); return; }
+
+        const drBtn = e.target.closest('[data-open-drawer]');
+        if (drBtn) { openDrawer(drBtn.dataset.openDrawer); return; }
+      });
+
+      $('agentPerfBody').addEventListener('click', e => {
+        const btn = e.target.closest('[data-filter-agent]');
+        if (!btn) return;
+        state.filterAgent = btn.dataset.filterAgent;
+        $('filterAgent').value = state.filterAgent;
+        state.view = 'leads';
+        state.page = 1;
+        renderAll();
+      });
+
+      // Drawer events
+      $('closeDrawerBtn').addEventListener('click', closeDrawer);
+      $('drawerBackdrop').addEventListener('click', closeDrawer);
+      $('drawerOpenCrmBtn').addEventListener('click', () => { if (state.selectedStudentId) openSmartCrm(state.selectedStudentId); });
+      $('drawerPotentialBtn').addEventListener('click', () => { if (state.selectedStudentId) togglePotential(state.selectedStudentId); });
+      $('dContactedToggle').addEventListener('change', e => { $('dContactedText').textContent = e.target.checked ? t('yes') : t('no'); });
+      $('saveLeadBtn').addEventListener('click', saveDrawerChanges);
+      $('addNoteBtn').addEventListener('click', addNote);
+
+      // Import modal events
+      const openImport = () => {
+        $('importPreview').classList.add('hidden');
+        $('importProgressWrap').classList.add('hidden');
+        $('confirmImportBtn').disabled = true;
+        $('selectedFileName').textContent = t('chooseExcel');
+        $('excelFileInput').value = '';
+        state.parsedImportRows = [];
+        $('importModal').classList.add('open');
+      };
+      $('openImportBtn').addEventListener('click', openImport);
+      $('emptyImportBtn').addEventListener('click', openImport);
+      $('closeImportBtn').addEventListener('click', () => $('importModal').classList.remove('open'));
+      $('cancelImportBtn').addEventListener('click', () => $('importModal').classList.remove('open'));
+      $('excelFileInput').addEventListener('change', e => handleExcelSelect(e.target.files[0]));
+      $('confirmImportBtn').addEventListener('click', runImport);
+
+      // Init
+      applyTheme();
+      applyLang();
+      initSession();
+    })();
+  </script>
+</body>
+</html>
