@@ -6243,6 +6243,224 @@ alter table public.students add column if not exists interest_rank text;`;
         _v7DrawFocus();
       };
 
+
+      // ================== V9: FULL SUPABASE CLOUD SYNC FOR KPIs, ALLOCATION, DURATION, QUALITY & LEADERBOARD ==================
+      state.cloudLeaderboard = [];
+      state.cloudSyncReady = true;
+
+      async function sbUpsertBatches(table, rows, onConflict) {
+        if (!rows || !rows.length) return true;
+        for (let i = 0; i < rows.length; i += 200) {
+          const chunk = rows.slice(i, i + 200);
+          const { error } = await sb.from(table).upsert(chunk, onConflict ? { onConflict } : undefined);
+          if (error) { console.warn(`Supabase upsert ${table}:`, error.message); return false; }
+        }
+        return true;
+      }
+
+      async function loadSharedCloudData() {
+        const fetchTable = async (table, orderCol) => {
+          try {
+            let q = sb.from(table).select('*').limit(5000);
+            if (orderCol) q = q.order(orderCol, { ascending: false });
+            const { data, error } = await q;
+            if (error) throw error;
+            return { ok: true, data: data || [] };
+          } catch (e) {
+            return { ok: false, data: [] };
+          }
+        };
+        const [cc, ft, ec, dur, qual, alloc, lb] = await Promise.all([
+          fetchTable('kpi_class_consumption'),
+          fetchTable('kpi_fixed_teacher'),
+          fetchTable('kpi_english_club'),
+          fetchTable('call_durations', 'call_date'),
+          fetchTable('call_evaluations', 'eval_date'),
+          fetchTable('lead_movements', 'moved_at'),
+          fetchTable('team_leaderboard', 'total_score')
+        ]);
+        const anyMissing = [cc, ft, ec, dur, qual, alloc, lb].some(r => !r.ok);
+        state.cloudSyncReady = !anyMissing;
+        if (cc.ok) { state.ccRows = cc.data; safeStorage.set('crm_kpi_cc', JSON.stringify(cc.data)); }
+        if (ft.ok) { state.ftRows = ft.data; safeStorage.set('crm_kpi_ft', JSON.stringify(ft.data)); }
+        if (ec.ok) { state.ecRows = ec.data; safeStorage.set('crm_kpi_ec', JSON.stringify(ec.data)); }
+        if (dur.ok) { state.durationRows = dur.data; safeStorage.set('crm_call_durations', JSON.stringify(dur.data)); }
+        if (qual.ok) { state.qualityRows = qual.data; safeStorage.set('crm_call_quality', JSON.stringify(qual.data)); }
+        if (alloc.ok) { state.allocRows = alloc.data; safeStorage.set('crm_lead_movements', JSON.stringify(alloc.data)); }
+        if (lb.ok) { state.cloudLeaderboard = lb.data; }
+      }
+
+      async function syncLeaderboardToCloud() {
+        if (!isRealAdmin()) return;
+        const agents = [...new Set([...state.registeredAgents, ...state.students.map(s => s.agent_name).filter(Boolean)])];
+        if (!agents.length) return;
+        const payload = agents.map(a => {
+          const r = computeWeightedScore(a);
+          return {
+            agent_name: r.agent,
+            cc_pct: r.ccPct,
+            ft_pct: r.ftPct,
+            ec_pct: r.ecPct,
+            contacted_pct: r.contactedPct,
+            paid_count: r.paid,
+            total_score: r.totalScore,
+            updated_at: new Date().toISOString()
+          };
+        });
+        const ok = await sbUpsertBatches('team_leaderboard', payload, 'agent_name');
+        if (ok) state.cloudLeaderboard = payload.sort((a, b) => b.total_score - a.total_score);
+      }
+
+      // Override renderLeaderboard so AGENTS see the real Top 3 teammates from team_leaderboard!
+      const _v8RenderLeaderboard = renderLeaderboard;
+      renderLeaderboard = function() {
+        if (isRealAdmin()) {
+          _v8RenderLeaderboard();
+          return;
+        }
+        const rows = (state.cloudLeaderboard || [])
+          .map(r => ({
+            agent: r.agent_name,
+            ccPct: Number(r.cc_pct || 0),
+            ftPct: Number(r.ft_pct || 0),
+            ecPct: Number(r.ec_pct || 0),
+            contactedPct: Number(r.contacted_pct || 0),
+            paid: Number(r.paid_count || 0),
+            totalScore: Number(r.total_score || 0)
+          }))
+          .sort((a, b) => b.totalScore - a.totalScore);
+        if (!rows.length) { _v8RenderLeaderboard(); return; }
+        topRankedCache = rows;
+        const top3 = rows.slice(0, 3);
+        const medals = ['🥇', '🥈', '🥉'];
+        const cls = ['p1', 'p2', 'p3'];
+        const grid = $('leaderboardGrid');
+        if (!grid) return;
+        grid.innerHTML = top3.map((r, i) => `
+          <button type="button" data-open-agent="${escapeHtml(r.agent)}" class="podium-chip ${cls[i]}">
+            <span>${medals[i]}</span>
+            <span>${escapeHtml(String(r.agent || '').replace(/^EGSS-|^EGCC-/i, ''))}</span>
+            <span class="podium-score tabular">${r.totalScore}</span>
+          </button>
+        `).join('');
+        grid.querySelectorAll('[data-open-agent]').forEach(b => b.addEventListener('click', () => openAgentDetailModal(b.dataset.openAgent)));
+      };
+
+      // Wrap loadStudents to always fetch cloud KPI/Duration/Quality/Allocation/Leaderboard from Supabase
+      const _v8LoadStudents = loadStudents;
+      loadStudents = async function() {
+        await _v8LoadStudents();
+        await loadSharedCloudData();
+        if (isRealAdmin()) await syncLeaderboardToCloud();
+        renderAll();
+      };
+
+      // Upgrade runImport to persist ALL 5 Excel sheets directly into Supabase for EVERY agent!
+      const _v8RunImport = runImport;
+      runImport = async function() {
+        const queue = (state.importQueue || []).filter(q => q.rows.length > 0 && q.kind !== 'unknown');
+        if (!queue.length) { await _v8RunImport(); return; }
+        $('confirmImportBtn').disabled = true;
+        $('importProgressWrap').classList.remove('hidden');
+        const summary = [];
+        let cloudWarn = false;
+        try {
+          for (let qi = 0; qi < queue.length; qi++) {
+            const item = queue[qi];
+            const pct = Math.round(((qi + 1) / queue.length) * 100);
+            $('importProgressLabel').textContent = `${item.label} (${item.rows.length})`;
+            $('importProgressPct').textContent = `${pct}%`;
+            $('importProgressBar').style.width = `${pct}%`;
+
+            if (item.kind === 'students') {
+              const prevMap = new Map(state.students.map(s => [String(s.student_id), s.agent_name]));
+              const nowIso = new Date().toISOString();
+              const newMap = new Map(item.rows.map(r => [String(r.student_id), r.agent_name]));
+              const moves = [];
+              item.rows.forEach(r => {
+                const sid = String(r.student_id);
+                if (!prevMap.has(sid)) moves.push({ moved_at: nowIso, student_id: sid, agent_name: r.agent_name, movement_type: 'new', details: 'New lead imported' });
+                else if (prevMap.get(sid) !== r.agent_name) {
+                  moves.push({ moved_at: nowIso, student_id: sid, agent_name: r.agent_name, movement_type: 'added', details: `From ${prevMap.get(sid)}` });
+                  moves.push({ moved_at: nowIso, student_id: sid, agent_name: prevMap.get(sid), movement_type: 'removed', details: `Moved to ${r.agent_name}` });
+                }
+              });
+              prevMap.forEach((ag, sid) => {
+                if (!newMap.has(sid)) moves.push({ moved_at: nowIso, student_id: sid, agent_name: ag, movement_type: 'removed', details: 'Not in latest sheet' });
+              });
+              if (moves.length) {
+                state.allocRows = [...moves, ...state.allocRows].slice(0, 2000);
+                safeStorage.set('crm_lead_movements', JSON.stringify(state.allocRows));
+                const mOk = await sbUpsertBatches('lead_movements', moves.slice(0, 600));
+                if (!mOk) cloudWarn = true;
+              }
+              const okSt = await sbUpsertBatches('students', item.rows, 'student_id');
+              if (!okSt) throw new Error('Students upsert failed');
+              summary.push(`Students: ${item.rows.length}`);
+            } else if (item.kind === 'cc') {
+              state.ccRows = item.rows; safeStorage.set('crm_kpi_cc', JSON.stringify(item.rows));
+              if (!(await sbUpsertBatches('kpi_class_consumption', item.rows, 'student_id'))) cloudWarn = true;
+              summary.push(`Consumption: ${item.rows.length}`);
+            } else if (item.kind === 'ft') {
+              state.ftRows = item.rows; safeStorage.set('crm_kpi_ft', JSON.stringify(item.rows));
+              if (!(await sbUpsertBatches('kpi_fixed_teacher', item.rows, 'student_id'))) cloudWarn = true;
+              summary.push(`Fixed Teacher: ${item.rows.length}`);
+            } else if (item.kind === 'ec') {
+              state.ecRows = item.rows; safeStorage.set('crm_kpi_ec', JSON.stringify(item.rows));
+              if (!(await sbUpsertBatches('kpi_english_club', item.rows, 'student_id'))) cloudWarn = true;
+              summary.push(`English Club: ${item.rows.length}`);
+            } else if (item.kind === 'duration') {
+              const map = new Map(state.durationRows.map(r => [`${r.agent_name}|${r.call_date}`, r]));
+              item.rows.forEach(r => map.set(`${r.agent_name}|${r.call_date}`, r));
+              state.durationRows = [...map.values()];
+              safeStorage.set('crm_call_durations', JSON.stringify(state.durationRows));
+              if (!(await sbUpsertBatches('call_durations', item.rows, 'agent_name,call_date'))) cloudWarn = true;
+              summary.push(`Duration: ${item.rows.length}`);
+            }
+          }
+          await syncLeaderboardToCloud();
+          showToast(cloudWarn
+            ? `تم التحديث محلياً — نفّذ كود SQL في Supabase عشان يظهر عند كل الموظفين`
+            : `تم التحديث ومزامنة السحابة ✓ (${summary.join(' · ')})`);
+          $('importModal').classList.remove('open');
+          state.importQueue = [];
+          await loadStudents();
+        } catch (err) {
+          showToast(err.message || 'Import error');
+        } finally {
+          $('confirmImportBtn').disabled = false;
+        }
+      };
+
+      // Also persist manual Duration & Quality entries to Supabase immediately
+      const _origDurForm = $('durationForm');
+      if (_origDurForm) {
+        _origDurForm.addEventListener('submit', async () => {
+          const entry = {
+            agent_name: $('durFormAgent').value,
+            call_date: $('durFormDate').value,
+            attempts: Number($('durFormAttempts').value || 0),
+            effective_calls: Number($('durFormEffective').value || 0),
+            duration_minutes: Number($('durFormMinutes').value || 0)
+          };
+          await sbUpsertBatches('call_durations', [entry], 'agent_name,call_date');
+        });
+      }
+      const _origQualForm = $('qualityForm');
+      if (_origQualForm) {
+        _origQualForm.addEventListener('submit', async () => {
+          const entry = {
+            agent_name: $('qualFormAgent').value,
+            eval_date: $('qualFormDate').value,
+            student_id: $('qualFormStudent').value.trim(),
+            score: Number($('qualFormScore').value || 0),
+            issues: $('qualFormIssues').value.trim(),
+            improvements: $('qualFormImprove').value.trim()
+          };
+          await sbUpsertBatches('call_evaluations', [entry]);
+        });
+      }
+
       // Expose inline click helper globally
       window.openSmartCrm = openSmartCrm;
 
