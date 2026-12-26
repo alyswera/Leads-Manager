@@ -825,6 +825,22 @@
       }
       .col-filter-inp:focus { border-color: var(--accent); background: var(--surface); }
       .kpi-toggle-row { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+
+      /* V8 Clean Single-Row Sticky Header + Filter Icon Popover */
+      .hdr-filt-btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 18px; height: 18px; border-radius: 5px; font-size: 10px; line-height: 1;
+        color: var(--text-muted); border: 1px solid transparent; cursor: pointer;
+        transition: all 0.15s ease;
+      }
+      .hdr-filt-btn:hover { background: var(--accent-soft); color: var(--accent); border-color: rgba(37,99,235,0.28); }
+      .hdr-filt-btn.has-filter { background: var(--accent); color: #fff; }
+      #colFilterPopover {
+        position: fixed; z-index: 90; width: 200px; padding: 10px; border-radius: 12px;
+        background: var(--surface); border: 1px solid rgba(99,102,241,0.3);
+        box-shadow: 0 18px 36px -14px rgba(15,23,42,0.32);
+      }
+      .crm-table thead th { top: 0 !important; z-index: 10 !important; }
     </style>
 </head>
 <body>
@@ -1053,18 +1069,18 @@
         <div id="homeFocusDetail" class="hidden kpi-focus-panel panel-expand"></div>
 
         <!-- Clean Quick Access Tiles (Uncluttered) -->
-        <div id="homeOverviewBar" class="flex items-center justify-between">
-          <span class="text-xs font-extrabold" style="color:var(--text-secondary);" data-i18n="homeDetailsLabel">تفاصيل الطلاب والشارتات</span>
-          <button type="button" id="toggleHomeOverviewBtn" class="btn-secondary rounded-lg px-2.5 py-1 text-xs font-bold flex items-center gap-1">
-            <span id="toggleHomeOverviewIcon">−</span>
-            <span id="toggleHomeOverviewTxt" data-i18n="hideDetails">إخفاء التفاصيل</span>
-          </button>
-        </div>
-        <div id="homeOverviewWrap" class="space-y-5">
+        <div id="homeOverviewWrap" class="space-y-4">
         <div id="hubCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
 
+        <div id="homeChartsToggleBar" class="flex items-center justify-between pt-1">
+          <span class="text-xs font-extrabold" style="color:var(--text-secondary);" data-i18n="homeChartsLabel">الرسوم البيانية والتحليلات</span>
+          <button type="button" id="toggleHomeOverviewBtn" class="btn-secondary rounded-lg px-3 py-1.5 text-xs font-bold flex items-center gap-1.5">
+            <span id="toggleHomeOverviewIcon">−</span>
+            <span id="toggleHomeOverviewTxt">إخفاء الشارتات</span>
+          </button>
+        </div>
         <!-- Visual Charts (Clickable to Filter!) -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div id="homeChartsGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div class="surface rounded-2xl p-5 lg:col-span-5">
             <div class="flex items-center justify-between mb-3">
               <h3 class="text-sm font-bold" id="primaryChartTitle" data-i18n="chartAgentsTitle">مقارنة الإيجنتس (التواصل والتغطية)</h3>
@@ -1534,18 +1550,11 @@
             <table class="crm-table">
               <thead id="ccThead">
                 <tr>
-                  <th class="sortable" data-ccsort="student_id">Student ID<span class="sort-arrow">⇅</span></th>
-                  <th class="sortable" data-ccsort="agent_name"><span data-i18n="colAgent">الإيجنت</span><span class="sort-arrow">⇅</span></th>
-                  <th class="sortable" data-ccsort="end_classes_num"><span data-i18n="ccEndClasses">الحصص المكتملة</span><span class="sort-arrow">⇅</span></th>
-                  <th class="sortable" data-ccsort="booked_unattended"><span data-i18n="ccUnattended">محجوز لم يُحضر</span><span class="sort-arrow">⇅</span></th>
-                  <th class="sortable" data-ccsort="status"><span data-i18n="colStatus">حالة التارجت</span><span class="sort-arrow">⇅</span></th>
-                </tr>
-                <tr class="col-filter-row">
-                  <th><input type="text" class="col-filter-inp" data-ccfilt="student_id" placeholder="بحث..." /></th>
-                  <th><input type="text" class="col-filter-inp" data-ccfilt="agent_name" placeholder="فلتر..." /></th>
-                  <th><input type="text" class="col-filter-inp" data-ccfilt="end_classes_num" placeholder="مثال: 5" /></th>
-                  <th><input type="text" class="col-filter-inp" data-ccfilt="booked_unattended" placeholder="مثال: 2" /></th>
-                  <th><input type="text" class="col-filter-inp" data-ccfilt="status" placeholder=">= / <" /></th>
+                  <th class="sortable" data-ccsort="student_id"><div class="inline-flex items-center gap-1"><span>Student ID</span><span class="sort-arrow">⇅</span><button type="button" class="hdr-filt-btn" data-ccpop="student_id" title="Filter">⧩</button></div></th>
+                  <th class="sortable" data-ccsort="agent_name"><div class="inline-flex items-center gap-1"><span><span data-i18n="colAgent">الإيجنت</span></span><span class="sort-arrow">⇅</span><button type="button" class="hdr-filt-btn" data-ccpop="agent_name" title="Filter">⧩</button></div></th>
+                  <th class="sortable" data-ccsort="end_classes_num"><div class="inline-flex items-center gap-1"><span><span data-i18n="ccEndClasses">الحصص المكتملة</span></span><span class="sort-arrow">⇅</span><button type="button" class="hdr-filt-btn" data-ccpop="end_classes_num" title="Filter">⧩</button></div></th>
+                  <th class="sortable" data-ccsort="booked_unattended"><div class="inline-flex items-center gap-1"><span><span data-i18n="ccUnattended">محجوز لم يُحضر</span></span><span class="sort-arrow">⇅</span><button type="button" class="hdr-filt-btn" data-ccpop="booked_unattended" title="Filter">⧩</button></div></th>
+                  <th class="sortable" data-ccsort="status"><div class="inline-flex items-center gap-1"><span><span data-i18n="colStatus">حالة التارجت</span></span><span class="sort-arrow">⇅</span><button type="button" class="hdr-filt-btn" data-ccpop="status" title="Filter">⧩</button></div></th>
                 </tr>
               </thead>
               <tbody id="ccTableBody"></tbody>
@@ -1584,20 +1593,12 @@
             <table class="crm-table">
               <thead id="ftThead">
                 <tr>
-                  <th class="sortable" data-ftsort="student_id">Student ID<span class="sort-arrow">⇅</span></th>
-                  <th class="sortable" data-ftsort="agent_name"><span data-i18n="colAgent">الإيجنت</span><span class="sort-arrow">⇅</span></th>
-                  <th class="sortable" data-ftsort="binding_teacher_amt"><span data-i18n="ftBinding">Binding Amt</span><span class="sort-arrow">⇅</span></th>
-                  <th class="sortable" data-ftsort="participating_amt"><span data-i18n="ftPart">Participating</span><span class="sort-arrow">⇅</span></th>
-                  <th class="sortable" data-ftsort="is_fixed"><span data-i18n="colStatus">الحالة</span><span class="sort-arrow">⇅</span></th>
-                  <th class="sortable" data-ftsort="gt3_teachers">&gt;3 Teachers<span class="sort-arrow">⇅</span></th>
-                </tr>
-                <tr class="col-filter-row">
-                  <th><input type="text" class="col-filter-inp" data-ftfilt="student_id" placeholder="بحث..." /></th>
-                  <th><input type="text" class="col-filter-inp" data-ftfilt="agent_name" placeholder="فلتر..." /></th>
-                  <th><input type="text" class="col-filter-inp" data-ftfilt="binding_teacher_amt" placeholder="عدد" /></th>
-                  <th><input type="text" class="col-filter-inp" data-ftfilt="participating_amt" placeholder="عدد" /></th>
-                  <th><input type="text" class="col-filter-inp" data-ftfilt="is_fixed" placeholder="Fixed/Un" /></th>
-                  <th><input type="text" class="col-filter-inp" data-ftfilt="gt3_teachers" placeholder=">3" /></th>
+                  <th class="sortable" data-ftsort="student_id"><div class="inline-flex items-center gap-1"><span>Student ID</span><span class="sort-arrow">⇅</span><button type="button" class="hdr-filt-btn" data-ftpop="student_id" title="Filter">⧩</button></div></th>
+                  <th class="sortable" data-ftsort="agent_name"><div class="inline-flex items-center gap-1"><span><span data-i18n="colAgent">الإيجنت</span></span><span class="sort-arrow">⇅</span><button type="button" class="hdr-filt-btn" data-ftpop="agent_name" title="Filter">⧩</button></div></th>
+                  <th class="sortable" data-ftsort="binding_teacher_amt"><div class="inline-flex items-center gap-1"><span><span data-i18n="ftBinding">Binding Amt</span></span><span class="sort-arrow">⇅</span><button type="button" class="hdr-filt-btn" data-ftpop="binding_teacher_amt" title="Filter">⧩</button></div></th>
+                  <th class="sortable" data-ftsort="participating_amt"><div class="inline-flex items-center gap-1"><span><span data-i18n="ftPart">Participating</span></span><span class="sort-arrow">⇅</span><button type="button" class="hdr-filt-btn" data-ftpop="participating_amt" title="Filter">⧩</button></div></th>
+                  <th class="sortable" data-ftsort="is_fixed"><div class="inline-flex items-center gap-1"><span><span data-i18n="colStatus">الحالة</span></span><span class="sort-arrow">⇅</span><button type="button" class="hdr-filt-btn" data-ftpop="is_fixed" title="Filter">⧩</button></div></th>
+                  <th class="sortable" data-ftsort="gt3_teachers"><div class="inline-flex items-center gap-1"><span>&gt;3 Teachers</span><span class="sort-arrow">⇅</span><button type="button" class="hdr-filt-btn" data-ftpop="gt3_teachers" title="Filter">⧩</button></div></th>
                 </tr>
               </thead>
               <tbody id="ftTableBody"></tbody>
@@ -1637,22 +1638,13 @@
             <table class="crm-table">
               <thead id="ecThead">
                 <tr>
-                  <th class="sortable" data-ecsort="student_id">Student ID<span class="sort-arrow">⇅</span></th>
-                  <th class="sortable" data-ecsort="agent_name"><span data-i18n="colAgent">الإيجنت</span><span class="sort-arrow">⇅</span></th>
-                  <th class="sortable" data-ecsort="student_level"><span data-i18n="ecLevel">المستوى</span><span class="sort-arrow">⇅</span></th>
-                  <th class="sortable" data-ecsort="first_payment_date"><span data-i18n="ecFirstPay">أول دفع</span><span class="sort-arrow">⇅</span></th>
-                  <th class="sortable" data-ecsort="self_booked"><span data-i18n="ecSelf">حجز ذاتي</span><span class="sort-arrow">⇅</span></th>
-                  <th class="sortable" data-ecsort="assisted_booked"><span data-i18n="ecAssisted">حجز بمساعدة</span><span class="sort-arrow">⇅</span></th>
-                  <th class="sortable" data-ecsort="completed_classes"><span data-i18n="ecCompleted">مكتمل</span><span class="sort-arrow">⇅</span></th>
-                </tr>
-                <tr class="col-filter-row">
-                  <th><input type="text" class="col-filter-inp" data-ecfilt="student_id" placeholder="بحث..." /></th>
-                  <th><input type="text" class="col-filter-inp" data-ecfilt="agent_name" placeholder="فلتر..." /></th>
-                  <th><input type="text" class="col-filter-inp" data-ecfilt="student_level" placeholder="0..3" /></th>
-                  <th><input type="text" class="col-filter-inp" data-ecfilt="first_payment_date" placeholder="تاريخ" /></th>
-                  <th><input type="text" class="col-filter-inp" data-ecfilt="self_booked" placeholder="عدد" /></th>
-                  <th><input type="text" class="col-filter-inp" data-ecfilt="assisted_booked" placeholder="عدد" /></th>
-                  <th><input type="text" class="col-filter-inp" data-ecfilt="completed_classes" placeholder="0/1" /></th>
+                  <th class="sortable" data-ecsort="student_id"><div class="inline-flex items-center gap-1"><span>Student ID</span><span class="sort-arrow">⇅</span><button type="button" class="hdr-filt-btn" data-ecpop="student_id" title="Filter">⧩</button></div></th>
+                  <th class="sortable" data-ecsort="agent_name"><div class="inline-flex items-center gap-1"><span><span data-i18n="colAgent">الإيجنت</span></span><span class="sort-arrow">⇅</span><button type="button" class="hdr-filt-btn" data-ecpop="agent_name" title="Filter">⧩</button></div></th>
+                  <th class="sortable" data-ecsort="student_level"><div class="inline-flex items-center gap-1"><span><span data-i18n="ecLevel">المستوى</span></span><span class="sort-arrow">⇅</span><button type="button" class="hdr-filt-btn" data-ecpop="student_level" title="Filter">⧩</button></div></th>
+                  <th class="sortable" data-ecsort="first_payment_date"><div class="inline-flex items-center gap-1"><span><span data-i18n="ecFirstPay">أول دفع</span></span><span class="sort-arrow">⇅</span><button type="button" class="hdr-filt-btn" data-ecpop="first_payment_date" title="Filter">⧩</button></div></th>
+                  <th class="sortable" data-ecsort="self_booked"><div class="inline-flex items-center gap-1"><span><span data-i18n="ecSelf">حجز ذاتي</span></span><span class="sort-arrow">⇅</span><button type="button" class="hdr-filt-btn" data-ecpop="self_booked" title="Filter">⧩</button></div></th>
+                  <th class="sortable" data-ecsort="assisted_booked"><div class="inline-flex items-center gap-1"><span><span data-i18n="ecAssisted">حجز بمساعدة</span></span><span class="sort-arrow">⇅</span><button type="button" class="hdr-filt-btn" data-ecpop="assisted_booked" title="Filter">⧩</button></div></th>
+                  <th class="sortable" data-ecsort="completed_classes"><div class="inline-flex items-center gap-1"><span><span data-i18n="ecCompleted">مكتمل</span></span><span class="sort-arrow">⇅</span><button type="button" class="hdr-filt-btn" data-ecpop="completed_classes" title="Filter">⧩</button></div></th>
                 </tr>
               </thead>
               <tbody id="ecTableBody"></tbody>
@@ -2111,6 +2103,13 @@
 
   <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="colFilterPopover" class="hidden space-y-2">
+    <div class="flex items-center justify-between text-[11px] font-bold">
+      <span id="cfpTitle">فلتر العمود</span>
+      <button type="button" id="cfpClear" class="text-rose-600 hover:underline">مسح</button>
+    </div>
+    <input id="cfpInput" type="text" class="input w-full rounded-lg px-2.5 py-1.5 text-xs" placeholder="اكتب للفلترة..." />
+  </div>
 
   <script>
     (() => {
@@ -3188,7 +3187,7 @@ alter table public.students add column if not exists interest_rank text;`;
           renderKpiRings(homeList);
           renderHubTiles(homeList);
           renderHomeCharts(homeList);
-          if (state.profile?.role === 'admin') renderLeaderboard();
+          renderLeaderboard();
         } else if (state.view === 'performance') {
           renderDurationQualityView();
           if (state.profile?.role === 'admin' && !state.agentViewAs) {
@@ -6105,6 +6104,143 @@ alter table public.students add column if not exists interest_rank text;`;
         rows = rows.filter(r => state.ecFilter === 'L01' ? Number(r.student_level) <= 1 : state.ecFilter === 'L23' ? Number(r.student_level) >= 2 : state.ecFilter === 'done' ? Number(r.completed_classes) >= 1 : state.ecFilter === 'pending' ? Number(r.completed_classes) < 1 : true);
         rows = applySortAndColFilter(rows, state.ecSort, state.ecColFilt, 0);
         $('ecTableBody').innerHTML = rows.length ? rows.map(r => `<tr><td><button type="button" onclick="openSmartCrm('${escapeHtml(r.student_id)}')" class="font-bold text-blue-600 hover:underline tabular">${escapeHtml(r.student_id)}</button></td><td class="text-xs">${escapeHtml(r.agent_name || '—')}</td><td><span class="badge ${Number(r.student_level) <= 1 ? 'badge-blue' : 'badge-neutral'}">L${r.student_level} (${Number(r.student_level) <= 1 ? '0&1' : '2&3'})</span></td><td class="tabular text-xs">${escapeHtml(r.first_payment_date || '—')}</td><td class="tabular">${r.self_booked ?? 0}</td><td class="tabular">${r.assisted_booked ?? 0}</td><td><span class="badge ${Number(r.completed_classes) >= 1 ? 'badge-green' : 'badge-red'}">${r.completed_classes ?? 0}</span></td></tr>`).join('') : `<tr><td colspan="7" class="py-8 text-xs" style="color:var(--text-muted);">${t('emptyTitle')}</td></tr>`;
+      };
+
+
+      // ================== V8: FILTER POPOVER, CHARTS-ONLY TOGGLE & ROLE-AWARE KPI CHARTS ==================
+      // 1. Toggle ONLY #homeChartsGrid (Hub Tiles stay always visible when homeFocus === 'all')
+      applyHomeOverviewToggle = function() {
+        const w = $('homeOverviewWrap'), cg = $('homeChartsGrid'), ic = $('toggleHomeOverviewIcon'), tx = $('toggleHomeOverviewTxt');
+        const showWrap = state.homeFocus === 'all';
+        if (w) w.classList.toggle('hidden', !showWrap);
+        if (cg) cg.classList.toggle('hidden', !showWrap || !state.showHomeOverview);
+        if (ic) ic.textContent = state.showHomeOverview ? '−' : '+';
+        if (tx) tx.textContent = state.showHomeOverview ? (state.lang === 'ar' ? 'إخفاء الشارتات' : 'Hide Charts') : (state.lang === 'ar' ? 'إظهار الشارتات' : 'Show Charts');
+      };
+      // Ensure renderKpiRings updates charts-only visibility properly
+      const _v7RenderKpiRings = renderKpiRings;
+      renderKpiRings = function(list) {
+        _v7RenderKpiRings(list);
+        applyHomeOverviewToggle();
+      };
+
+      // 2. Floating Column Filter Popover (replaces bulky second header row)
+      let activePop = null; // { kind: 'cc'|'ft'|'ec', col: string, btn: Element }
+      function openColPopover(kind, col, btn) {
+        activePop = { kind, col, btn };
+        const cfg = kind === 'cc' ? state.ccColFilt : kind === 'ft' ? state.ftColFilt : state.ecColFilt;
+        const pop = $('colFilterPopover'), inp = $('cfpInput');
+        $('cfpTitle').textContent = `${state.lang === 'ar' ? 'فلتر:' : 'Filter:'} ${col}`;
+        inp.value = cfg[col] || '';
+        const r = btn.getBoundingClientRect();
+        pop.style.top = `${Math.min(window.innerHeight - 110, r.bottom + 6)}px`;
+        pop.style.left = `${Math.max(10, Math.min(window.innerWidth - 215, r.left - 80))}px`;
+        pop.classList.remove('hidden');
+        inp.focus();
+      }
+      function updatePopBadges() {
+        document.querySelectorAll('[data-ccpop]').forEach(b => b.classList.toggle('has-filter', Boolean(state.ccColFilt[b.dataset.ccpop])));
+        document.querySelectorAll('[data-ftpop]').forEach(b => b.classList.toggle('has-filter', Boolean(state.ftColFilt[b.dataset.ftpop])));
+        document.querySelectorAll('[data-ecpop]').forEach(b => b.classList.toggle('has-filter', Boolean(state.ecColFilt[b.dataset.ecpop])));
+      }
+      document.addEventListener('click', e => {
+        const ccB = e.target.closest('[data-ccpop]'), ftB = e.target.closest('[data-ftpop]'), ecB = e.target.closest('[data-ecpop]');
+        if (ccB || ftB || ecB) {
+          e.stopPropagation();
+          if (ccB) openColPopover('cc', ccB.dataset.ccpop, ccB);
+          else if (ftB) openColPopover('ft', ftB.dataset.ftpop, ftB);
+          else openColPopover('ec', ecB.dataset.ecpop, ecB);
+          return;
+        }
+        const pop = $('colFilterPopover');
+        if (pop && !pop.contains(e.target)) pop.classList.add('hidden');
+      });
+      $('cfpInput').addEventListener('input', e => {
+        if (!activePop) return;
+        const val = e.target.value.trim();
+        if (activePop.kind === 'cc') { state.ccColFilt[activePop.col] = val; renderClassConsumptionPage(); }
+        else if (activePop.kind === 'ft') { state.ftColFilt[activePop.col] = val; renderFixedTeacherPage(); }
+        else { state.ecColFilt[activePop.col] = val; renderEnglishClubPage(); }
+        updatePopBadges();
+      });
+      $('cfpClear').addEventListener('click', () => {
+        if (!activePop) return;
+        $('cfpInput').value = '';
+        if (activePop.kind === 'cc') { delete state.ccColFilt[activePop.col]; renderClassConsumptionPage(); }
+        else if (activePop.kind === 'ft') { delete state.ftColFilt[activePop.col]; renderFixedTeacherPage(); }
+        else { delete state.ecColFilt[activePop.col]; renderEnglishClubPage(); }
+        updatePopBadges();
+        $('colFilterPopover').classList.add('hidden');
+      });
+
+      // 3. Role-aware KPI Charts: Admin (when not in Agent View) sees per-agent % comparison; Agents see personal breakdown!
+      function drawPerAgentKpiChart(ctx, chartRefSetter, existingChart, rows, isMetFn, targetPct, colorOk, colorLow) {
+        if (existingChart) existingChart.destroy();
+        const agents = [...new Set(rows.map(r => r.agent_name).filter(Boolean))].sort();
+        const labels = agents.map(a => a.replace(/^EGSS-|^EGCC-/i, ''));
+        const pcts = agents.map(a => {
+          const sub = rows.filter(r => r.agent_name === a);
+          return sub.length ? Math.round((sub.filter(isMetFn).length / sub.length) * 100) : 0;
+        });
+        const colors = pcts.map(v => v >= targetPct ? colorOk : colorLow);
+        const ch = new Chart(ctx, {
+          type: 'bar',
+          data: { labels, datasets: [{ label: `% (Target ${targetPct}%)`, data: pcts, backgroundColor: colors, borderRadius: 7 }] },
+          plugins: [barLabelPlugin('%')],
+          options: { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 22 } }, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } } } }
+        });
+        chartRefSetter(ch);
+      }
+
+      const _v7CC = renderClassConsumptionPage;
+      renderClassConsumptionPage = function() {
+        _v7CC();
+        updatePopBadges();
+        if (isRealAdmin() && !effectiveAgentScope() && window.Chart) {
+          const ctx = $('ccDistChart')?.getContext('2d');
+          const thr = getCurrentCcThreshold();
+          if (ctx) drawPerAgentKpiChart(ctx, c => { ccChartObj = c; }, ccChartObj, state.ccRows, r => Number(r.end_classes_num) >= thr, 65, '#059669', '#0891b2');
+        }
+      };
+
+      const _v7FT = renderFixedTeacherPage;
+      renderFixedTeacherPage = function() {
+        _v7FT();
+        updatePopBadges();
+        if (isRealAdmin() && !effectiveAgentScope() && window.Chart) {
+          const ctx = $('ftDistChart')?.getContext('2d');
+          if (ctx) drawPerAgentKpiChart(ctx, c => { ftChartObj = c; }, ftChartObj, state.ftRows, r => Number(r.is_fixed) === 1, 80, '#059669', '#d97706');
+        }
+      };
+
+      const _v7EC = renderEnglishClubPage;
+      renderEnglishClubPage = function() {
+        _v7EC();
+        updatePopBadges();
+        if (isRealAdmin() && !effectiveAgentScope() && window.Chart) {
+          const ctx = $('ecDistChart')?.getContext('2d');
+          if (ctx) drawPerAgentKpiChart(ctx, c => { ecChartObj = c; }, ecChartObj, state.ecRows, r => Number(r.completed_classes) >= 1, 40, '#059669', '#e11d48');
+        }
+      };
+
+      const _v7DrawFocus = drawFocusInlineChart;
+      drawFocusInlineChart = function() {
+        if (isRealAdmin() && !effectiveAgentScope() && window.Chart) {
+          const ctx = $('focusInlineCanvas')?.getContext('2d');
+          if (!ctx) return;
+          if (state.homeFocus === 'consumption') {
+            const thr = getCurrentCcThreshold();
+            drawPerAgentKpiChart(ctx, c => { focusInlineChart = c; }, focusInlineChart, state.ccRows, r => Number(r.end_classes_num) >= thr, 65, '#059669', '#0891b2');
+            return;
+          } else if (state.homeFocus === 'fixed') {
+            drawPerAgentKpiChart(ctx, c => { focusInlineChart = c; }, focusInlineChart, state.ftRows, r => Number(r.is_fixed) === 1, 80, '#059669', '#d97706');
+            return;
+          } else if (state.homeFocus === 'ec') {
+            drawPerAgentKpiChart(ctx, c => { focusInlineChart = c; }, focusInlineChart, state.ecRows, r => Number(r.completed_classes) >= 1, 40, '#059669', '#e11d48');
+            return;
+          }
+        }
+        _v7DrawFocus();
       };
 
       // Expose inline click helper globally
