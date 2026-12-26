@@ -876,46 +876,40 @@
 
           <div class="h-6 w-px mx-1 hidden lg:block" style="background: var(--border);"></div>
 
-          <nav class="flex items-center gap-1.5">
+          <nav class="flex items-center gap-1 overflow-x-auto scrollbar-thin">
             <button type="button" data-nav="home" id="navHome" class="nav-item active px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
               <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
               <span data-i18n="navHome">الرئيسية</span>
             </button>
-
-            <!-- Primary Group 1: Leads -->
-            <div class="nav-group" id="navGroupLeads">
-              <button type="button" data-nav="leads" id="navLeads" class="nav-item px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
-                <i data-lucide="users" class="w-4 h-4"></i>
-                <span id="navLeadsLabel" data-i18n="navMyLeads">الطلاب</span>
-                <span id="navLeadsCount" class="badge badge-neutral tabular">0</span>
-                <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-60"></i>
-              </button>
-              <div class="nav-dropdown">
-                <button type="button" data-nav="leads" class="nav-dd-item"><span data-i18n="navAllLeads">كل الطلاب</span><i data-lucide="users" class="w-3.5 h-3.5 opacity-60"></i></button>
-                <button type="button" data-nav="followups" id="navFollowups" class="nav-dd-item"><span class="flex items-center gap-1.5" style="color:var(--rose);"><i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i><span data-i18n="navFollowups">المتابعات</span></span><span id="navFollowupsCount" class="badge badge-red tabular">0</span></button>
-                <button type="button" data-nav="potential" id="navPotential" class="nav-dd-item"><span class="flex items-center gap-1.5" style="color:var(--amber);"><i data-lucide="star" class="w-3.5 h-3.5"></i><span data-i18n="navPotential">المحتملين</span></span><span id="navPotentialCount" class="badge badge-amber tabular">0</span></button>
-                <button type="button" data-nav="deposits" id="navDeposits" class="nav-dd-item"><span class="flex items-center gap-1.5" style="color:var(--emerald);"><i data-lucide="wallet" class="w-3.5 h-3.5"></i><span data-i18n="navDeposits">العربون</span></span><span id="navDepositsCount" class="badge badge-green tabular">0</span></button>
-              </div>
-            </div>
-
-            <!-- Primary Group 2: KPIs & Operations -->
-            <div class="nav-group" id="navGroupKpi">
-              <button type="button" data-nav="performance" id="navPerformance" class="nav-item px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
-                <i data-lucide="activity" class="w-4 h-4"></i>
-                <span data-i18n="navDurationQuality">الأداء والمدة</span>
-                <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-60"></i>
-              </button>
-              <div class="nav-dropdown">
-                <button type="button" data-nav="consumption" class="nav-dd-item"><span data-i18n="kpiCons">استهلاك الحصص</span><i data-lucide="bar-chart-2" class="w-3.5 h-3.5 opacity-60"></i></button>
-                <button type="button" data-nav="fixed" class="nav-dd-item"><span data-i18n="kpiFixed">المعلم الثابت</span><i data-lucide="user-check" class="w-3.5 h-3.5 opacity-60"></i></button>
-                <button type="button" data-nav="ec" class="nav-dd-item"><span>English Club</span><i data-lucide="globe" class="w-3.5 h-3.5 opacity-60"></i></button>
-                <button type="button" data-nav="allocation" id="navAllocation" class="nav-dd-item"><span class="flex items-center gap-1.5"><i data-lucide="git-compare-arrows" class="w-3.5 h-3.5"></i><span data-i18n="navAllocation">التوزيع</span></span><span id="navAllocationCount" class="badge badge-blue tabular">0</span></button>
-                <button type="button" data-nav="performance" class="nav-dd-item"><span data-i18n="navDurationQuality">المدة والجودة</span><i data-lucide="phone-call" class="w-3.5 h-3.5 opacity-60"></i></button>
-              </div>
-            </div>
-
-            <!-- Pin Sub-menu Permanently Toggle (+) -->
-            <button type="button" id="pinSubNavBtn" class="nav-pin-btn" title="تثبيت/إخفاء القوائم الفرعية">+</button>
+            <button type="button" data-nav="leads" id="navLeads" class="nav-item px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
+              <i data-lucide="users" class="w-4 h-4"></i>
+              <span id="navLeadsLabel" data-i18n="navMyLeads">الطلاب</span>
+              <span id="navLeadsCount" class="badge badge-neutral tabular">0</span>
+            </button>
+            <button type="button" data-nav="followups" id="navFollowups" class="nav-item nav-highlight-rose px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
+              <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+              <span data-i18n="navFollowups">المتابعات</span>
+              <span id="navFollowupsCount" class="badge badge-red tabular">0</span>
+            </button>
+            <button type="button" data-nav="potential" id="navPotential" class="nav-item nav-highlight-amber px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
+              <i data-lucide="star" class="w-4 h-4"></i>
+              <span data-i18n="navPotential">المحتملين</span>
+              <span id="navPotentialCount" class="badge badge-amber tabular">0</span>
+            </button>
+            <button type="button" data-nav="deposits" id="navDeposits" class="nav-item px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5" style="background:var(--emerald-soft); color:var(--emerald); border:1px solid rgba(5,150,105,0.28); font-weight:700;">
+              <i data-lucide="wallet" class="w-4 h-4"></i>
+              <span data-i18n="navDeposits">العربون</span>
+              <span id="navDepositsCount" class="badge badge-green tabular">0</span>
+            </button>
+            <button type="button" data-nav="allocation" id="navAllocation" class="nav-item px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
+              <i data-lucide="git-compare-arrows" class="w-4 h-4"></i>
+              <span data-i18n="navAllocation">التوزيع</span>
+              <span id="navAllocationCount" class="badge badge-blue tabular">0</span>
+            </button>
+            <button type="button" data-nav="performance" id="navPerformance" class="nav-item px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
+              <i data-lucide="phone-call" class="w-4 h-4"></i>
+              <span data-i18n="navDurationQuality">المدة والجودة</span>
+            </button>
           </nav>
         </div>
 
@@ -940,18 +934,6 @@
           <button id="logoutBtn" type="button" class="btn-ghost rounded-lg p-1.5" title="Sign out">
             <i data-lucide="log-out" class="w-4 h-4"></i>
           </button>
-        </div>
-      </div>
-      <div id="pinnedSubNavBar" class="hidden nav-sub-pinned-bar">
-        <div class="max-w-[1560px] w-full mx-auto flex flex-wrap items-center gap-1.5">
-          <button type="button" data-nav="followups" class="chip-tab" data-i18n="navFollowups">المتابعات</button>
-          <button type="button" data-nav="potential" class="chip-tab" data-i18n="navPotential">المحتملين</button>
-          <button type="button" data-nav="deposits" class="chip-tab" data-i18n="navDeposits">العربون</button>
-          <span class="mx-1 opacity-30">|</span>
-          <button type="button" data-nav="consumption" class="chip-tab" data-i18n="kpiCons">استهلاك الحصص</button>
-          <button type="button" data-nav="fixed" class="chip-tab" data-i18n="kpiFixed">المعلم الثابت</button>
-          <button type="button" data-nav="ec" class="chip-tab">English Club</button>
-          <button type="button" data-nav="allocation" class="chip-tab" data-i18n="navAllocation">التوزيع</button>
         </div>
       </div>
     </header>
@@ -1051,6 +1033,13 @@
         <div id="homeFocusDetail" class="hidden kpi-focus-panel panel-expand"></div>
 
         <!-- Clean Quick Access Tiles (Uncluttered) -->
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold" style="color:var(--text-secondary);" data-i18n="homeDetailsLabel">تفاصيل الطلاب والشارتات</span>
+          <button type="button" id="toggleHomeOverviewBtn" class="btn-secondary rounded-lg px-2.5 py-1 text-xs font-bold flex items-center gap-1">
+            <span id="toggleHomeOverviewIcon">−</span>
+            <span id="toggleHomeOverviewTxt" data-i18n="hideDetails">إخفاء التفاصيل</span>
+          </button>
+        </div>
         <div id="homeOverviewWrap" class="space-y-5">
         <div id="hubCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
 
@@ -4921,7 +4910,7 @@ alter table public.students add column if not exists interest_rank text;`;
               <div class="mini-stat"><div class="text-[11px]" style="color:var(--text-muted);">${t('colRemaining150')}</div><div class="text-xl font-extrabold tabular" style="color:${mins >= goal ? 'var(--emerald)' : 'var(--rose)'};">${Math.max(0, goal - mins)}m</div></div>
             </div>`;
         }
-        panel.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => setView(b.dataset.nav)));
+        panel.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => navigateTo(b.dataset.nav, 'all')));
       }
 
       // Render Class Consumption Page
@@ -5752,7 +5741,8 @@ alter table public.students add column if not exists interest_rank text;`;
           ccChartObj = new Chart(ctx, {
             type: 'bar',
             data: { labels: bins.map(String), datasets: [{ label: 'طلاب', data: counts, backgroundColor: colors, borderRadius: 6 }] },
-            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+            plugins: [barLabelPlugin('')],
+            options: { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 20 } }, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
           });
         }
         // Make summary cards clickable to filter
@@ -5777,7 +5767,8 @@ alter table public.students add column if not exists interest_rank text;`;
           ftChartObj = new Chart(ctx, {
             type: 'bar',
             data: { labels: ['Fixed', 'Unfixed', '>3 Teachers'], datasets: [{ data: [fixed, unfixed, gt3], backgroundColor: ['#059669', '#e11d48', '#d97706'], borderRadius: 8 }] },
-            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+            plugins: [barLabelPlugin('')],
+            options: { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 20 } }, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
           });
         }
         const cards = $('ftSummaryGrid')?.querySelectorAll('.mini-stat');
@@ -5807,7 +5798,8 @@ alter table public.students add column if not exists interest_rank text;`;
                 { label: 'غير مكتمل', data: [l01Pend, l23Pend], backgroundColor: '#e11d48', borderRadius: 6 }
               ]
             },
-            options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+            plugins: [barLabelPlugin('')],
+            options: { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 20 } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
           });
         }
         const cards = $('ecSummaryGrid')?.querySelectorAll('.mini-stat');
@@ -5815,6 +5807,26 @@ alter table public.students add column if not exists interest_rank text;`;
           ['all','done','L01','L23'].forEach((f, idx) => { cards[idx].classList.add('clickable'); cards[idx].onclick = () => { state.ecFilter = f; renderEnglishClubPage(); }; });
         }
       };
+
+
+      // Home Page clean inline collapsible toggle (+ / −)
+      state.showHomeOverview = safeStorage.get('crm_show_home_ov', '1') !== '0';
+      function applyHomeOverviewToggle() {
+        const w = $('homeOverviewWrap'), ic = $('toggleHomeOverviewIcon'), tx = $('toggleHomeOverviewTxt');
+        if (!w) return;
+        const show = state.homeFocus === 'all' && state.showHomeOverview;
+        w.classList.toggle('hidden', !show);
+        if (ic) ic.textContent = state.showHomeOverview ? '−' : '+';
+        if (tx) tx.textContent = state.showHomeOverview ? (state.lang === 'ar' ? 'إخفاء التفاصيل' : 'Hide Details') : (state.lang === 'ar' ? 'عرض التفاصيل' : 'Show Details');
+      }
+      if ($('toggleHomeOverviewBtn')) {
+        $('toggleHomeOverviewBtn').addEventListener('click', () => {
+          state.showHomeOverview = !state.showHomeOverview;
+          safeStorage.set('crm_show_home_ov', state.showHomeOverview ? '1' : '0');
+          applyHomeOverviewToggle();
+        });
+      }
+      applyHomeOverviewToggle();
 
       // Expose inline click helper globally
       window.openSmartCrm = openSmartCrm;
