@@ -649,15 +649,15 @@
       .agent-view-bar { background: linear-gradient(90deg, #7c3aed, #2563eb); color: #fff; padding: 8px 16px; }
       .kpi-focus-panel { border: 1px solid rgba(37,99,235,0.22); background: var(--surface); border-radius: 18px; padding: 20px; box-shadow: 0 12px 30px -16px rgba(15,23,42,0.18); }
       .mini-stat { background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
-      .dark .st-wrongnum { background: rgba(220,38,38,0.2) !important; color: #fca5a5 !important; border-color: rgba(220,38,38,0.35) !important; }
-      .dark .st-unreach { background: rgba(148,163,184,0.18) !important; color: #cbd5e1 !important; border-color: rgba(148,163,184,0.3) !important; }
+      html[data-theme="dark"] .st-wrongnum { background: rgba(220,38,38,0.2) !important; color: #fca5a5 !important; border-color: rgba(220,38,38,0.35) !important; }
+      html[data-theme="dark"] .st-unreach { background: rgba(148,163,184,0.18) !important; color: #cbd5e1 !important; border-color: rgba(148,163,184,0.3) !important; }
 
       /* ================== V4 PREMIUM VISUAL DESIGN SYSTEM ================== */
       body {
         background: #f1f5ff !important;
         overflow-x: hidden;
       }
-      .dark body {
+      html[data-theme="dark"] body {
         background: #060a16 !important;
       }
       #appAuraBg {
@@ -667,7 +667,7 @@
           radial-gradient(ellipse 60% 50% at 85% 15%, rgba(6,182,212,0.14), transparent 60%),
           radial-gradient(ellipse 55% 45% at 50% 95%, rgba(168,85,247,0.12), transparent 60%);
       }
-      .dark #appAuraBg {
+      html[data-theme="dark"] #appAuraBg {
         background:
           radial-gradient(ellipse 70% 55% at 15% 10%, rgba(99,102,241,0.22), transparent 60%),
           radial-gradient(ellipse 60% 50% at 85% 15%, rgba(6,182,212,0.16), transparent 60%),
@@ -689,7 +689,7 @@
         background: radial-gradient(circle, rgba(59,130,246,0.13) 0%, rgba(99,102,241,0.06) 35%, transparent 70%);
         transform: translate(-50%, -50%); transition: left 0.16s ease-out, top 0.16s ease-out;
       }
-      .dark #appCursorGlow {
+      html[data-theme="dark"] #appCursorGlow {
         background: radial-gradient(circle, rgba(99,102,241,0.18) 0%, rgba(6,182,212,0.08) 40%, transparent 70%);
       }
       #appView { position: relative; z-index: 1; }
@@ -699,7 +699,7 @@
         border-bottom: 1px solid rgba(99,102,241,0.14) !important;
         box-shadow: 0 4px 20px -10px rgba(15,23,42,0.12) !important;
       }
-      .dark header {
+      html[data-theme="dark"] header {
         background: rgba(10,15,30,0.82) !important;
         border-bottom: 1px solid rgba(148,163,184,0.14) !important;
       }
@@ -711,7 +711,7 @@
         border: 1px solid rgba(148,163,184,0.26) !important;
         box-shadow: 0 10px 28px -18px rgba(15,23,42,0.16), 0 1px 2px rgba(15,23,42,0.04) !important;
       }
-      .dark .surface {
+      html[data-theme="dark"] .surface {
         background: rgba(15,23,42,0.78) !important;
         border: 1px solid rgba(148,163,184,0.16) !important;
         box-shadow: 0 14px 32px -18px rgba(0,0,0,0.55) !important;
@@ -723,7 +723,7 @@
         padding: 14px 18px !important;
         box-shadow: 0 8px 22px -14px rgba(79,70,229,0.2) !important;
       }
-      .dark .inner-page-banner {
+      html[data-theme="dark"] .inner-page-banner {
         background: linear-gradient(125deg, rgba(15,23,42,0.88), rgba(30,27,75,0.68)) !important;
         border: 1px solid rgba(129,140,248,0.22) !important;
       }
@@ -752,7 +752,7 @@
         border-radius: 18px !important;
         position: relative; overflow: hidden;
       }
-      .dark .ring-card {
+      html[data-theme="dark"] .ring-card {
         background: rgba(15,23,42,0.8) !important;
         border: 1px solid rgba(148,163,184,0.16) !important;
       }
@@ -763,7 +763,7 @@
         transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
       }
       .hub-tile:hover { transform: translateY(-3px); box-shadow: 0 12px 24px -14px rgba(79,70,229,0.28); border-color: rgba(99,102,241,0.42) !important; }
-      .dark .hub-tile { background: rgba(15,23,42,0.8) !important; border-color: rgba(148,163,184,0.16) !important; }
+      html[data-theme="dark"] .hub-tile { background: rgba(15,23,42,0.8) !important; border-color: rgba(148,163,184,0.16) !important; }
       .import-q-item {
         display: flex; align-items: center; justify-content: space-between; gap: 8px;
         padding: 8px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border);
@@ -778,7 +778,7 @@
         opacity: 0; visibility: hidden; transform: translateY(-6px);
         transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
       }
-      .dark .nav-dropdown { background: rgba(15,23,42,0.96); border-color: rgba(129,140,248,0.26); }
+      html[data-theme="dark"] .nav-dropdown { background: rgba(15,23,42,0.96); border-color: rgba(129,140,248,0.26); }
       .nav-group:hover .nav-dropdown, .nav-group.open .nav-dropdown {
         opacity: 1; visibility: visible; transform: translateY(0);
       }
@@ -793,7 +793,7 @@
         padding: 6px 16px; border-top: 1px solid rgba(148,163,184,0.16);
         background: rgba(248,250,252,0.75);
       }
-      .dark .nav-sub-pinned-bar { background: rgba(15,23,42,0.55); }
+      html[data-theme="dark"] .nav-sub-pinned-bar { background: rgba(15,23,42,0.55); }
       .nav-pin-btn {
         width: 28px; height: 28px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center;
         font-size: 15px; font-weight: 800; border: 1px solid var(--border-strong); background: var(--surface);
@@ -813,11 +813,11 @@
         background: #f8fafc !important;
         box-shadow: 0 1px 0 var(--border);
       }
-      .dark .crm-table thead th { background: #1e293b !important; }
+      html[data-theme="dark"] .crm-table thead th { background: #1e293b !important; }
       tr.row-dim-notint td { opacity: 0.62; background: rgba(148,163,184,0.09) !important; }
       tr.row-dim-dead td { opacity: 0.6; background: rgba(244,63,94,0.09) !important; }
       .col-filter-row th { position: sticky; top: 38px; z-index: 5; background: #fff !important; padding: 4px 6px !important; }
-      .dark .col-filter-row th { background: #0f172a !important; }
+      html[data-theme="dark"] .col-filter-row th { background: #0f172a !important; }
       .col-filter-inp {
         width: 100%; min-width: 60px; font-size: 11px; font-weight: 600;
         padding: 3px 6px; border-radius: 7px; border: 1px solid var(--border-strong);
@@ -841,6 +841,25 @@
         box-shadow: 0 18px 36px -14px rgba(15,23,42,0.32);
       }
       .crm-table thead th { top: 0 !important; z-index: 10 !important; }
+
+      html[data-theme="dark"] .ring-card,
+      html[data-theme="dark"] .hub-tile,
+      html[data-theme="dark"] .mini-stat,
+      html[data-theme="dark"] .kpi-focus-panel,
+      html[data-theme="dark"] .surface {
+        background: rgba(15, 23, 42, 0.88) !important;
+        color: #f1f5f9 !important;
+        border-color: rgba(148, 163, 184, 0.2) !important;
+      }
+      html[data-theme="dark"] .nav-item { color: #cbd5e1; }
+      html[data-theme="dark"] .nav-item.active { background: rgba(59, 130, 246, 0.22); color: #93c5fd; }
+      html[data-theme="dark"] .chip-tab { background: rgba(30, 41, 59, 0.9); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.25); }
+      html[data-theme="dark"] .chip-tab.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+      html[data-theme="dark"] .input, html[data-theme="dark"] select.input, html[data-theme="dark"] textarea.input {
+        background: #0f172a !important; color: #f1f5f9 !important; border-color: rgba(148, 163, 184, 0.28) !important;
+      }
+      html[data-theme="dark"] .crm-table tbody td { color: #e2e8f0; border-color: rgba(148, 163, 184, 0.14); }
+      html[data-theme="dark"] #colFilterPopover { background: #0f172a !important; color: #f1f5f9 !important; }
     </style>
 </head>
 <body>
@@ -2899,6 +2918,7 @@ alter table public.students add column if not exists interest_rank text;`;
       // ================== THEME & LANG (FIXED RTL) ==================
       function applyTheme() {
         document.documentElement.setAttribute('data-theme', state.theme);
+        document.documentElement.classList.toggle('dark', state.theme === 'dark');
         const iconName = state.theme === 'dark' ? 'sun' : 'moon';
         [$('themeToggleBtn'), $('loginThemeBtn')].forEach(btn => {
           if (btn) btn.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4"></i>`;
@@ -3141,10 +3161,13 @@ alter table public.students add column if not exists interest_rank text;`;
 
       // ================== RENDERING ==================
       function renderAll() {
-        const followupsCount = state.students.filter(isFollowUpLead).length;
-        const potentialCount = state.students.filter(s => s.is_potential).length;
+        const _scope = effectiveAgentScope();
+        const _scopedStudents = _scope ? state.students.filter(s => s.agent_name === _scope) : state.students;
+        const _scopedDeposits = _scope ? state.deposits.filter(d => d.agent_name === _scope) : state.deposits;
+        const followupsCount = _scopedStudents.filter(isFollowUpLead).length;
+        const potentialCount = _scopedStudents.filter(s => s.is_potential).length;
 
-        $('navLeadsCount').textContent = state.students.length;
+        $('navLeadsCount').textContent = _scopedStudents.length;
         $('navFollowupsCount').textContent = followupsCount;
         $('navPotentialCount').textContent = potentialCount;
 
@@ -3152,11 +3175,10 @@ alter table public.students add column if not exists interest_rank text;`;
           btn.classList.toggle('active', btn.dataset.nav === state.view);
         });
 
-        $('navDepositsCount').textContent = state.deposits.length;
+        $('navDepositsCount').textContent = _scopedDeposits.length;
         const heroDep = $('heroDepositsPill');
         if (heroDep) {
-          const scopedDeps = state.execAgent ? state.deposits.filter(d => d.agent_name === state.execAgent) : state.deposits;
-          heroDep.innerHTML = `<i data-lucide="wallet" class="w-3 h-3"></i><span>${t('navDeposits')}: ${scopedDeps.length}</span>`;
+          heroDep.innerHTML = `<i data-lucide="wallet" class="w-3 h-3"></i><span>${t('navDeposits')}: ${_scopedDeposits.length}</span>`;
         }
         $('homeSection').classList.toggle('hidden', state.view !== 'home');
         $('performanceSection').classList.toggle('hidden', state.view !== 'performance');
@@ -3177,7 +3199,7 @@ alter table public.students add column if not exists interest_rank text;`;
         updateLastVisitedHint();
 
         if (state.view === 'home') {
-          const homeList = state.execAgent ? state.students.filter(s => s.agent_name === state.execAgent) : state.students;
+          const homeList = _scopedStudents;
           renderKpiRings(homeList);
           renderHubTiles(homeList);
           renderHomeCharts(homeList);
@@ -6625,6 +6647,43 @@ alter table public.students add column if not exists interest_rank text;`;
         rows = applySortAndColFilter(rows, state.ecSort, state.ecColFilt, 0);
         $('ecTableBody').innerHTML = rows.length ? rows.map(r => `<tr><td><button type="button" onclick="openSmartCrm('${escapeHtml(r.student_id)}')" class="font-bold text-blue-600 hover:underline tabular">${escapeHtml(r.student_id)}</button></td><td class="text-xs">${escapeHtml(r.agent_name || '—')}</td><td><span class="badge ${Number(r.student_level) <= 1 ? 'badge-blue' : 'badge-neutral'}">L${r.student_level} (${Number(r.student_level) <= 1 ? '0&1' : '2&3'})</span></td><td class="tabular text-xs">${escapeHtml(r.first_payment_date || '—')}</td><td class="tabular">${r.self_booked ?? 0}</td><td class="tabular">${r.assisted_booked ?? 0}</td><td><span class="badge ${Number(r.completed_classes) >= 1 ? 'badge-green' : 'badge-red'}">${r.completed_classes ?? 0}</span></td></tr>`).join('') : `<tr><td colspan="7" class="py-8 text-xs" style="color:var(--text-muted);">${t('emptyTitle')}</td></tr>`;
         updatePopBadges();
+      };
+
+
+      // ================== V11: AIRTIGHT AGENT VIEW SCOPING & COMPLETE AR/EN REFRESH ==================
+      const _v10GetFiltered = getFilteredStudents;
+      getFilteredStudents = function() {
+        const sc = effectiveAgentScope();
+        const list = _v10GetFiltered();
+        return sc ? list.filter(s => s.agent_name === sc) : list;
+      };
+
+      const _v10RenderDeposits = renderDepositsView;
+      renderDepositsView = function() {
+        const sc = effectiveAgentScope();
+        if (!sc) { _v10RenderDeposits(); return; }
+        const origDeps = state.deposits;
+        state.deposits = origDeps.filter(d => d.agent_name === sc);
+        try { _v10RenderDeposits(); } finally { state.deposits = origDeps; }
+      };
+
+      // Complete AR/EN translation for dynamic labels added in V3-V10
+      const _v10ApplyLang = applyLang;
+      applyLang = function() {
+        _v10ApplyLang();
+        const isAr = state.lang === 'ar';
+        const lbl = $('navLeadsLabel');
+        if (lbl) lbl.textContent = (isRealAdmin() && !effectiveAgentScope()) ? t('navAllLeads') : t('navMyLeads');
+        const ovLbl = document.querySelector('[data-i18n="homeChartsLabel"]');
+        if (ovLbl) ovLbl.textContent = isAr ? 'الرسوم البيانية والتحليلات' : 'Charts & Analytics';
+        const flLbl = document.querySelector('[data-i18n="homeDetailsLabel"]');
+        if (flLbl) flLbl.textContent = isAr ? 'تفاصيل الطلاب والشارتات' : 'Details & Charts';
+        const refChip = document.querySelector('[data-ftfilter="refused"]');
+        if (refChip) refChip.textContent = isAr ? 'رفض التثبيت' : 'Refused Fixed';
+        const welcomeSub = $('welcomeSubtitle');
+        if (welcomeSub) welcomeSub.textContent = state.agentViewAs ? `${state.agentViewAs} (Agent View)` : (isRealAdmin() ? (isAr ? 'لوحة الإدارة التنفيذية' : 'Admin Executive Hub') : (state.profile?.agent_name || 'Agent Workspace'));
+        applyHomeOverviewToggle();
+        if (state.user) renderAll();
       };
 
       // Expose inline click helper globally
