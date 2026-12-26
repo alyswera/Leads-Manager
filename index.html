@@ -4457,10 +4457,7 @@ alter table public.students add column if not exists interest_rank text;`;
         requestAnimationFrame(tick);
       })();
 
-      applyTheme();
-      applyLang();
-      initSession();
-    })();
+
   
       // ================== V3 ENHANCEMENTS ENGINE ==================
       function effectiveAgentScope() {
@@ -5214,6 +5211,13 @@ alter table public.students add column if not exists interest_rank text;`;
         renderAll();
       };
 
+      // Expose inline click helper globally
+      window.openSmartCrm = openSmartCrm;
+
+      applyTheme();
+      applyLang();
+      initSession();
+    })();
     </script>
 </body>
 </html>
