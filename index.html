@@ -768,6 +768,43 @@
         display: flex; align-items: center; justify-content: space-between; gap: 8px;
         padding: 8px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border);
       }
+
+      /* V5 Collapsible Smart Nav & Pin Toggle + Clickable KPI Cards */
+      .nav-group { position: relative; display: inline-flex; align-items: center; }
+      .nav-dropdown {
+        position: absolute; top: calc(100% + 6px); right: 0; min-width: 190px; z-index: 60;
+        background: var(--surface); border: 1px solid rgba(99,102,241,0.22); border-radius: 14px;
+        padding: 6px; box-shadow: 0 18px 38px -14px rgba(15,23,42,0.26);
+        opacity: 0; visibility: hidden; transform: translateY(-6px);
+        transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+      }
+      .dark .nav-dropdown { background: rgba(15,23,42,0.96); border-color: rgba(129,140,248,0.26); }
+      .nav-group:hover .nav-dropdown, .nav-group.open .nav-dropdown {
+        opacity: 1; visibility: visible; transform: translateY(0);
+      }
+      .nav-dd-item {
+        width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        padding: 8px 10px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+        color: var(--text-primary); transition: background 0.15s; text-align: right;
+      }
+      .nav-dd-item:hover { background: var(--accent-soft); color: var(--accent); }
+      .nav-sub-pinned-bar {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+        padding: 6px 16px; border-top: 1px solid rgba(148,163,184,0.16);
+        background: rgba(248,250,252,0.75);
+      }
+      .dark .nav-sub-pinned-bar { background: rgba(15,23,42,0.55); }
+      .nav-pin-btn {
+        width: 28px; height: 28px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center;
+        font-size: 15px; font-weight: 800; border: 1px solid var(--border-strong); background: var(--surface);
+        color: var(--accent); transition: all 0.18s ease; cursor: pointer;
+      }
+      .nav-pin-btn:hover, .nav-pin-btn.pinned { background: var(--accent); color: #fff; border-color: var(--accent); }
+      .mini-stat.clickable { cursor: pointer; transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease; }
+      .mini-stat.clickable:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 8px 18px -12px rgba(37,99,235,0.35); }
+      .podium-chip { cursor: pointer; }
+      .score-bar-track { height: 8px; border-radius: 999px; background: var(--surface-subtle); overflow: hidden; border: 1px solid var(--border); }
+      .score-bar-fill { height: 100%; border-radius: 999px; transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
     </style>
 </head>
 <body>
@@ -839,40 +876,46 @@
 
           <div class="h-6 w-px mx-1 hidden lg:block" style="background: var(--border);"></div>
 
-          <nav class="flex items-center gap-1 overflow-x-auto scrollbar-thin">
+          <nav class="flex items-center gap-1.5">
             <button type="button" data-nav="home" id="navHome" class="nav-item active px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
               <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
               <span data-i18n="navHome">الرئيسية</span>
             </button>
-            <button type="button" data-nav="leads" id="navLeads" class="nav-item px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
-              <i data-lucide="users" class="w-4 h-4"></i>
-              <span id="navLeadsLabel" data-i18n="navMyLeads">الطلاب</span>
-              <span id="navLeadsCount" class="badge badge-neutral tabular">0</span>
-            </button>
-            <button type="button" data-nav="followups" id="navFollowups" class="nav-item nav-highlight-rose px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
-              <i data-lucide="calendar-clock" class="w-4 h-4"></i>
-              <span data-i18n="navFollowups">المتابعات</span>
-              <span id="navFollowupsCount" class="badge badge-red tabular">0</span>
-            </button>
-            <button type="button" data-nav="potential" id="navPotential" class="nav-item nav-highlight-amber px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
-              <i data-lucide="star" class="w-4 h-4"></i>
-              <span data-i18n="navPotential">المحتملين</span>
-              <span id="navPotentialCount" class="badge badge-amber tabular">0</span>
-            </button>
-            <button type="button" data-nav="deposits" id="navDeposits" class="nav-item px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5" style="background:var(--emerald-soft); color:var(--emerald); border:1px solid rgba(5,150,105,0.28); font-weight:700;">
-              <i data-lucide="wallet" class="w-4 h-4"></i>
-              <span data-i18n="navDeposits">العربون</span>
-              <span id="navDepositsCount" class="badge badge-green tabular">0</span>
-            </button>
-            <button type="button" data-nav="allocation" id="navAllocation" class="nav-item px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
-              <i data-lucide="git-compare-arrows" class="w-4 h-4"></i>
-              <span data-i18n="navAllocation">التوزيع</span>
-              <span id="navAllocationCount" class="badge badge-blue tabular">0</span>
-            </button>
-            <button type="button" data-nav="performance" id="navPerformance" class="nav-item px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
-              <i data-lucide="phone-call" class="w-4 h-4"></i>
-              <span data-i18n="navDurationQuality">المدة والجودة</span>
-            </button>
+
+            <!-- Primary Group 1: Leads -->
+            <div class="nav-group" id="navGroupLeads">
+              <button type="button" data-nav="leads" id="navLeads" class="nav-item px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
+                <i data-lucide="users" class="w-4 h-4"></i>
+                <span id="navLeadsLabel" data-i18n="navMyLeads">الطلاب</span>
+                <span id="navLeadsCount" class="badge badge-neutral tabular">0</span>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-60"></i>
+              </button>
+              <div class="nav-dropdown">
+                <button type="button" data-nav="leads" class="nav-dd-item"><span data-i18n="navAllLeads">كل الطلاب</span><i data-lucide="users" class="w-3.5 h-3.5 opacity-60"></i></button>
+                <button type="button" data-nav="followups" id="navFollowups" class="nav-dd-item"><span class="flex items-center gap-1.5" style="color:var(--rose);"><i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i><span data-i18n="navFollowups">المتابعات</span></span><span id="navFollowupsCount" class="badge badge-red tabular">0</span></button>
+                <button type="button" data-nav="potential" id="navPotential" class="nav-dd-item"><span class="flex items-center gap-1.5" style="color:var(--amber);"><i data-lucide="star" class="w-3.5 h-3.5"></i><span data-i18n="navPotential">المحتملين</span></span><span id="navPotentialCount" class="badge badge-amber tabular">0</span></button>
+                <button type="button" data-nav="deposits" id="navDeposits" class="nav-dd-item"><span class="flex items-center gap-1.5" style="color:var(--emerald);"><i data-lucide="wallet" class="w-3.5 h-3.5"></i><span data-i18n="navDeposits">العربون</span></span><span id="navDepositsCount" class="badge badge-green tabular">0</span></button>
+              </div>
+            </div>
+
+            <!-- Primary Group 2: KPIs & Operations -->
+            <div class="nav-group" id="navGroupKpi">
+              <button type="button" data-nav="performance" id="navPerformance" class="nav-item px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
+                <i data-lucide="activity" class="w-4 h-4"></i>
+                <span data-i18n="navDurationQuality">الأداء والمدة</span>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-60"></i>
+              </button>
+              <div class="nav-dropdown">
+                <button type="button" data-nav="consumption" class="nav-dd-item"><span data-i18n="kpiCons">استهلاك الحصص</span><i data-lucide="bar-chart-2" class="w-3.5 h-3.5 opacity-60"></i></button>
+                <button type="button" data-nav="fixed" class="nav-dd-item"><span data-i18n="kpiFixed">المعلم الثابت</span><i data-lucide="user-check" class="w-3.5 h-3.5 opacity-60"></i></button>
+                <button type="button" data-nav="ec" class="nav-dd-item"><span>English Club</span><i data-lucide="globe" class="w-3.5 h-3.5 opacity-60"></i></button>
+                <button type="button" data-nav="allocation" id="navAllocation" class="nav-dd-item"><span class="flex items-center gap-1.5"><i data-lucide="git-compare-arrows" class="w-3.5 h-3.5"></i><span data-i18n="navAllocation">التوزيع</span></span><span id="navAllocationCount" class="badge badge-blue tabular">0</span></button>
+                <button type="button" data-nav="performance" class="nav-dd-item"><span data-i18n="navDurationQuality">المدة والجودة</span><i data-lucide="phone-call" class="w-3.5 h-3.5 opacity-60"></i></button>
+              </div>
+            </div>
+
+            <!-- Pin Sub-menu Permanently Toggle (+) -->
+            <button type="button" id="pinSubNavBtn" class="nav-pin-btn" title="تثبيت/إخفاء القوائم الفرعية">+</button>
           </nav>
         </div>
 
@@ -897,6 +940,18 @@
           <button id="logoutBtn" type="button" class="btn-ghost rounded-lg p-1.5" title="Sign out">
             <i data-lucide="log-out" class="w-4 h-4"></i>
           </button>
+        </div>
+      </div>
+      <div id="pinnedSubNavBar" class="hidden nav-sub-pinned-bar">
+        <div class="max-w-[1560px] w-full mx-auto flex flex-wrap items-center gap-1.5">
+          <button type="button" data-nav="followups" class="chip-tab" data-i18n="navFollowups">المتابعات</button>
+          <button type="button" data-nav="potential" class="chip-tab" data-i18n="navPotential">المحتملين</button>
+          <button type="button" data-nav="deposits" class="chip-tab" data-i18n="navDeposits">العربون</button>
+          <span class="mx-1 opacity-30">|</span>
+          <button type="button" data-nav="consumption" class="chip-tab" data-i18n="kpiCons">استهلاك الحصص</button>
+          <button type="button" data-nav="fixed" class="chip-tab" data-i18n="kpiFixed">المعلم الثابت</button>
+          <button type="button" data-nav="ec" class="chip-tab">English Club</button>
+          <button type="button" data-nav="allocation" class="chip-tab" data-i18n="navAllocation">التوزيع</button>
         </div>
       </div>
     </header>
@@ -1183,7 +1238,6 @@
           </div>
         </div>
 
-        </div>
         <!-- Import History Log Table -->
         <div id="adminImportLogWrap" class="hidden surface rounded-2xl overflow-hidden shadow-sm">
           <div class="px-5 py-3.5 flex items-center justify-between" style="border-bottom: 1px solid var(--border);">
@@ -1482,6 +1536,10 @@
             </table>
           </div>
         </div>
+        <div class="surface rounded-2xl p-4">
+          <h3 class="text-xs font-extrabold mb-2" data-i18n="ccChartTitle">توزيع الطلاب حسب عدد الحصص المكتملة</h3>
+          <div class="relative h-56"><canvas id="ccDistChart"></canvas></div>
+        </div>
       </section>
 
       <!-- ================= FIXED TEACHER PAGE ================= -->
@@ -1521,6 +1579,10 @@
               <tbody id="ftTableBody"></tbody>
             </table>
           </div>
+        </div>
+        <div class="surface rounded-2xl p-4">
+          <h3 class="text-xs font-extrabold mb-2" data-i18n="ftChartTitle">ملخص المعلم الثابت</h3>
+          <div class="relative h-56"><canvas id="ftDistChart"></canvas></div>
         </div>
       </section>
 
@@ -1563,6 +1625,10 @@
               <tbody id="ecTableBody"></tbody>
             </table>
           </div>
+        </div>
+        <div class="surface rounded-2xl p-4">
+          <h3 class="text-xs font-extrabold mb-2" data-i18n="ecChartTitle">ملخص English Club حسب المستوى</h3>
+          <div class="relative h-56"><canvas id="ecDistChart"></canvas></div>
         </div>
       </section>
 
@@ -1776,6 +1842,24 @@
     </div>
   </div>
 
+
+
+  <!-- ================= TOP AGENT DETAIL MODAL ================= -->
+  <div id="agentDetailModal" class="modal-backdrop">
+    <div class="surface rounded-2xl w-full max-w-[480px] overflow-hidden shadow-xl">
+      <div class="px-5 py-4 flex items-center justify-between" style="background:linear-gradient(125deg,#1e1b4b,#2563eb); color:#fff;">
+        <div class="flex items-center gap-2.5">
+          <span id="adRankBadge" class="text-xl">🥇</span>
+          <div>
+            <h3 id="adAgentName" class="text-sm font-extrabold leading-tight">—</h3>
+            <p id="adAgentSub" class="text-[11px] opacity-85">—</p>
+          </div>
+        </div>
+        <button id="closeAgentDetailBtn" type="button" class="p-1 rounded-lg hover:bg-white/15"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="adBody" class="p-5 space-y-3"></div>
+    </div>
+  </div>
 
   <!-- ================= ADD DURATION MODAL (ADMIN) ================= -->
   <div id="durationModal" class="modal-backdrop">
@@ -5566,6 +5650,169 @@ alter table public.students add column if not exists interest_rank text;`;
           showToast(err.message || 'Import error');
         } finally {
           $('confirmImportBtn').disabled = false;
+        }
+      };
+
+
+      // ================== V5 FIXES: IMPORT BTN, SUB-NAV PIN, KPI CHARTS & TOP AGENT CARD ==================
+      // 1. FIX confirmImportBtn stale event listener (now ALWAYS calls latest runImport!)
+      (function rebindConfirmImport() {
+        const oldBtn = $('confirmImportBtn');
+        if (!oldBtn) return;
+        const freshBtn = oldBtn.cloneNode(true);
+        oldBtn.parentNode.replaceChild(freshBtn, oldBtn);
+        freshBtn.addEventListener('click', () => runImport());
+      })();
+
+      // 2. Pin Sub-Nav Bar Permanently (+) Toggle
+      state.pinSubNav = safeStorage.get('crm_pin_subnav', '0') === '1';
+      function applyPinSubNav() {
+        const btn = $('pinSubNavBtn'), bar = $('pinnedSubNavBar');
+        if (!btn || !bar) return;
+        btn.classList.toggle('pinned', state.pinSubNav);
+        btn.textContent = state.pinSubNav ? '−' : '+';
+        bar.classList.toggle('hidden', !state.pinSubNav);
+      }
+      if ($('pinSubNavBtn')) {
+        $('pinSubNavBtn').addEventListener('click', () => {
+          state.pinSubNav = !state.pinSubNav;
+          safeStorage.set('crm_pin_subnav', state.pinSubNav ? '1' : '0');
+          applyPinSubNav();
+        });
+      }
+      applyPinSubNav();
+
+      // 3. Clickable Top 3 Agents Podium Ribbon -> Opens Detail Modal explaining WHY they rank top
+      let topRankedCache = [];
+      renderLeaderboard = function() {
+        const agents = [...new Set([...state.registeredAgents, ...state.students.map(s => s.agent_name).filter(Boolean)])];
+        topRankedCache = agents.map(a => computeWeightedScore(a)).sort((a, b) => b.totalScore - a.totalScore);
+        const top3 = topRankedCache.slice(0, 3);
+        const medals = ['🥇', '🥈', '🥉'];
+        const cls = ['p1', 'p2', 'p3'];
+        const grid = $('leaderboardGrid');
+        if (!grid) return;
+        grid.innerHTML = top3.length ? top3.map((r, i) => `
+          <button type="button" data-open-agent="${escapeHtml(r.agent)}" class="podium-chip ${cls[i]}">
+            <span>${medals[i]}</span>
+            <span>${escapeHtml(r.agent.replace(/^EGSS-|^EGCC-/i, ''))}</span>
+            <span class="podium-score tabular">${r.totalScore}</span>
+          </button>
+        `).join('') : `<span class="text-[11px] text-white/70">—</span>`;
+        grid.querySelectorAll('[data-open-agent]').forEach(b => b.addEventListener('click', () => openAgentDetailModal(b.dataset.openAgent)));
+      };
+
+      function openAgentDetailModal(agentName) {
+        const idx = topRankedCache.findIndex(x => x.agent === agentName);
+        if (idx < 0) return;
+        const r = topRankedCache[idx];
+        const medals = ['🥇', '🥈', '🥉'];
+        $('adRankBadge').textContent = medals[idx] || `#${idx + 1}`;
+        $('adAgentName').textContent = r.agent.replace(/^EGSS-|^EGCC-/i, '');
+        $('adAgentSub').textContent = `الترتيب #${idx + 1} · إجمالي التقييم: ${r.totalScore} / 100 نقطة`;
+        const metrics = [
+          { label: 'Class Consumption (30%)', val: r.ccPct, pts: (r.ccPct * 0.30).toFixed(1), max: 30, color: '#0891b2' },
+          { label: 'Fixed Teacher (25%)', val: r.ftPct, pts: (r.ftPct * 0.25).toFixed(1), max: 25, color: '#059669' },
+          { label: 'English Club (15%)', val: r.ecPct, pts: (r.ecPct * 0.15).toFixed(1), max: 15, color: '#e11d48' },
+          { label: 'Contact Rate (15%)', val: r.contactedPct, pts: (r.contactedPct * 0.15).toFixed(1), max: 15, color: '#2563eb' },
+          { label: 'Paid Students (15%)', val: Math.min(100, r.paid * 15), pts: (Math.min(100, r.paid * 15) * 0.15).toFixed(1), max: 15, color: '#d97706', note: `${r.paid} عميل` }
+        ];
+        const best = [...metrics].sort((a, b) => Number(b.pts) / b.max - Number(a.pts) / a.max)[0];
+        $('adBody').innerHTML = `
+          <div class="rounded-xl p-3 text-xs font-semibold" style="background:var(--accent-soft); color:var(--accent);">
+            ✨ أقوى نقطة تميز عند ${escapeHtml(r.agent.replace(/^EGSS-|^EGCC-/i, ''))}: <strong>${best.label}</strong> (${best.pts}/${best.max} نقطة).
+          </div>
+          ${metrics.map(m => `
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs font-bold">
+                <span>${m.label} ${m.note ? `<span class="opacity-65">(${m.note})</span>` : ''}</span>
+                <span class="tabular" style="color:${m.color};">${m.pts} / ${m.max}</span>
+              </div>
+              <div class="score-bar-track"><div class="score-bar-fill" style="width:${Math.min(100, m.val)}%; background:${m.color};"></div></div>
+            </div>`).join('')}
+        `;
+        $('agentDetailModal').classList.add('open');
+      }
+      if ($('closeAgentDetailBtn')) $('closeAgentDetailBtn').addEventListener('click', () => $('agentDetailModal').classList.remove('open'));
+
+      // 4. KPI Page Charts + Clickable Summary Cards
+      let ccChartObj = null, ftChartObj = null, ecChartObj = null;
+      const _prevCC = renderClassConsumptionPage;
+      renderClassConsumptionPage = function() {
+        _prevCC();
+        const sc = effectiveAgentScope();
+        const rows = state.ccRows.filter(r => !sc || r.agent_name === sc);
+        const thr = getCurrentCcThreshold();
+        const bins = [0,1,2,3,4,5,6,7,8,9,10,11,'12+'];
+        const counts = bins.map(b => rows.filter(r => b === '12+' ? Number(r.end_classes_num) >= 12 : Number(r.end_classes_num) === b).length);
+        const colors = bins.map(b => (b === '12+' ? 12 : b) >= thr ? '#059669' : '#f59e0b');
+        const ctx = $('ccDistChart')?.getContext('2d');
+        if (ctx && window.Chart) {
+          if (ccChartObj) ccChartObj.destroy();
+          ccChartObj = new Chart(ctx, {
+            type: 'bar',
+            data: { labels: bins.map(String), datasets: [{ label: 'طلاب', data: counts, backgroundColor: colors, borderRadius: 6 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+          });
+        }
+        // Make summary cards clickable to filter
+        const cards = $('ccSummaryGrid')?.querySelectorAll('.mini-stat');
+        if (cards && cards.length >= 2) {
+          cards[0].classList.add('clickable'); cards[0].onclick = () => { state.ccSelectedBins = []; renderClassConsumptionPage(); };
+          cards[1].classList.add('clickable'); cards[1].onclick = () => { state.ccSelectedBins = bins.filter(b => (b === '12+' ? 12 : b) >= thr).map(String); renderClassConsumptionPage(); };
+        }
+      };
+
+      const _prevFT = renderFixedTeacherPage;
+      renderFixedTeacherPage = function() {
+        _prevFT();
+        const sc = effectiveAgentScope();
+        const rows = state.ftRows.filter(r => !sc || r.agent_name === sc);
+        const fixed = rows.filter(r => Number(r.is_fixed) === 1).length;
+        const unfixed = rows.length - fixed;
+        const gt3 = rows.filter(r => Number(r.gt3_teachers) === 1).length;
+        const ctx = $('ftDistChart')?.getContext('2d');
+        if (ctx && window.Chart) {
+          if (ftChartObj) ftChartObj.destroy();
+          ftChartObj = new Chart(ctx, {
+            type: 'bar',
+            data: { labels: ['Fixed', 'Unfixed', '>3 Teachers'], datasets: [{ data: [fixed, unfixed, gt3], backgroundColor: ['#059669', '#e11d48', '#d97706'], borderRadius: 8 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+          });
+        }
+        const cards = $('ftSummaryGrid')?.querySelectorAll('.mini-stat');
+        if (cards && cards.length >= 4) {
+          ['all','fixed','unfixed','gt3'].forEach((f, idx) => { cards[idx].classList.add('clickable'); cards[idx].onclick = () => { state.ftFilter = f; renderFixedTeacherPage(); }; });
+        }
+      };
+
+      const _prevEC = renderEnglishClubPage;
+      renderEnglishClubPage = function() {
+        _prevEC();
+        const sc = effectiveAgentScope();
+        const rows = state.ecRows.filter(r => !sc || r.agent_name === sc);
+        const l01Done = rows.filter(r => Number(r.student_level) <= 1 && Number(r.completed_classes) >= 1).length;
+        const l01Pend = rows.filter(r => Number(r.student_level) <= 1 && Number(r.completed_classes) < 1).length;
+        const l23Done = rows.filter(r => Number(r.student_level) >= 2 && Number(r.completed_classes) >= 1).length;
+        const l23Pend = rows.filter(r => Number(r.student_level) >= 2 && Number(r.completed_classes) < 1).length;
+        const ctx = $('ecDistChart')?.getContext('2d');
+        if (ctx && window.Chart) {
+          if (ecChartObj) ecChartObj.destroy();
+          ecChartObj = new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: ['Level 0 & 1', 'Level 2 & 3'],
+              datasets: [
+                { label: 'مكتمل', data: [l01Done, l23Done], backgroundColor: '#059669', borderRadius: 6 },
+                { label: 'غير مكتمل', data: [l01Pend, l23Pend], backgroundColor: '#e11d48', borderRadius: 6 }
+              ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+          });
+        }
+        const cards = $('ecSummaryGrid')?.querySelectorAll('.mini-stat');
+        if (cards && cards.length >= 4) {
+          ['all','done','L01','L23'].forEach((f, idx) => { cards[idx].classList.add('clickable'); cards[idx].onclick = () => { state.ecFilter = f; renderEnglishClubPage(); }; });
         }
       };
 
