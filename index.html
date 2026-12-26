@@ -1555,15 +1555,13 @@
                   <th class="sortable" data-ccsort="end_classes_num"><div class="inline-flex items-center gap-1"><span><span data-i18n="ccEndClasses">الحصص المكتملة</span></span><span class="sort-arrow">⇅</span><button type="button" class="hdr-filt-btn" data-ccpop="end_classes_num" title="Filter">⧩</button></div></th>
                   <th class="sortable" data-ccsort="booked_unattended"><div class="inline-flex items-center gap-1"><span><span data-i18n="ccUnattended">محجوز لم يُحضر</span></span><span class="sort-arrow">⇅</span><button type="button" class="hdr-filt-btn" data-ccpop="booked_unattended" title="Filter">⧩</button></div></th>
                   <th class="sortable" data-ccsort="status"><div class="inline-flex items-center gap-1"><span><span data-i18n="colStatus">حالة التارجت</span></span><span class="sort-arrow">⇅</span><button type="button" class="hdr-filt-btn" data-ccpop="status" title="Filter">⧩</button></div></th>
+                  <th class="sortable" data-ccsort="credits"><div class="inline-flex items-center gap-1"><span>الرصيد</span><span class="sort-arrow">⇅</span><button type="button" class="hdr-filt-btn" data-ccpop="credits" title="Filter">⧩</button></div></th>
+                  <th class="sortable" data-ccsort="fixed_status"><div class="inline-flex items-center gap-1"><span>التثبيت</span><span class="sort-arrow">⇅</span><button type="button" class="hdr-filt-btn" data-ccpop="fixed_status" title="Filter">⧩</button></div></th>
                 </tr>
               </thead>
               <tbody id="ccTableBody"></tbody>
             </table>
           </div>
-        </div>
-        <div class="surface rounded-2xl p-4">
-          <h3 class="text-xs font-extrabold mb-2" data-i18n="ccChartTitle">توزيع الطلاب حسب عدد الحصص المكتملة</h3>
-          <div class="relative h-56"><canvas id="ccDistChart"></canvas></div>
         </div>
       </section>
 
@@ -1585,6 +1583,7 @@
             <button type="button" data-ftfilter="fixed" class="chip-tab">Fixed</button>
             <button type="button" data-ftfilter="unfixed" class="chip-tab">Unfixed</button>
             <button type="button" data-ftfilter="gt3" class="chip-tab">&gt;3 Teachers</button>
+            <button type="button" data-ftfilter="refused" class="chip-tab" style="color:var(--rose);">رفض التثبيت</button>
           </div>
         </div>
         <div id="ftSummaryGrid" class="grid grid-cols-2 lg:grid-cols-5 gap-3"></div>
@@ -1599,15 +1598,14 @@
                   <th class="sortable" data-ftsort="participating_amt"><div class="inline-flex items-center gap-1"><span><span data-i18n="ftPart">Participating</span></span><span class="sort-arrow">⇅</span><button type="button" class="hdr-filt-btn" data-ftpop="participating_amt" title="Filter">⧩</button></div></th>
                   <th class="sortable" data-ftsort="is_fixed"><div class="inline-flex items-center gap-1"><span><span data-i18n="colStatus">الحالة</span></span><span class="sort-arrow">⇅</span><button type="button" class="hdr-filt-btn" data-ftpop="is_fixed" title="Filter">⧩</button></div></th>
                   <th class="sortable" data-ftsort="gt3_teachers"><div class="inline-flex items-center gap-1"><span>&gt;3 Teachers</span><span class="sort-arrow">⇅</span><button type="button" class="hdr-filt-btn" data-ftpop="gt3_teachers" title="Filter">⧩</button></div></th>
+                  <th class="sortable" data-ftsort="credits"><div class="inline-flex items-center gap-1"><span>الرصيد</span><span class="sort-arrow">⇅</span><button type="button" class="hdr-filt-btn" data-ftpop="credits" title="Filter">⧩</button></div></th>
+                  <th class="sortable" data-ftsort="consumption"><div class="inline-flex items-center gap-1"><span>استهلاك الشهر</span><span class="sort-arrow">⇅</span><button type="button" class="hdr-filt-btn" data-ftpop="consumption" title="Filter">⧩</button></div></th>
+                  <th class="sortable" data-ftsort="refused_fixed"><div class="inline-flex items-center gap-1"><span>رفض التثبيت</span><span class="sort-arrow">⇅</span></div></th>
                 </tr>
               </thead>
               <tbody id="ftTableBody"></tbody>
             </table>
           </div>
-        </div>
-        <div class="surface rounded-2xl p-4">
-          <h3 class="text-xs font-extrabold mb-2" data-i18n="ftChartTitle">ملخص المعلم الثابت</h3>
-          <div class="relative h-56"><canvas id="ftDistChart"></canvas></div>
         </div>
       </section>
 
@@ -1650,10 +1648,6 @@
               <tbody id="ecTableBody"></tbody>
             </table>
           </div>
-        </div>
-        <div class="surface rounded-2xl p-4">
-          <h3 class="text-xs font-extrabold mb-2" data-i18n="ecChartTitle">ملخص English Club حسب المستوى</h3>
-          <div class="relative h-56"><canvas id="ecDistChart"></canvas></div>
         </div>
       </section>
 
@@ -6460,6 +6454,178 @@ alter table public.students add column if not exists interest_rank text;`;
           await sbUpsertBatches('call_evaluations', [entry]);
         });
       }
+
+
+      // ================== V10: TABLE-ONLY KPI PAGES, CROSS-TABLE CREDITS/FIXED/CONSUMPTION & REFUSED FIXED ==================
+      state.refusedFixedLocal = safeStorage.getJson('crm_refused_fixed', {});
+
+      function isRefusedFixed(row) {
+        if (typeof row.refused_fixed === 'boolean') return row.refused_fixed;
+        return Boolean(state.refusedFixedLocal?.[String(row.student_id)]);
+      }
+
+      async function toggleRefusedFixed(studentId, checked) {
+        const sid = String(studentId);
+        state.refusedFixedLocal[sid] = checked;
+        safeStorage.set('crm_refused_fixed', JSON.stringify(state.refusedFixedLocal));
+        const row = state.ftRows.find(r => String(r.student_id) === sid);
+        if (row) row.refused_fixed = checked;
+        renderFixedTeacherPage();
+        try {
+          await sb.from('kpi_fixed_teacher').update({ refused_fixed: checked }).eq('student_id', sid);
+        } catch (e) { /* gracefully kept locally until column exists */ }
+      }
+
+      function buildStudentCreditMap() {
+        const m = new Map();
+        state.students.forEach(s => m.set(String(s.student_id), s));
+        return m;
+      }
+
+      // Enriched Class Consumption table (includes live الرصيد + التثبيت)
+      renderClassConsumptionPage = function() {
+        const sc = effectiveAgentScope(), thr = getCurrentCcThreshold();
+        const stMap = buildStudentCreditMap();
+        const ftMap = new Map(state.ftRows.map(r => [String(r.student_id), r]));
+        const allRows = state.ccRows.filter(r => !sc || r.agent_name === sc);
+
+        document.querySelectorAll('[data-ccphase]').forEach(b => b.classList.toggle('active', b.dataset.ccphase === String(state.ccPhase)));
+        const met = allRows.filter(r => Number(r.end_classes_num) >= thr).length;
+        const pct = allRows.length ? Math.round((met / allRows.length) * 100) : 0;
+        const targetCnt = Math.ceil(allRows.length * 0.65);
+        const needed = Math.max(0, targetCnt - met);
+        $('ccSummaryGrid').innerHTML = [
+          `<div class="mini-stat clickable" id="ccCardAll"><div class="text-xs" style="color:var(--text-muted);">Eligible</div><div class="text-2xl font-extrabold tabular">${allRows.length}</div></div>`,
+          `<div class="mini-stat clickable" id="ccCardMet"><div class="text-xs" style="color:var(--text-muted);">${thr}+ Classes</div><div class="text-2xl font-extrabold tabular" style="color:var(--cyan);">${met} (${pct}%)</div></div>`,
+          `<div class="mini-stat"><div class="text-xs" style="color:var(--text-muted);">65% Target</div><div class="text-2xl font-extrabold tabular">${targetCnt}</div></div>`,
+          `<div class="mini-stat"><div class="text-xs" style="color:var(--text-muted);">${state.lang === 'ar' ? 'محتاج للوصول لـ 65%' : 'Needed for 65%'}</div><div class="text-2xl font-extrabold tabular" style="color:${needed ? 'var(--rose)' : 'var(--emerald)'};">${needed}</div></div>`
+        ].join('');
+        $('ccCardAll').onclick = () => { state.ccSelectedBins = []; renderClassConsumptionPage(); };
+        $('ccCardMet').onclick = () => { state.ccSelectedBins = [0,1,2,3,4,5,6,7,8,9,10,11,'12+'].filter(b => (b === '12+' ? 12 : b) >= thr).map(String); renderClassConsumptionPage(); };
+
+        const bins = [0,1,2,3,4,5,6,7,8,9,10,11,'12+'];
+        $('ccMultiSelectBar').innerHTML = bins.map(b => {
+          const cnt = allRows.filter(r => b === '12+' ? Number(r.end_classes_num) >= 12 : Number(r.end_classes_num) === b).length;
+          const active = state.ccSelectedBins.includes(String(b));
+          return `<button type="button" data-ccbin="${b}" class="ms-pill ${active ? 'active' : ''}">${b}<span class="ms-cnt tabular">${cnt}</span></button>`;
+        }).join('');
+        $('ccMultiSelectBar').querySelectorAll('[data-ccbin]').forEach(btn => btn.addEventListener('click', () => {
+          const v = btn.dataset.ccbin;
+          if (state.ccSelectedBins.includes(v)) state.ccSelectedBins = state.ccSelectedBins.filter(x => x !== v);
+          else state.ccSelectedBins.push(v);
+          renderClassConsumptionPage();
+        }));
+
+        let rows = allRows.map(r => {
+          const sid = String(r.student_id);
+          const st = stMap.get(sid);
+          const ft = ftMap.get(sid);
+          const fixedStatus = ft ? (Number(ft.is_fixed) === 1 ? 'Fixed' : 'Unfixed') : (st?.fixed_teacher === true ? 'Fixed' : '—');
+          return { ...r, credits: st ? Number(st.current_point || 0) : null, fixed_status: fixedStatus };
+        });
+        if (state.ccSelectedBins.length) rows = rows.filter(r => state.ccSelectedBins.some(b => b === '12+' ? Number(r.end_classes_num) >= 12 : Number(r.end_classes_num) === Number(b)));
+        rows = applySortAndColFilter(rows, state.ccSort, state.ccColFilt, thr);
+
+        $('ccTableBody').innerHTML = rows.length ? rows.map(r => {
+          const ok = Number(r.end_classes_num) >= thr;
+          const fxBadge = r.fixed_status === 'Fixed' ? '<span class="badge badge-green">✓ Fixed</span>' : r.fixed_status === 'Unfixed' ? '<span class="badge badge-red">Unfixed</span>' : '<span style="color:var(--text-muted);">—</span>';
+          return `<tr>
+            <td><button type="button" onclick="openSmartCrm('${escapeHtml(r.student_id)}')" class="font-bold text-blue-600 hover:underline tabular">${escapeHtml(r.student_id)}</button></td>
+            <td class="text-xs">${escapeHtml(r.agent_name || '—')}</td>
+            <td class="font-extrabold tabular">${Number(r.end_classes_num || 0)}</td>
+            <td class="tabular">${Number(r.booked_unattended || 0)}</td>
+            <td><span class="badge ${ok ? 'badge-green' : 'badge-red'}">${ok ? '✓ >= ' + thr : '< ' + thr}</span></td>
+            <td class="tabular font-bold">${r.credits !== null ? r.credits : '—'}</td>
+            <td>${fxBadge}</td>
+          </tr>`;
+        }).join('') : `<tr><td colspan="7" class="py-8 text-xs" style="color:var(--text-muted);">${t('emptyTitle')}</td></tr>`;
+        updatePopBadges();
+      };
+
+      // Enriched Fixed Teacher table (includes live الرصيد + استهلاك الشهر + رفض التثبيت checkbox)
+      renderFixedTeacherPage = function() {
+        const sc = effectiveAgentScope();
+        const stMap = buildStudentCreditMap();
+        const ccMap = new Map(state.ccRows.map(r => [String(r.student_id), r]));
+        const allRows = state.ftRows.filter(r => !sc || r.agent_name === sc);
+
+        document.querySelectorAll('[data-ftfilter]').forEach(b => b.classList.toggle('active', b.dataset.ftfilter === state.ftFilter));
+        const fixed = allRows.filter(r => Number(r.is_fixed) === 1).length;
+        const unfixed = allRows.length - fixed;
+        const gt3 = allRows.filter(r => Number(r.gt3_teachers) === 1).length;
+        const pct = allRows.length ? Math.round((fixed / allRows.length) * 100) : 0;
+        const needed = Math.max(0, Math.ceil(allRows.length * 0.8) - fixed);
+        $('ftSummaryGrid').innerHTML = [
+          `<div class="mini-stat clickable" data-ftc="all"><div class="text-xs" style="color:var(--text-muted);">Eligible</div><div class="text-2xl font-extrabold tabular">${allRows.length}</div></div>`,
+          `<div class="mini-stat clickable" data-ftc="fixed"><div class="text-xs" style="color:var(--text-muted);">Fixed</div><div class="text-2xl font-extrabold tabular" style="color:var(--emerald);">${fixed} (${pct}%)</div></div>`,
+          `<div class="mini-stat clickable" data-ftc="unfixed"><div class="text-xs" style="color:var(--text-muted);">Unfixed</div><div class="text-2xl font-extrabold tabular" style="color:var(--rose);">${unfixed}</div></div>`,
+          `<div class="mini-stat clickable" data-ftc="gt3"><div class="text-xs" style="color:var(--text-muted);">&gt;3 Teachers</div><div class="text-2xl font-extrabold tabular" style="color:var(--amber);">${gt3}</div></div>`,
+          `<div class="mini-stat"><div class="text-xs" style="color:var(--text-muted);">${state.lang === 'ar' ? 'محتاج لـ 80%' : 'Need 80%'}</div><div class="text-2xl font-extrabold tabular" style="color:${needed ? 'var(--rose)' : 'var(--emerald)'};">${needed}</div></div>`
+        ].join('');
+        $('ftSummaryGrid').querySelectorAll('[data-ftc]').forEach(el => { el.onclick = () => { state.ftFilter = el.dataset.ftc; renderFixedTeacherPage(); }; });
+
+        let rows = allRows.map(r => {
+          const sid = String(r.student_id);
+          const st = stMap.get(sid);
+          const cc = ccMap.get(sid);
+          return {
+            ...r,
+            credits: st ? Number(st.current_point || 0) : null,
+            consumption: cc ? Number(cc.end_classes_num || 0) : (st ? Number(st.this_month_consumption || 0) : null),
+            refused_fixed: isRefusedFixed(r)
+          };
+        });
+        rows = rows.filter(r =>
+          state.ftFilter === 'fixed' ? Number(r.is_fixed) === 1 :
+          state.ftFilter === 'unfixed' ? Number(r.is_fixed) !== 1 :
+          state.ftFilter === 'gt3' ? Number(r.gt3_teachers) === 1 :
+          state.ftFilter === 'refused' ? Boolean(r.refused_fixed) : true
+        );
+        rows = applySortAndColFilter(rows, state.ftSort, state.ftColFilt, 0);
+
+        $('ftTableBody').innerHTML = rows.length ? rows.map(r => `
+          <tr class="${r.refused_fixed ? 'row-dim-dead' : ''}">
+            <td><button type="button" onclick="openSmartCrm('${escapeHtml(r.student_id)}')" class="font-bold text-blue-600 hover:underline tabular">${escapeHtml(r.student_id)}</button></td>
+            <td class="text-xs">${escapeHtml(r.agent_name || '—')}</td>
+            <td class="tabular">${r.binding_teacher_amt ?? 0}</td>
+            <td class="tabular">${r.participating_amt ?? 0}</td>
+            <td><span class="badge ${Number(r.is_fixed) === 1 ? 'badge-green' : 'badge-red'}">${Number(r.is_fixed) === 1 ? 'Fixed' : 'Unfixed'}</span></td>
+            <td>${Number(r.gt3_teachers) === 1 ? '<span class="badge badge-amber">&gt;3</span>' : '—'}</td>
+            <td class="tabular font-bold">${r.credits !== null ? r.credits : '—'}</td>
+            <td class="tabular font-bold" style="color:var(--cyan);">${r.consumption !== null ? r.consumption : '—'}</td>
+            <td><input type="checkbox" class="w-4 h-4 accent-rose-600 cursor-pointer" data-refused-chk="${escapeHtml(r.student_id)}" ${r.refused_fixed ? 'checked' : ''} title="رفض التثبيت" /></td>
+          </tr>`).join('') : `<tr><td colspan="9" class="py-8 text-xs" style="color:var(--text-muted);">${t('emptyTitle')}</td></tr>`;
+
+        $('ftTableBody').querySelectorAll('[data-refused-chk]').forEach(chk => {
+          chk.addEventListener('change', () => toggleRefusedFixed(chk.dataset.refusedChk, chk.checked));
+        });
+        updatePopBadges();
+      };
+
+      // Clean table-only English Club render
+      renderEnglishClubPage = function() {
+        const sc = effectiveAgentScope();
+        const allRows = state.ecRows.filter(r => !sc || r.agent_name === sc);
+        document.querySelectorAll('[data-ecfilter]').forEach(b => b.classList.toggle('active', b.dataset.ecfilter === state.ecFilter));
+        const done = allRows.filter(r => Number(r.completed_classes) >= 1).length;
+        const pct = allRows.length ? Math.round((done / allRows.length) * 100) : 0;
+        const l01 = allRows.filter(r => Number(r.student_level) <= 1).length;
+        const l23 = allRows.filter(r => Number(r.student_level) >= 2).length;
+        const needed = Math.max(0, Math.ceil(allRows.length * 0.4) - done);
+        $('ecSummaryGrid').innerHTML = [
+          `<div class="mini-stat clickable" data-ecc="all"><div class="text-xs" style="color:var(--text-muted);">Eligible</div><div class="text-2xl font-extrabold tabular">${allRows.length}</div></div>`,
+          `<div class="mini-stat clickable" data-ecc="done"><div class="text-xs" style="color:var(--text-muted);">Completed</div><div class="text-2xl font-extrabold tabular" style="color:var(--emerald);">${done} (${pct}%)</div></div>`,
+          `<div class="mini-stat clickable" data-ecc="L01"><div class="text-xs" style="color:var(--text-muted);">Level 0 &amp; 1</div><div class="text-2xl font-extrabold tabular" style="color:var(--accent);">${l01}</div></div>`,
+          `<div class="mini-stat clickable" data-ecc="L23"><div class="text-xs" style="color:var(--text-muted);">Level 2 &amp; 3</div><div class="text-2xl font-extrabold tabular" style="color:var(--indigo);">${l23}</div></div>`,
+          `<div class="mini-stat"><div class="text-xs" style="color:var(--text-muted);">${state.lang === 'ar' ? 'محتاج لـ 40%' : 'Need 40%'}</div><div class="text-2xl font-extrabold tabular" style="color:${needed ? 'var(--rose)' : 'var(--emerald)'};">${needed}</div></div>`
+        ].join('');
+        $('ecSummaryGrid').querySelectorAll('[data-ecc]').forEach(el => { el.onclick = () => { state.ecFilter = el.dataset.ecc; renderEnglishClubPage(); }; });
+
+        let rows = allRows.filter(r => state.ecFilter === 'L01' ? Number(r.student_level) <= 1 : state.ecFilter === 'L23' ? Number(r.student_level) >= 2 : state.ecFilter === 'done' ? Number(r.completed_classes) >= 1 : state.ecFilter === 'pending' ? Number(r.completed_classes) < 1 : true);
+        rows = applySortAndColFilter(rows, state.ecSort, state.ecColFilt, 0);
+        $('ecTableBody').innerHTML = rows.length ? rows.map(r => `<tr><td><button type="button" onclick="openSmartCrm('${escapeHtml(r.student_id)}')" class="font-bold text-blue-600 hover:underline tabular">${escapeHtml(r.student_id)}</button></td><td class="text-xs">${escapeHtml(r.agent_name || '—')}</td><td><span class="badge ${Number(r.student_level) <= 1 ? 'badge-blue' : 'badge-neutral'}">L${r.student_level} (${Number(r.student_level) <= 1 ? '0&1' : '2&3'})</span></td><td class="tabular text-xs">${escapeHtml(r.first_payment_date || '—')}</td><td class="tabular">${r.self_booked ?? 0}</td><td class="tabular">${r.assisted_booked ?? 0}</td><td><span class="badge ${Number(r.completed_classes) >= 1 ? 'badge-green' : 'badge-red'}">${r.completed_classes ?? 0}</span></td></tr>`).join('') : `<tr><td colspan="7" class="py-8 text-xs" style="color:var(--text-muted);">${t('emptyTitle')}</td></tr>`;
+        updatePopBadges();
+      };
 
       // Expose inline click helper globally
       window.openSmartCrm = openSmartCrm;
