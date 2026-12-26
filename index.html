@@ -620,7 +620,38 @@
     .scrollbar-thin::-webkit-scrollbar { height: 7px; width: 7px; }
     .scrollbar-thin::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
     .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
-  </style>
+  
+      /* V3 Focus Mode, Animations, Multi-select & Attempt Stepper */
+      @keyframes panelExpand {
+        from { opacity: 0; transform: translateY(-8px) scale(0.99); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      .panel-expand { animation: panelExpand 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
+      .ring-card { cursor: pointer; transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease; }
+      .ring-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px -12px rgba(37,99,235,0.28); border-color: rgba(37,99,235,0.45); }
+      .ring-card.focus-active { border-color: var(--accent) !important; box-shadow: 0 0 0 2px rgba(37,99,235,0.2), 0 12px 26px -12px rgba(37,99,235,0.32); transform: translateY(-2px); background: linear-gradient(180deg, var(--surface), var(--accent-soft)); }
+      .ms-pill {
+        display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px;
+        border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+        border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-secondary);
+        transition: all 0.16s ease;
+      }
+      .ms-pill:hover { border-color: var(--accent); color: var(--accent); }
+      .ms-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 4px 10px -4px rgba(37,99,235,0.45); }
+      .ms-pill .ms-cnt { font-size: 10px; padding: 1px 6px; border-radius: 999px; background: rgba(15,23,42,0.08); }
+      .ms-pill.active .ms-cnt { background: rgba(255,255,255,0.24); color: #fff; }
+      .att-stepper { display: inline-flex; align-items: center; border: 1px solid var(--border-strong); border-radius: 9px; overflow: hidden; background: var(--surface); }
+      .att-btn { width: 22px; height: 24px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: var(--text-secondary); cursor: pointer; transition: background 0.15s; }
+      .att-btn:hover { background: var(--accent-soft); color: var(--accent); }
+      .att-val { min-width: 24px; text-align: center; font-size: 12px; font-weight: 800; }
+      .st-wrongnum { background: #fef2f2 !important; color: #b91c1c !important; border-color: #fecaca !important; }
+      .st-unreach { background: #f3f4f6 !important; color: #475569 !important; border-color: #cbd5e1 !important; }
+      .agent-view-bar { background: linear-gradient(90deg, #7c3aed, #2563eb); color: #fff; padding: 8px 16px; }
+      .kpi-focus-panel { border: 1px solid rgba(37,99,235,0.22); background: var(--surface); border-radius: 18px; padding: 20px; box-shadow: 0 12px 30px -16px rgba(15,23,42,0.18); }
+      .mini-stat { background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
+      .dark .st-wrongnum { background: rgba(220,38,38,0.2) !important; color: #fca5a5 !important; border-color: rgba(220,38,38,0.35) !important; }
+      .dark .st-unreach { background: rgba(148,163,184,0.18) !important; color: #cbd5e1 !important; border-color: rgba(148,163,184,0.3) !important; }
+    </style>
 </head>
 <body>
 
@@ -710,9 +741,14 @@
               <span data-i18n="navDeposits">العربون</span>
               <span id="navDepositsCount" class="badge badge-green tabular">0</span>
             </button>
-            <button type="button" data-nav="performance" id="navPerformance" class="nav-item hidden px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
-              <i data-lucide="trophy" class="w-4 h-4"></i>
-              <span data-i18n="navPerformance">الأداء</span>
+            <button type="button" data-nav="allocation" id="navAllocation" class="nav-item px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
+              <i data-lucide="git-compare-arrows" class="w-4 h-4"></i>
+              <span data-i18n="navAllocation">التوزيع</span>
+              <span id="navAllocationCount" class="badge badge-blue tabular">0</span>
+            </button>
+            <button type="button" data-nav="performance" id="navPerformance" class="nav-item px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
+              <i data-lucide="phone-call" class="w-4 h-4"></i>
+              <span data-i18n="navDurationQuality">المدة والجودة</span>
             </button>
           </nav>
         </div>
@@ -720,11 +756,7 @@
         <div class="flex items-center gap-2 shrink-0">
           <button id="openImportBtn" type="button" class="btn-secondary hidden rounded-lg px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1.5">
             <i data-lucide="upload" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
-            <span class="hidden sm:inline" data-i18n="importBtn">رفع إكسل</span>
-          </button>
-          <button id="exportCsvBtn" type="button" class="btn-secondary rounded-lg px-2.5 py-1.5 text-xs font-medium flex items-center gap-1.5">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i>
-            <span class="hidden md:inline" data-i18n="exportBtn">تصدير</span>
+            <span class="hidden sm:inline" data-i18n="importBtn">رفع ملفات</span>
           </button>
           <button type="button" data-nav="prices" id="navPrices" class="rounded-lg px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 transition hover:brightness-110 shadow-sm" style="background: linear-gradient(135deg, #7c3aed, #4f46e5); color:#fff; border:1px solid rgba(255,255,255,0.2);">
             <i data-lucide="tag" class="w-3.5 h-3.5"></i>
@@ -745,6 +777,18 @@
         </div>
       </div>
     </header>
+
+    <!-- Admin Agent View Mode Banner -->
+    <div id="agentViewBanner" class="hidden agent-view-bar">
+      <div class="max-w-[1560px] mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 font-bold">
+          <i data-lucide="eye" class="w-4 h-4"></i>
+          <span data-i18n="agentViewActive">أنت تتصفح حالياً كأنك الموظف:</span>
+          <span id="agentViewActiveName" class="px-2 py-0.5 rounded-full bg-white/20"></span>
+        </div>
+        <button id="exitAgentViewBtn" type="button" class="px-3 py-1 rounded-lg bg-white text-indigo-700 font-bold hover:bg-indigo-50 transition" data-i18n="exitAgentView">رجوع لوضع الأدمن</button>
+      </div>
+    </div>
 
     <!-- Schema Warning Banner -->
     <div id="schemaWarning" class="hidden max-w-[1560px] w-full mx-auto px-4 pt-3">
@@ -792,10 +836,31 @@
           </div>
         </div>
 
-        <!-- Visual Radial KPI Rings -->
+        <!-- Focus Mode Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5" id="homeFocusBar">
+            <button type="button" data-focus="all" class="chip-tab active" data-i18n="focusAll">عرض الكل</button>
+            <button type="button" data-focus="consumption" class="chip-tab" data-i18n="kpiCons">استهلاك الحصص</button>
+            <button type="button" data-focus="fixed" class="chip-tab" data-i18n="kpiFixed">المعلم الثابت</button>
+            <button type="button" data-focus="ec" class="chip-tab" data-i18n="kpiEc">English Club</button>
+            <button type="button" data-focus="duration" class="chip-tab" data-i18n="navDurationQuality">المدة والجودة</button>
+          </div>
+          <div id="agentViewSwitchWrap" class="hidden flex items-center gap-1.5">
+            <i data-lucide="eye" class="w-3.5 h-3.5" style="color:var(--accent);"></i>
+            <select id="agentViewSelect" class="input rounded-xl px-2.5 py-1.5 text-xs font-semibold cursor-pointer">
+              <option value="">Agent View...</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Visual Radial KPI Rings (Clickable to Focus!) -->
         <section id="kpiRingsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5"></section>
 
+        <!-- Expandable Focus Detail Panel (Animated) -->
+        <div id="homeFocusDetail" class="hidden kpi-focus-panel panel-expand"></div>
+
         <!-- Clean Quick Access Tiles (Uncluttered) -->
+        <div id="homeOverviewWrap" class="space-y-5">
         <div id="hubCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
 
         <!-- Visual Charts (Clickable to Filter!) -->
@@ -828,8 +893,9 @@
           </div>
         </div>
 
-        <!-- Top 3 Leaderboard (Admin) -->
-        <div id="leaderboardBlock" class="hidden surface rounded-2xl p-5">
+        </div>
+        <!-- Global Weighted Ranking Leaderboard (All Users View / Admin Details) -->
+        <div id="leaderboardBlock" class="surface rounded-2xl p-5">
           <div class="flex items-center justify-between mb-4">
             <div class="flex items-center gap-2">
               <span class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: var(--amber-soft); color: var(--amber);">
@@ -846,23 +912,134 @@
         </div>
       </section>
 
-      <!-- ================= PERFORMANCE TABLE VIEW (ADMIN) ================= -->
-      <section id="performanceSection" class="hidden space-y-4 view-animate">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+      <!-- ================= DURATION & QUALITY VIEW (المدة والجودة) ================= -->
+      <section id="performanceSection" class="hidden space-y-5 view-animate">
+        <div class="inner-page-banner flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <button type="button" data-nav="home" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
               <span data-i18n="backHome">رجوع للرئيسية</span>
             </button>
             <div>
-              <h2 class="text-base sm:text-lg font-bold" data-i18n="agentTableTitle">جدول أداء الإيجنتس التفصيلي</h2>
-              <p class="text-xs" style="color: var(--text-muted);" data-i18n="perfTableDesc">اضغط على أي عنوان عمود للترتيب تصاعدياً أو تنازلياً.</p>
+              <h2 class="text-base sm:text-lg font-extrabold" data-i18n="dqTitle">المدة والجودة (Call Duration & Quality)</h2>
+              <p class="text-xs" style="color: var(--text-muted);" data-i18n="dqDesc">متابعة مدة المكالمات اليومية وهدف 150 دقيقة (6 أيام/أسبوع) وتقييمات الجودة.</p>
             </div>
           </div>
-          <div id="importHistoryBadge" class="hidden badge badge-green text-xs px-3 py-1.5"></div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="addDurationBtn" type="button" class="btn-secondary hidden rounded-xl px-3 py-2 text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-3.5 h-3.5" style="color:var(--accent);"></i>
+              <span data-i18n="addDuration">إضافة مدة يومية</span>
+            </button>
+            <button id="addQualityBtn" type="button" class="btn-primary hidden rounded-xl px-3.5 py-2 text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i>
+              <span data-i18n="addQuality">إضافة تقييم جودة</span>
+            </button>
+            <div id="importHistoryBadge" class="hidden badge badge-green text-xs px-3 py-1.5"></div>
+          </div>
         </div>
 
+        <!-- Today + MTD Call Duration Cards -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="surface rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold flex items-center gap-2">
+                <i data-lucide="clock" class="w-4 h-4" style="color:var(--accent);"></i>
+                <span data-i18n="todayDurTitle">أرقام اليوم</span>
+                <span id="todayDurDateLabel" class="badge badge-blue tabular"></span>
+              </h3>
+              <span id="todayDurGoalBadge" class="badge badge-amber tabular">150m Target</span>
+            </div>
+            <div id="todayDurGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] font-bold" style="color:var(--text-muted);">
+                <span data-i18n="progressTo150">التقدم نحو هدف اليوم (150 د/موظف)</span>
+                <span id="todayDurPctLabel" class="tabular">0%</span>
+              </div>
+              <div class="progress-track" style="height:8px;"><div id="todayDurBar" class="progress-fill" style="width:0%; background:var(--accent);"></div></div>
+            </div>
+          </div>
+
+          <div class="surface rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold flex items-center gap-2">
+                <i data-lucide="calendar-range" class="w-4 h-4" style="color:var(--indigo);"></i>
+                <span data-i18n="mtdDurTitle">إجمالي الشهر (MTD)</span>
+              </h3>
+              <span id="mtdWorkDaysBadge" class="badge badge-neutral tabular">6d/wk</span>
+            </div>
+            <div id="mtdDurGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] font-bold" style="color:var(--text-muted);">
+                <span data-i18n="progressToMtd">التقدم نحو المستهدف الشهري</span>
+                <span id="mtdDurPctLabel" class="tabular">0%</span>
+              </div>
+              <div class="progress-track" style="height:8px;"><div id="mtdDurBar" class="progress-fill" style="width:0%; background:var(--indigo);"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daily Duration Log Table -->
         <div class="surface rounded-2xl overflow-hidden shadow-sm">
+          <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-2" style="border-bottom:1px solid var(--border);">
+            <h3 class="text-sm font-bold flex items-center gap-2">
+              <i data-lucide="bar-chart-3" class="w-4 h-4" style="color:var(--cyan);"></i>
+              <span data-i18n="dailyDurTableTitle">سجل مدة المكالمات اليومي</span>
+            </h3>
+            <select id="durAgentFilter" class="input rounded-lg px-2.5 py-1 text-xs font-semibold hidden"></select>
+          </div>
+          <div class="overflow-x-auto scrollbar-thin">
+            <table class="crm-table">
+              <thead>
+                <tr>
+                  <th data-i18n="colDate">التاريخ</th>
+                  <th data-i18n="colAgent">الإيجنت</th>
+                  <th data-i18n="colAttempts">عدد المحاولات</th>
+                  <th data-i18n="colEffCalls">مكالمات فعالة</th>
+                  <th data-i18n="colDurMin">المدة (دقيقة)</th>
+                  <th data-i18n="colRemaining150">المتبقي لـ 150 د</th>
+                  <th data-i18n="colStatus">الحالة</th>
+                </tr>
+              </thead>
+              <tbody id="durTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Call Quality Evaluations -->
+        <div class="surface rounded-2xl overflow-hidden shadow-sm">
+          <div class="px-5 py-3.5 flex items-center justify-between" style="border-bottom:1px solid var(--border);">
+            <h3 class="text-sm font-bold flex items-center gap-2">
+              <i data-lucide="shield-check" class="w-4 h-4" style="color:var(--emerald);"></i>
+              <span data-i18n="qualityTableTitle">تقييمات جودة المكالمات (Quality Evaluations)</span>
+            </h3>
+          </div>
+          <div class="overflow-x-auto scrollbar-thin">
+            <table class="crm-table">
+              <thead>
+                <tr>
+                  <th data-i18n="colDate">التاريخ</th>
+                  <th data-i18n="colAgent">الإيجنت</th>
+                  <th>Student ID</th>
+                  <th data-i18n="colScore">السكور</th>
+                  <th data-i18n="colIssues">الملاحظات والمشاكل</th>
+                  <th data-i18n="colImprove">نقاط التطوير</th>
+                  <th id="thQualActions" class="hidden" data-i18n="colActions">إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="qualityTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Detailed Team Ranking Table (Admin Only) -->
+        <div id="adminRankingWrap" class="hidden surface rounded-2xl overflow-hidden shadow-sm">
+          <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-2" style="border-bottom:1px solid var(--border);">
+            <h3 class="text-sm font-bold flex items-center gap-2">
+              <i data-lucide="trophy" class="w-4 h-4" style="color:var(--amber);"></i>
+              <span data-i18n="agentTableTitle">جدول التقييم الشامل والترتيب (Ranking)</span>
+            </h3>
+            <span class="text-[11px] font-semibold" style="color:var(--text-muted);">CC 30% · Fixed 25% · EC 15% · Contact 15% · Paid 15%</span>
+          </div>
           <div class="overflow-x-auto scrollbar-thin">
             <table class="crm-table" id="perfTable">
               <thead>
@@ -886,8 +1063,9 @@
           </div>
         </div>
 
+        </div>
         <!-- Import History Log Table -->
-        <div class="surface rounded-2xl overflow-hidden shadow-sm">
+        <div id="adminImportLogWrap" class="hidden surface rounded-2xl overflow-hidden shadow-sm">
           <div class="px-5 py-3.5 flex items-center justify-between" style="border-bottom: 1px solid var(--border);">
             <h3 class="text-sm font-bold flex items-center gap-2">
               <i data-lucide="history" class="w-4 h-4" style="color: var(--accent);"></i>
@@ -958,7 +1136,13 @@
             <option value="Not Interested">Not Interested</option>
             <option value="Paid">Paid</option>
             <option value="Follow up needed">Follow up needed</option>
+            <option value="Wrong Number">Wrong Number</option>
+            <option value="Unreachable">Unreachable</option>
           </select>
+          <button id="exportCsvBtn" type="button" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span data-i18n="exportBtn">تصدير</span>
+          </button>
 
           <button id="clearFiltersBtn" type="button" class="btn-secondary rounded-lg px-3 py-1.5 text-xs font-semibold" data-i18n="clearFilters">مسح الفلاتر</button>
         </div>
@@ -980,6 +1164,7 @@
                   <th class="sortable" data-sort="fixed_teacher"><span>Fixed</span><span class="sort-arrow">⇅</span></th>
                   <th class="sortable" data-sort="contacted"><span data-i18n="colContacted">تواصل الشهر</span><span class="sort-arrow">⇅</span></th>
                   <th class="sortable" data-sort="crm_status"><span data-i18n="colStatus">الحالة</span><span class="sort-arrow">⇅</span></th>
+                  <th class="sortable" data-sort="call_attempts"><span data-i18n="colAttempts">المحاولات</span><span class="sort-arrow">⇅</span></th>
                   <th class="sortable" data-sort="next_follow_up"><span data-i18n="colFollowUp">تاريخ المتابعة</span><span class="sort-arrow">⇅</span></th>
                   <th data-i18n="colActions">تفاصيل</th>
                   <th class="sortable" data-sort="is_dead_case"><span data-i18n="colDead">Dead case</span><span class="sort-arrow">⇅</span></th>
@@ -1077,6 +1262,10 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
+            <button id="addPriceBtn" type="button" class="btn-primary hidden rounded-xl px-3 py-2 text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span data-i18n="addPriceBtn">إضافة باقة</span>
+            </button>
             <label for="priceCountrySelect" class="text-xs font-bold" style="color:var(--text-secondary);" data-i18n="countryLabel">الدولة:</label>
             <select id="priceCountrySelect" class="input rounded-xl px-3 py-2 text-xs font-bold cursor-pointer">
               <option value="SAR">🇸🇦 السعودية (SAR)</option>
@@ -1117,6 +1306,7 @@
                   <th data-i18n="prDiscPct">نسبة الخصم</th>
                   <th data-i18n="prFinal">السعر بعد الخصم</th>
                   <th data-i18n="prPerClass">سعر الحصة</th>
+                  <th id="thPriceActions" class="hidden" data-i18n="colActions">إجراء</th>
                 </tr>
               </thead>
               <tbody id="pricesTableBody"></tbody>
@@ -1125,6 +1315,177 @@
         </div>
         <div class="text-[11.5px] px-1" style="color:var(--text-muted);" data-i18n="pricesNote">
           ملاحظة: الباقات التي لا يتوفر لها سعر مسجل للدولة المختارة في الجدول الرسمي تظهر بعلامة (—). في الباقات العائلية مدة الدراسة محسوبة لكل طالب على حدة.
+        </div>
+      </section>
+
+      <!-- ================= CLASS CONSUMPTION PAGE ================= -->
+      <section id="classConsumptionSection" class="hidden space-y-4 view-animate">
+        <div class="inner-page-banner flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button type="button" data-nav="home" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              <span data-i18n="backHome">رجوع للرئيسية</span>
+            </button>
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold" data-i18n="ccPageTitle">معدل استهلاك الحصص (Class Consumption)</h2>
+              <p class="text-xs" style="color:var(--text-muted);" data-i18n="ccPageDesc">التارجت 65% في كل مرحلة: أول 10 أيام (4+)، تاني 10 أيام (8+)، آخر الشهر (12+).</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-ccphase="auto" class="chip-tab active" data-i18n="ccPhaseAuto">تلقائي</button>
+            <button type="button" data-ccphase="4" class="chip-tab">1–10 (4+)</button>
+            <button type="button" data-ccphase="8" class="chip-tab">11–20 (8+)</button>
+            <button type="button" data-ccphase="12" class="chip-tab">21+ (12+)</button>
+          </div>
+        </div>
+        <div id="ccSummaryGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        <div class="surface rounded-2xl p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold" style="color:var(--text-secondary);" data-i18n="ccMultiLabel">فلتر بعدد الحصص (Multi-select):</span>
+            <button id="ccClearFilterBtn" type="button" class="text-xs font-bold underline" style="color:var(--accent);" data-i18n="clearFilters">مسح الفلتر</button>
+          </div>
+          <div id="ccMultiSelectBar" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div class="surface rounded-2xl overflow-hidden shadow-sm">
+          <div class="overflow-x-auto scrollbar-thin">
+            <table class="crm-table">
+              <thead>
+                <tr>
+                  <th>Student ID</th>
+                  <th data-i18n="colAgent">الإيجنت</th>
+                  <th data-i18n="ccEndClasses">الحصص المكتملة</th>
+                  <th data-i18n="ccUnattended">محجوز لم يُحضر</th>
+                  <th data-i18n="colStatus">حالة التارجت</th>
+                </tr>
+              </thead>
+              <tbody id="ccTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= FIXED TEACHER PAGE ================= -->
+      <section id="fixedTeacherSection" class="hidden space-y-4 view-animate">
+        <div class="inner-page-banner flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button type="button" data-nav="home" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              <span data-i18n="backHome">رجوع للرئيسية</span>
+            </button>
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold" data-i18n="ftPageTitle">المعلم الثابت (Fixed Teacher)</h2>
+              <p class="text-xs" style="color:var(--text-muted);" data-i18n="ftPageDesc">الهدف 80% من الطلاب المؤهلين مع توضيح المطلوب للوصول للهدف.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-ftfilter="all" class="chip-tab active" data-i18n="filterAll">الكل</button>
+            <button type="button" data-ftfilter="fixed" class="chip-tab">Fixed</button>
+            <button type="button" data-ftfilter="unfixed" class="chip-tab">Unfixed</button>
+            <button type="button" data-ftfilter="gt3" class="chip-tab">&gt;3 Teachers</button>
+          </div>
+        </div>
+        <div id="ftSummaryGrid" class="grid grid-cols-2 lg:grid-cols-5 gap-3"></div>
+        <div class="surface rounded-2xl overflow-hidden shadow-sm">
+          <div class="overflow-x-auto scrollbar-thin">
+            <table class="crm-table">
+              <thead>
+                <tr>
+                  <th>Student ID</th>
+                  <th data-i18n="colAgent">الإيجنت</th>
+                  <th data-i18n="ftBinding">Binding Amt</th>
+                  <th data-i18n="ftPart">Participating</th>
+                  <th data-i18n="colStatus">الحالة</th>
+                  <th>&gt;3 Teachers</th>
+                </tr>
+              </thead>
+              <tbody id="ftTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= ENGLISH CLUB PAGE ================= -->
+      <section id="englishClubSection" class="hidden space-y-4 view-animate">
+        <div class="inner-page-banner flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button type="button" data-nav="home" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              <span data-i18n="backHome">رجوع للرئيسية</span>
+            </button>
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold" data-i18n="ecPageTitle">نادي الإنجليزية (English Club)</h2>
+              <p class="text-xs" style="color:var(--text-muted);" data-i18n="ecPageDesc">الهدف 40% — مقسم إلى المستويات (0 &amp; 1) معاً و (2 &amp; 3) معاً.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-ecfilter="all" class="chip-tab active" data-i18n="filterAll">الكل</button>
+            <button type="button" data-ecfilter="L01" class="chip-tab">Level 0 &amp; 1</button>
+            <button type="button" data-ecfilter="L23" class="chip-tab">Level 2 &amp; 3</button>
+            <button type="button" data-ecfilter="done" class="chip-tab" data-i18n="ecDone">مكتمل</button>
+            <button type="button" data-ecfilter="pending" class="chip-tab" data-i18n="ecPending">غير مكتمل</button>
+          </div>
+        </div>
+        <div id="ecSummaryGrid" class="grid grid-cols-2 lg:grid-cols-5 gap-3"></div>
+        <div class="surface rounded-2xl overflow-hidden shadow-sm">
+          <div class="overflow-x-auto scrollbar-thin">
+            <table class="crm-table">
+              <thead>
+                <tr>
+                  <th>Student ID</th>
+                  <th data-i18n="colAgent">الإيجنت</th>
+                  <th data-i18n="ecLevel">المستوى</th>
+                  <th data-i18n="ecFirstPay">أول دفع</th>
+                  <th data-i18n="ecSelf">حجز ذاتي</th>
+                  <th data-i18n="ecAssisted">حجز بمساعدة</th>
+                  <th data-i18n="ecCompleted">مكتمل</th>
+                </tr>
+              </thead>
+              <tbody id="ecTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= ALLOCATION (التوزيع) PAGE ================= -->
+      <section id="allocationSection" class="hidden space-y-4 view-animate">
+        <div class="inner-page-banner flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button type="button" data-nav="home" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              <span data-i18n="backHome">رجوع للرئيسية</span>
+            </button>
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold" data-i18n="allocTitle">حركة الليدز والتوزيع (Allocation)</h2>
+              <p class="text-xs" style="color:var(--text-muted);" data-i18n="allocDesc">يوضح الليدز الجديدة واللي انتقلت أو مشيت من عند كل موظف حسب الشهر.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="month" id="allocMonthFilter" class="input rounded-xl px-3 py-1.5 text-xs font-bold" />
+            <select id="allocAgentFilter" class="input rounded-xl px-3 py-1.5 text-xs font-semibold hidden"></select>
+          </div>
+        </div>
+        <div id="allocSummaryGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-altype="all" class="chip-tab active" data-i18n="filterAll">الكل</button>
+          <button type="button" data-altype="new" class="chip-tab" data-i18n="allocNew">جديد (New)</button>
+          <button type="button" data-altype="added" class="chip-tab" data-i18n="allocAdded">منقول إليه (In)</button>
+          <button type="button" data-altype="removed" class="chip-tab" data-i18n="allocRemoved">مشي / اتسحب (Out)</button>
+        </div>
+        <div class="surface rounded-2xl overflow-hidden shadow-sm">
+          <div class="overflow-x-auto scrollbar-thin">
+            <table class="crm-table">
+              <thead>
+                <tr>
+                  <th data-i18n="colDate">التاريخ</th>
+                  <th>Student ID</th>
+                  <th data-i18n="colAgent">الإيجنت</th>
+                  <th data-i18n="allocType">نوع الحركة</th>
+                  <th data-i18n="allocDetails">التفاصيل</th>
+                </tr>
+              </thead>
+              <tbody id="allocTableBody"></tbody>
+            </table>
+          </div>
         </div>
       </section>
     </main>
@@ -1204,6 +1565,8 @@
               <option value="Not Interested">Not Interested</option>
               <option value="Paid">Paid</option>
               <option value="Follow up needed">Follow up needed</option>
+              <option value="Wrong Number">Wrong Number</option>
+              <option value="Unreachable">Unreachable</option>
             </select>
           </div>
           <div>
@@ -1290,6 +1653,139 @@
           <button id="confirmImportBtn" type="button" disabled class="btn-primary rounded-lg px-4 py-2 text-xs font-semibold disabled:opacity-50" data-i18n="startImport">بدء التحديث</button>
         </div>
       </div>
+    </div>
+  </div>
+
+
+  <!-- ================= ADD DURATION MODAL (ADMIN) ================= -->
+  <div id="durationModal" class="modal-backdrop">
+    <div class="surface rounded-2xl w-full max-w-[460px] overflow-hidden shadow-lg">
+      <div class="px-5 py-4 flex items-center justify-between" style="border-bottom:1px solid var(--border);">
+        <h3 class="text-sm font-bold" data-i18n="addDuration">إضافة / تعديل مدة يومية</h3>
+        <button id="closeDurationModalBtn" type="button" class="btn-ghost rounded-lg p-1"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="durationForm" class="p-5 space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1" data-i18n="colAgent">الإيجنت</label>
+            <select id="durFormAgent" required class="input w-full rounded-xl px-3 py-2 text-xs"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1" data-i18n="colDate">التاريخ</label>
+            <input id="durFormDate" type="date" required class="input w-full rounded-xl px-3 py-2 text-xs" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1" data-i18n="colAttempts">المحاولات</label>
+            <input id="durFormAttempts" type="number" min="0" value="0" required class="input w-full rounded-xl px-3 py-2 text-xs tabular" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1" data-i18n="colEffCalls">فعّالة</label>
+            <input id="durFormEffective" type="number" min="0" value="0" required class="input w-full rounded-xl px-3 py-2 text-xs tabular" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1" data-i18n="colDurMin">المدة (د)</label>
+            <input id="durFormMinutes" type="number" min="0" step="0.1" value="0" required class="input w-full rounded-xl px-3 py-2 text-xs tabular" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelDurationModalBtn" class="btn-secondary rounded-lg px-3.5 py-2 text-xs font-medium" data-i18n="cancel">إلغاء</button>
+          <button type="submit" class="btn-primary rounded-lg px-4 py-2 text-xs font-semibold" data-i18n="save">حفظ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= ADD QUALITY EVALUATION MODAL (ADMIN) ================= -->
+  <div id="qualityModal" class="modal-backdrop">
+    <div class="surface rounded-2xl w-full max-w-[500px] overflow-hidden shadow-lg">
+      <div class="px-5 py-4 flex items-center justify-between" style="border-bottom:1px solid var(--border);">
+        <h3 class="text-sm font-bold" data-i18n="addQuality">إضافة تقييم جودة</h3>
+        <button id="closeQualityModalBtn" type="button" class="btn-ghost rounded-lg p-1"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="qualityForm" class="p-5 space-y-3">
+        <input type="hidden" id="qualFormId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1" data-i18n="colAgent">الإيجنت</label>
+            <select id="qualFormAgent" required class="input w-full rounded-xl px-3 py-2 text-xs"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1" data-i18n="colDate">التاريخ</label>
+            <input id="qualFormDate" type="date" required class="input w-full rounded-xl px-3 py-2 text-xs" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Student ID / Call Ref</label>
+            <input id="qualFormStudent" type="text" class="input w-full rounded-xl px-3 py-2 text-xs tabular" placeholder="65224878" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1" data-i18n="colScore">السكور (0-100)</label>
+            <input id="qualFormScore" type="number" min="0" max="100" required class="input w-full rounded-xl px-3 py-2 text-xs tabular" value="85" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1" data-i18n="colIssues">الملاحظات والمشاكل</label>
+          <textarea id="qualFormIssues" rows="2" class="input w-full rounded-xl px-3 py-2 text-xs"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1" data-i18n="colImprove">نقاط التطوير</label>
+          <textarea id="qualFormImprove" rows="2" class="input w-full rounded-xl px-3 py-2 text-xs"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelQualityModalBtn" class="btn-secondary rounded-lg px-3.5 py-2 text-xs font-medium" data-i18n="cancel">إلغاء</button>
+          <button type="submit" class="btn-primary rounded-lg px-4 py-2 text-xs font-semibold" data-i18n="save">حفظ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= ADD / EDIT PRICE PACKAGE MODAL (ADMIN) ================= -->
+  <div id="priceEditModal" class="modal-backdrop">
+    <div class="surface rounded-2xl w-full max-w-[520px] overflow-hidden shadow-lg">
+      <div class="px-5 py-4 flex items-center justify-between" style="border-bottom:1px solid var(--border);">
+        <h3 class="text-sm font-bold" id="priceEditTitle" data-i18n="addPriceBtn">إضافة / تعديل باقة</h3>
+        <button id="closePriceEditBtn" type="button" class="btn-ghost rounded-lg p-1"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="priceEditForm" class="p-5 space-y-3">
+        <input type="hidden" id="peIndex" value="-1" />
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">النوع</label>
+            <select id="peType" class="input w-full rounded-xl px-3 py-2 text-xs"><option value="Renew">Renew</option><option value="Upgrade">Upgrade</option></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">عدد الطلاب</label>
+            <select id="peKids" class="input w-full rounded-xl px-3 py-2 text-xs"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">اسم الباقة</label>
+            <input id="pePkg" type="text" required class="input w-full rounded-xl px-3 py-2 text-xs" placeholder="75 Renew" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold mb-1">إجمالي الحصص</label><input id="peTotal" type="number" required class="input w-full rounded-xl px-3 py-2 text-xs tabular" /></div>
+          <div><label class="block text-xs font-semibold mb-1">حصص لكل طالب</label><input id="pePerKid" type="number" required class="input w-full rounded-xl px-3 py-2 text-xs tabular" /></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold mb-1">قبل الخصم (SAR)</label><input id="peOrig" type="number" step="0.01" class="input w-full rounded-xl px-3 py-2 text-xs tabular" /></div>
+          <div><label class="block text-xs font-semibold mb-1">مبلغ الخصم (SAR)</label><input id="peDisc" type="number" step="0.01" class="input w-full rounded-xl px-3 py-2 text-xs tabular" /></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div><label class="block text-[11px] font-semibold mb-1">SAR</label><input id="peSAR" type="number" step="0.01" class="input w-full rounded-lg px-2.5 py-1.5 text-xs tabular" /></div>
+          <div><label class="block text-[11px] font-semibold mb-1">QAR</label><input id="peQAR" type="number" step="0.01" class="input w-full rounded-lg px-2.5 py-1.5 text-xs tabular" /></div>
+          <div><label class="block text-[11px] font-semibold mb-1">BHD</label><input id="peBHD" type="number" step="0.01" class="input w-full rounded-lg px-2.5 py-1.5 text-xs tabular" /></div>
+          <div><label class="block text-[11px] font-semibold mb-1">AED</label><input id="peAED" type="number" step="0.01" class="input w-full rounded-lg px-2.5 py-1.5 text-xs tabular" /></div>
+          <div><label class="block text-[11px] font-semibold mb-1">KWD</label><input id="peKWD" type="number" step="0.01" class="input w-full rounded-lg px-2.5 py-1.5 text-xs tabular" /></div>
+          <div><label class="block text-[11px] font-semibold mb-1">OMR</label><input id="peOMR" type="number" step="0.01" class="input w-full rounded-lg px-2.5 py-1.5 text-xs tabular" /></div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelPriceEditBtn" class="btn-secondary rounded-lg px-3.5 py-2 text-xs font-medium" data-i18n="cancel">إلغاء</button>
+          <button type="submit" class="btn-primary rounded-lg px-4 py-2 text-xs font-semibold" data-i18n="save">حفظ</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1384,7 +1880,7 @@
       // ================== CONFIG ==================
       const SUPABASE_URL = 'https://pwoczfszzqtngbkqovov.supabase.co';
       const SUPABASE_KEY = 'sb_publishable_-9cYCHmUIpt40i9VEhBj7Q_R1dVZtQE';
-      const SMARTCRM_BASE = 'https://smartcrm.51talk.com/SmartCrm/userDetail#/info/user-detail-info/studentMag?user_id=';
+      const SMARTCRM_BASE = 'https://lp.51talkjr.com/#/user-profile';
       const PAGE_SIZE = 40;
       const PLAN_PRICES = {
         Renew: {
@@ -1479,6 +1975,62 @@ alter table public.students add column if not exists interest_rank text;`;
           navPotential: 'المحتملين',
           navPerformance: 'الأداء',
           navDeposits: 'العربون',
+          navAllocation: 'التوزيع',
+          navDurationQuality: 'المدة والجودة',
+          importBtn: 'رفع ملفات',
+          focusAll: 'عرض الكل',
+          agentViewActive: 'أنت تتصفح حالياً كأنك الموظف:',
+          exitAgentView: 'رجوع لوضع الأدمن',
+          dqTitle: 'المدة والجودة (Call Duration & Quality)',
+          dqDesc: 'متابعة مدة المكالمات اليومية وهدف 150 دقيقة (6 أيام/أسبوع) وتقييمات الجودة.',
+          addDuration: 'إضافة مدة يومية',
+          addQuality: 'إضافة تقييم جودة',
+          todayDurTitle: 'أرقام اليوم',
+          mtdDurTitle: 'إجمالي الشهر (MTD)',
+          progressTo150: 'التقدم نحو هدف اليوم (150 د/موظف)',
+          progressToMtd: 'التقدم نحو المستهدف الشهري',
+          dailyDurTableTitle: 'سجل مدة المكالمات اليومي',
+          qualityTableTitle: 'تقييمات جودة المكالمات',
+          colDate: 'التاريخ',
+          colAttempts: 'المحاولات',
+          colEffCalls: 'مكالمات فعالة',
+          colDurMin: 'المدة (د)',
+          colRemaining150: 'المتبقي للهدف',
+          colScore: 'السكور',
+          colIssues: 'الملاحظات والمشاكل',
+          colImprove: 'نقاط التطوير',
+          save: 'حفظ',
+          addPriceBtn: 'إضافة باقة',
+          ccPageTitle: 'معدل استهلاك الحصص (Class Consumption)',
+          ccPageDesc: 'التارجت 65% في كل مرحلة: أول 10 أيام (4+)، تاني 10 أيام (8+)، آخر الشهر (12+).',
+          ccPhaseAuto: 'تلقائي',
+          ccMultiLabel: 'فلتر بعدد الحصص (Multi-select):',
+          clearFilters: 'مسح الفلتر',
+          ccEndClasses: 'الحصص المكتملة',
+          ccUnattended: 'محجوز لم يُحضر',
+          ftPageTitle: 'المعلم الثابت (Fixed Teacher)',
+          ftPageDesc: 'الهدف 80% من الطلاب المؤهلين مع توضيح المطلوب للوصول للهدف.',
+          ftBinding: 'Binding Amt',
+          ftPart: 'Participating',
+          ecPageTitle: 'نادي الإنجليزية (English Club)',
+          ecPageDesc: 'الهدف 40% — مقسم إلى المستويات (0 & 1) معاً و (2 & 3) معاً.',
+          ecDone: 'مكتمل',
+          ecPending: 'غير مكتمل',
+          ecLevel: 'المستوى',
+          ecFirstPay: 'أول دفع',
+          ecSelf: 'حجز ذاتي',
+          ecAssisted: 'حجز بمساعدة',
+          ecCompleted: 'مكتمل',
+          allocTitle: 'حركة الليدز والتوزيع (Allocation)',
+          allocDesc: 'يوضح الليدز الجديدة واللي انتقلت أو مشيت من عند كل موظف حسب الشهر.',
+          allocNew: 'جديد (New)',
+          allocAdded: 'منقول إليه (In)',
+          allocRemoved: 'مشي / اتسحب (Out)',
+          allocType: 'نوع الحركة',
+          allocDetails: 'التفاصيل',
+          filterAll: 'الكل',
+          leaderboardTitle: 'ترتيب الفريق الشامل (Ranking)',
+          viewAllPerf: 'عرض المدة والجودة',
           navPrices: 'الأسعار',
           pricesTitle: 'جدول الأسعار الرسمي (Renew & Upgrade)',
           pricesDesc: 'الأسعار قبل وبعد الخصم مع مبلغ ونسبة الخصم ومدة الدراسة بناءً على 12 حصة شهرياً.',
@@ -1643,6 +2195,62 @@ alter table public.students add column if not exists interest_rank text;`;
           navPotential: 'Potential',
           navPerformance: 'Performance',
           navDeposits: 'Deposits',
+          navAllocation: 'Allocation',
+          navDurationQuality: 'Duration & Quality',
+          importBtn: 'Upload Files',
+          focusAll: 'Show All',
+          agentViewActive: 'Viewing portal as agent:',
+          exitAgentView: 'Back to Admin',
+          dqTitle: 'Call Duration & Quality',
+          dqDesc: 'Track daily talk time vs 150 min/day (6 days/week) and call evaluations.',
+          addDuration: 'Add Daily Duration',
+          addQuality: 'Add Evaluation',
+          todayDurTitle: "Today's Numbers",
+          mtdDurTitle: 'Month-to-Date (MTD)',
+          progressTo150: 'Progress to 150m/agent daily target',
+          progressToMtd: 'Progress to MTD target',
+          dailyDurTableTitle: 'Daily Call Duration Log',
+          qualityTableTitle: 'Call Quality Evaluations',
+          colDate: 'Date',
+          colAttempts: 'Attempts',
+          colEffCalls: 'Effective Calls',
+          colDurMin: 'Minutes',
+          colRemaining150: 'Remaining',
+          colScore: 'Score',
+          colIssues: 'Issues Found',
+          colImprove: 'Improvements',
+          save: 'Save',
+          addPriceBtn: 'Add Package',
+          ccPageTitle: 'Class Consumption Rate',
+          ccPageDesc: 'Target is 65% per phase: Days 1-10 (4+), 11-20 (8+), 21+ (12+).',
+          ccPhaseAuto: 'Auto',
+          ccMultiLabel: 'Filter by completed classes (Multi-select):',
+          clearFilters: 'Clear Filter',
+          ccEndClasses: 'Completed',
+          ccUnattended: 'Booked Unattended',
+          ftPageTitle: 'Fixed Teacher',
+          ftPageDesc: 'Target is 80% of eligible students with gap needed.',
+          ftBinding: 'Binding Amt',
+          ftPart: 'Participating',
+          ecPageTitle: 'English Club',
+          ecPageDesc: 'Target is 40% — split by Levels (0 & 1) and (2 & 3).',
+          ecDone: 'Completed',
+          ecPending: 'Pending',
+          ecLevel: 'Level',
+          ecFirstPay: 'First Pay',
+          ecSelf: 'Self-Booked',
+          ecAssisted: 'Assisted',
+          ecCompleted: 'Completed',
+          allocTitle: 'Lead Allocation & Movements',
+          allocDesc: 'Shows new, transferred-in, and removed leads per month.',
+          allocNew: 'New',
+          allocAdded: 'Transferred In',
+          allocRemoved: 'Removed / Left',
+          allocType: 'Movement',
+          allocDetails: 'Details',
+          filterAll: 'All',
+          leaderboardTitle: 'Team Weighted Ranking',
+          viewAllPerf: 'Open Duration & Quality',
           navPrices: 'Prices',
           pricesTitle: 'Official Pricing (Renew & Upgrade)',
           pricesDesc: 'Original price, discount amount & percentage, final price, and study duration at 12 classes/month.',
@@ -1807,6 +2415,26 @@ alter table public.students add column if not exists interest_rank text;`;
         theme: safeStorage.get('crm_theme', 'light'),
         lastVisitedId: safeStorage.get('crm_last_visited', ''),
         importLogs: safeStorage.getJson('crm_import_logs', []),
+        registeredAgents: [],
+        agentViewAs: '',
+        homeFocus: 'all',
+        ccRows: safeStorage.getJson('crm_kpi_cc', []),
+        ftRows: safeStorage.getJson('crm_kpi_ft', []),
+        ecRows: safeStorage.getJson('crm_kpi_ec', []),
+        durationRows: safeStorage.getJson('crm_call_durations', []),
+        qualityRows: safeStorage.getJson('crm_call_quality', []),
+        allocRows: safeStorage.getJson('crm_lead_movements', []),
+        ccPhase: 'auto',
+        ccSelectedBins: [],
+        ftFilter: 'all',
+        ecFilter: 'all',
+        allocMonth: '',
+        allocAgent: '',
+        allocType: 'all',
+        durAgentFilter: '',
+        attemptsLocal: safeStorage.getJson('crm_attempts_local', {}),
+        importFileKind: 'students',
+        parsedGenericRows: [],
         user: null,
         profile: null,
         students: [],
@@ -1923,6 +2551,8 @@ alter table public.students add column if not exists interest_rank text;`;
         if (status === 'Follow up needed') return 'st-followup';
         if (status === 'No Answer') return 'st-noanswer';
         if (status === 'Not Interested') return 'st-notint';
+        if (status === 'Wrong Number') return 'st-wrongnum';
+        if (status === 'Unreachable') return 'st-unreach';
         return '';
       }
       function escapeHtml(s) {
@@ -1976,7 +2606,7 @@ alter table public.students add column if not exists interest_rank text;`;
         markLastVisited(studentId);
         copyText(String(studentId));
         showToast(`${t('copiedOpen')} (${studentId})`);
-        window.open(`${SMARTCRM_BASE}${encodeURIComponent(studentId)}`, '_blank', 'noopener,noreferrer');
+        const enc = encodeURIComponent(studentId); window.open(`${SMARTCRM_BASE}?labelName=${enc}&uid=${enc}&fill=0`, '_blank', 'noopener,noreferrer');
       }
       const formatPct = (num, den) => den ? Math.round((num / den) * 100) : 0;
 
@@ -2123,8 +2753,18 @@ alter table public.students add column if not exists interest_rank text;`;
         $('welcomeTitle').textContent = t('welcomeHi', profile.full_name || profile.email);
         $('welcomeSubtitle').textContent = isAdmin ? 'Admin Executive Hub' : (profile.agent_name || 'Agent Workspace');
 
-        $('navPerformance').classList.toggle('hidden', !isAdmin);
-        $('leaderboardBlock').classList.toggle('hidden', !isAdmin);
+        $('navPerformance').classList.remove('hidden');
+        $('leaderboardBlock').classList.remove('hidden');
+        $('agentViewSwitchWrap').classList.toggle('hidden', !isAdmin);
+        $('addDurationBtn').classList.toggle('hidden', !isAdmin);
+        $('addQualityBtn').classList.toggle('hidden', !isAdmin);
+        $('thQualActions').classList.toggle('hidden', !isAdmin);
+        $('adminRankingWrap').classList.toggle('hidden', !isAdmin);
+        $('adminImportLogWrap').classList.toggle('hidden', !isAdmin);
+        $('durAgentFilter').classList.toggle('hidden', !isAdmin);
+        $('allocAgentFilter').classList.toggle('hidden', !isAdmin);
+        $('addPriceBtn').classList.toggle('hidden', !isAdmin);
+        $('thPriceActions').classList.toggle('hidden', !isAdmin);
         $('openImportBtn').classList.toggle('hidden', !isAdmin);
         $('emptyImportBtn').classList.toggle('hidden', !isAdmin);
         $('filterAgent').classList.toggle('hidden', !isAdmin);
@@ -2292,7 +2932,17 @@ alter table public.students add column if not exists interest_rank text;`;
         $('performanceSection').classList.toggle('hidden', state.view !== 'performance');
         $('depositsSection').classList.toggle('hidden', state.view !== 'deposits');
         $('pricesSection').classList.toggle('hidden', state.view !== 'prices');
+        $('classConsumptionSection').classList.toggle('hidden', state.view !== 'consumption');
+        $('fixedTeacherSection').classList.toggle('hidden', state.view !== 'fixed');
+        $('englishClubSection').classList.toggle('hidden', state.view !== 'ec');
+        $('allocationSection').classList.toggle('hidden', state.view !== 'allocation');
         $('leadsSection').classList.toggle('hidden', !['leads', 'followups', 'potential'].includes(state.view));
+        const allocBadge = $('navAllocationCount');
+        if (allocBadge) {
+          const curM = currentMonthKey();
+          const sc = effectiveAgentScope();
+          allocBadge.textContent = state.allocRows.filter(r => (!sc || r.agent_name === sc) && String(r.moved_at || '').startsWith(curM)).length;
+        }
 
         updateLastVisitedHint();
 
@@ -2303,12 +2953,23 @@ alter table public.students add column if not exists interest_rank text;`;
           renderHomeCharts(homeList);
           if (state.profile?.role === 'admin') renderLeaderboard();
         } else if (state.view === 'performance') {
-          renderExecTable();
-          renderImportLogUI();
+          renderDurationQualityView();
+          if (state.profile?.role === 'admin' && !state.agentViewAs) {
+            renderExecTable();
+            renderImportLogUI();
+          }
         } else if (state.view === 'deposits') {
           renderDepositsView();
         } else if (state.view === 'prices') {
           renderPricesView();
+        } else if (state.view === 'consumption') {
+          renderClassConsumptionPage();
+        } else if (state.view === 'fixed') {
+          renderFixedTeacherPage();
+        } else if (state.view === 'ec') {
+          renderEnglishClubPage();
+        } else if (state.view === 'allocation') {
+          renderAllocationPage();
         } else {
           if (state.view === 'followups') {
             $('listPageTitle').textContent = t('navFollowups');
@@ -2486,10 +3147,10 @@ alter table public.students add column if not exists interest_rank text;`;
         const catColors = ['#0891b2', '#3b82f6', '#4f46e5', '#10b981', '#f59e0b', '#e11d48'];
 
         // Status breakdown counts
-        const statusKeys = ['Paid', 'Follow up needed', 'No Answer', 'Not Interested', '__none__'];
-        const statusLabels = ['Paid', 'Follow up', 'No Answer', 'Not Int.', t('statusNone')];
-        const statusColors = ['#10b981', '#f59e0b', '#3b82f6', '#e11d48', isDark ? '#475569' : '#94a3b8'];
-        const statusCounts = { 'Paid': 0, 'Follow up needed': 0, 'No Answer': 0, 'Not Interested': 0, '__none__': 0 };
+        const statusKeys = ['Paid', 'Follow up needed', 'No Answer', 'Not Interested', 'Wrong Number', 'Unreachable', '__none__'];
+        const statusLabels = ['Paid', 'Follow up', 'No Answer', 'Not Int.', 'Wrong #', 'Unreach.', t('statusNone')];
+        const statusColors = ['#10b981', '#f59e0b', '#3b82f6', '#e11d48', '#b91c1c', '#64748b', isDark ? '#475569' : '#94a3b8'];
+        const statusCounts = { 'Paid': 0, 'Follow up needed': 0, 'No Answer': 0, 'Not Interested': 0, 'Wrong Number': 0, 'Unreachable': 0, '__none__': 0 };
         list.forEach(s => {
           const st = s.crm_status || '__none__';
           if (statusCounts[st] !== undefined) statusCounts[st]++;
@@ -2833,7 +3494,16 @@ alter table public.students add column if not exists interest_rank text;`;
                   <option value="Not Interested" ${stVal === 'Not Interested' ? 'selected' : ''}>Not Interested</option>
                   <option value="Paid" ${stVal === 'Paid' ? 'selected' : ''}>Paid</option>
                   <option value="Follow up needed" ${stVal === 'Follow up needed' ? 'selected' : ''}>Follow up needed</option>
+                  <option value="Wrong Number" ${stVal === 'Wrong Number' ? 'selected' : ''}>Wrong Number</option>
+                  <option value="Unreachable" ${stVal === 'Unreachable' ? 'selected' : ''}>Unreachable</option>
                 </select>
+              </td>
+              <td>
+                <div class="att-stepper">
+                  <button type="button" class="att-btn" data-att-delta="-1" data-att-id="${id}">−</button>
+                  <span class="att-val tabular">${getStudentAttempts(s)}</span>
+                  <button type="button" class="att-btn" data-att-delta="1" data-att-id="${id}">+</button>
+                </div>
               </td>
               <td>
                 <input type="date" data-inline-date="${id}" value="${s.next_follow_up ? escapeHtml(s.next_follow_up) : ''}" class="inline-date ${isDue ? 'is-due' : ''}" aria-label="Follow-up Date" />
@@ -3791,6 +4461,759 @@ alter table public.students add column if not exists interest_rank text;`;
       applyLang();
       initSession();
     })();
-  </script>
+  
+      // ================== V3 ENHANCEMENTS ENGINE ==================
+      function effectiveAgentScope() {
+        if (state.agentViewAs) return state.agentViewAs;
+        if (state.profile?.role !== 'admin') return state.profile?.agent_name || '';
+        return state.execAgent || '';
+      }
+
+      function isRealAdmin() {
+        return state.profile?.role === 'admin' && !state.agentViewAs;
+      }
+
+      function getStudentAttempts(s) {
+        if (typeof s.call_attempts === 'number' && !Number.isNaN(s.call_attempts)) return s.call_attempts;
+        return Number(state.attemptsLocal?.[s.student_id] || 0);
+      }
+
+      async function adjustAttempts(studentId, delta) {
+        const s = state.students.find(x => String(x.student_id) === String(studentId));
+        if (!s) return;
+        const nextVal = Math.max(0, getStudentAttempts(s) + delta);
+        s.call_attempts = nextVal;
+        state.attemptsLocal[studentId] = nextVal;
+        safeStorage.set('crm_attempts_local', JSON.stringify(state.attemptsLocal));
+        renderLeadsTable();
+        try {
+          await sb.from('students').update({ call_attempts: nextVal }).eq('student_id', studentId);
+        } catch (e) { /* gracefully kept in localStorage until column exists */ }
+      }
+
+      // Load registered agent accounts from profiles (strict import filter!)
+      async function loadRegisteredAgents() {
+        try {
+          const { data, error } = await sb.from('profiles').select('agent_name, full_name, role').not('agent_name', 'is', null);
+          if (!error && data) {
+            state.registeredAgents = [...new Set(data.map(r => String(r.agent_name || '').trim()).filter(Boolean))].sort();
+          }
+        } catch (e) {}
+        if (!state.registeredAgents.length) {
+          state.registeredAgents = [...new Set(state.students.map(s => s.agent_name).filter(Boolean))].sort();
+        }
+        const avSel = $('agentViewSelect');
+        if (avSel) {
+          avSel.innerHTML = `<option value="">Agent View...</option>` +
+            state.registeredAgents.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+          avSel.value = state.agentViewAs || '';
+        }
+        ['durFormAgent', 'qualFormAgent', 'durAgentFilter', 'allocAgentFilter'].forEach(id => {
+          const el = $(id);
+          if (!el) return;
+          const isFilter = id.includes('Filter');
+          el.innerHTML = (isFilter ? `<option value="">${escapeHtml(t('allAgents'))}</option>` : '') +
+            state.registeredAgents.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+        });
+      }
+
+      function applyAgentView(agentName) {
+        state.agentViewAs = agentName || '';
+        const active = Boolean(state.agentViewAs);
+        $('agentViewBanner').classList.toggle('hidden', !active);
+        $('agentViewActiveName').textContent = state.agentViewAs;
+        $('agentViewSelect').value = state.agentViewAs;
+        const showAdmin = isRealAdmin();
+        $('adminRankingWrap').classList.toggle('hidden', !showAdmin);
+        $('adminImportLogWrap').classList.toggle('hidden', !showAdmin);
+        $('addDurationBtn').classList.toggle('hidden', !showAdmin);
+        $('addQualityBtn').classList.toggle('hidden', !showAdmin);
+        $('thQualActions').classList.toggle('hidden', !showAdmin);
+        $('addPriceBtn').classList.toggle('hidden', !showAdmin);
+        $('thPriceActions').classList.toggle('hidden', !showAdmin);
+        $('openImportBtn').classList.toggle('hidden', !showAdmin);
+        renderAll();
+      }
+
+      // Compute working days (6 days/week: excluding Fridays)
+      function workingDaysInMonthElapsed() {
+        const now = new Date();
+        const y = now.getFullYear(), m = now.getMonth(), today = now.getDate();
+        let cnt = 0;
+        for (let d = 1; d <= today; d++) {
+          const dow = new Date(y, m, d).getDay();
+          if (dow !== 5) cnt++; // Friday excluded (6 working days/week)
+        }
+        return Math.max(1, cnt);
+      }
+
+      // Weighted Ranking (CC 30%, Fixed 25%, EC 15%, Contact 15%, Paid 15%)
+      function computeWeightedScore(agent) {
+        const scStudents = state.students.filter(s => s.agent_name === agent);
+        const k = computeKpis(scStudents);
+        const ccList = state.ccRows.filter(r => r.agent_name === agent);
+        const ftList = state.ftRows.filter(r => r.agent_name === agent);
+        const ecList = state.ecRows.filter(r => r.agent_name === agent);
+        const thr = getCurrentCcThreshold();
+        const ccPct = ccList.length ? Math.round((ccList.filter(r => Number(r.end_classes_num) >= thr).length / ccList.length) * 100) : k.consPct;
+        const ftPct = ftList.length ? Math.round((ftList.filter(r => Number(r.is_fixed) === 1).length / ftList.length) * 100) : k.ftPct;
+        const ecPct = ecList.length ? Math.round((ecList.filter(r => Number(r.completed_classes) >= 1).length / ecList.length) * 100) : k.ecPct;
+        const paidScore = Math.min(100, k.paid * 15);
+        const totalScore = Math.round(ccPct * 0.30 + ftPct * 0.25 + ecPct * 0.15 + k.contactedPct * 0.15 + paidScore * 0.15);
+        return { agent, ccPct, ftPct, ecPct, contactedPct: k.contactedPct, paid: k.paid, totalScore, totalStudents: k.total };
+      }
+
+      const _origRenderLeaderboard = renderLeaderboard;
+      renderLeaderboard = function() {
+        const agents = [...new Set([...state.registeredAgents, ...state.students.map(s => s.agent_name).filter(Boolean)])];
+        const ranked = agents.map(a => computeWeightedScore(a)).sort((a, b) => b.totalScore - a.totalScore);
+        const showDetailed = isRealAdmin();
+        const medals = ['🥇 #1', '🥈 #2', '🥉 #3'];
+        const slice = showDetailed ? ranked : ranked.slice(0, 5);
+        $('leaderboardGrid').innerHTML = slice.length ? slice.map((r, i) => `
+          <div class="leader-card ${i < 3 ? 'leader-' + (i + 1) : ''} ${r.agent === effectiveAgentScope() ? 'ring-2 ring-blue-500' : ''}">
+            <div class="flex items-center justify-between text-xs font-bold mb-1">
+              <span style="color:${i === 0 ? 'var(--amber)' : 'var(--text-secondary)'};">${i < 3 ? medals[i] : '#' + (i + 1)}</span>
+              <span class="badge badge-blue tabular">${r.totalScore} pts</span>
+            </div>
+            <div class="text-sm font-extrabold truncate mb-2">${escapeHtml(r.agent.replace(/^EGSS-|^EGCC-/i, ''))}</div>
+            ${showDetailed ? `
+            <div class="grid grid-cols-5 gap-1 text-[10.5px] tabular text-center">
+              <div><div class="font-bold" style="color:var(--cyan);">${r.ccPct}%</div><div style="color:var(--text-muted);">CC</div></div>
+              <div><div class="font-bold" style="color:var(--emerald);">${r.ftPct}%</div><div style="color:var(--text-muted);">FT</div></div>
+              <div><div class="font-bold" style="color:var(--rose);">${r.ecPct}%</div><div style="color:var(--text-muted);">EC</div></div>
+              <div><div class="font-bold" style="color:var(--accent);">${r.contactedPct}%</div><div style="color:var(--text-muted);">Call</div></div>
+              <div><div class="font-bold" style="color:var(--amber);">${r.paid}</div><div style="color:var(--text-muted);">Paid</div></div>
+            </div>` : `
+            <div class="text-xs font-semibold" style="color:var(--text-muted);">Paid: <strong style="color:var(--emerald);">${r.paid}</strong> · Contact: <strong>${r.contactedPct}%</strong></div>`}
+          </div>
+        `).join('') : `<div class="col-span-3 text-center text-xs py-4" style="color:var(--text-muted);">—</div>`;
+      };
+
+      function getCurrentCcThreshold() {
+        if (state.ccPhase !== 'auto') return Number(state.ccPhase);
+        const day = new Date().getDate();
+        if (day <= 10) return 4;
+        if (day <= 20) return 8;
+        return 12;
+      }
+
+      // Override renderKpiRings to make cards clickable for Home Focus Mode
+      renderKpiRings = function(list) {
+        const k = computeKpis(list);
+        const sc = effectiveAgentScope();
+        const ccList = state.ccRows.filter(r => !sc || r.agent_name === sc);
+        const ftList = state.ftRows.filter(r => !sc || r.agent_name === sc);
+        const ecList = state.ecRows.filter(r => !sc || r.agent_name === sc);
+        const thr = getCurrentCcThreshold();
+        const ccMet = ccList.length ? ccList.filter(r => Number(r.end_classes_num) >= thr).length : k.consMet;
+        const ccTot = ccList.length || k.consEligible;
+        const ccPct = ccTot ? Math.round((ccMet / ccTot) * 100) : 0;
+        const ftMet = ftList.length ? ftList.filter(r => Number(r.is_fixed) === 1).length : k.ftMet;
+        const ftTot = ftList.length || k.ftEligible;
+        const ftPct = ftTot ? Math.round((ftMet / ftTot) * 100) : 0;
+        const ecMet = ecList.length ? ecList.filter(r => Number(r.completed_classes) >= 1).length : k.ecMet;
+        const ecTot = ecList.length || k.ecEligible;
+        const ecPct = ecTot ? Math.round((ecMet / ecTot) * 100) : 0;
+
+        const mk = (focus, label, pct, sub, color) => ringCard(label, pct, sub, color)
+          .replace('class="ring-card"', `class="ring-card ${state.homeFocus === focus ? 'focus-active' : ''}" data-focus-card="${focus}"`);
+
+        $('kpiRingsGrid').innerHTML = [
+          mk('all', t('kpiContacted'), k.contactedPct, `${k.contacted} / ${k.total}`, '#2563eb'),
+          mk('all', t('kpiCoverage'), k.coveredPct, `${k.covered} / ${k.total}`, '#4f46e5'),
+          mk('consumption', t('kpiCons'), ccPct, `${ccMet}/${ccTot} · ${thr}+ (${t('target')} 65%)`, ccPct >= 65 ? '#059669' : '#0891b2'),
+          mk('fixed', t('kpiFixed'), ftPct, `${ftMet}/${ftTot} · ${t('target')} 80%`, ftPct >= 80 ? '#059669' : '#d97706'),
+          mk('ec', t('kpiEc'), ecPct, `${ecMet}/${ecTot} · ${t('target')} 40%`, ecPct >= 40 ? '#059669' : '#e11d48')
+        ].join('');
+
+        $('kpiRingsGrid').querySelectorAll('[data-focus-card]').forEach(el => {
+          el.addEventListener('click', () => setHomeFocus(el.dataset.focusCard));
+        });
+        renderHomeFocusPanel();
+      };
+
+      function setHomeFocus(focus) {
+        state.homeFocus = focus || 'all';
+        document.querySelectorAll('#homeFocusBar [data-focus]').forEach(b => b.classList.toggle('active', b.dataset.focus === state.homeFocus));
+        const homeList = effectiveAgentScope() ? state.students.filter(s => s.agent_name === effectiveAgentScope()) : state.students;
+        renderKpiRings(homeList);
+        $('homeOverviewWrap').classList.toggle('hidden', state.homeFocus !== 'all');
+      }
+
+      function renderHomeFocusPanel() {
+        const panel = $('homeFocusDetail');
+        if (state.homeFocus === 'all') { panel.classList.add('hidden'); return; }
+        panel.classList.remove('hidden');
+        const sc = effectiveAgentScope();
+        if (state.homeFocus === 'consumption') {
+          const rows = state.ccRows.filter(r => !sc || r.agent_name === sc);
+          const thr = getCurrentCcThreshold();
+          const met = rows.filter(r => Number(r.end_classes_num) >= thr).length;
+          const pct = rows.length ? Math.round((met / rows.length) * 100) : 0;
+          const targetCnt = Math.ceil(rows.length * 0.65);
+          const needed = Math.max(0, targetCnt - met);
+          panel.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div><h3 class="text-base font-extrabold">${t('ccPageTitle')}</h3><p class="text-xs" style="color:var(--text-muted);">${t('ccPageDesc')}</p></div>
+              <button type="button" data-nav="consumption" class="btn-primary rounded-xl px-4 py-2 text-xs font-bold">${state.lang === 'ar' ? 'فتح صفحة الاستهلاك الكاملة ←' : 'Open Full Page →'}</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="mini-stat"><div class="text-[11px]" style="color:var(--text-muted);">Eligible</div><div class="text-xl font-extrabold tabular">${rows.length}</div></div>
+              <div class="mini-stat"><div class="text-[11px]" style="color:var(--text-muted);">${thr}+ Classes</div><div class="text-xl font-extrabold tabular" style="color:var(--cyan);">${met} (${pct}%)</div></div>
+              <div class="mini-stat"><div class="text-[11px]" style="color:var(--text-muted);">65% Target</div><div class="text-xl font-extrabold tabular">${targetCnt}</div></div>
+              <div class="mini-stat"><div class="text-[11px]" style="color:var(--text-muted);">${state.lang === 'ar' ? 'محتاج للهدف' : 'Needed'}</div><div class="text-xl font-extrabold tabular" style="color:${needed ? 'var(--rose)' : 'var(--emerald)'};">${needed}</div></div>
+            </div>`;
+        } else if (state.homeFocus === 'fixed') {
+          const rows = state.ftRows.filter(r => !sc || r.agent_name === sc);
+          const fixed = rows.filter(r => Number(r.is_fixed) === 1).length;
+          const unfixed = rows.length - fixed;
+          const gt3 = rows.filter(r => Number(r.gt3_teachers) === 1).length;
+          const pct = rows.length ? Math.round((fixed / rows.length) * 100) : 0;
+          const needed = Math.max(0, Math.ceil(rows.length * 0.8) - fixed);
+          panel.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div><h3 class="text-base font-extrabold">${t('ftPageTitle')}</h3><p class="text-xs" style="color:var(--text-muted);">${t('ftPageDesc')}</p></div>
+              <button type="button" data-nav="fixed" class="btn-primary rounded-xl px-4 py-2 text-xs font-bold">${state.lang === 'ar' ? 'فتح صفحة المعلم الثابت ←' : 'Open Full Page →'}</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              <div class="mini-stat"><div class="text-[11px]" style="color:var(--text-muted);">Eligible</div><div class="text-xl font-extrabold tabular">${rows.length}</div></div>
+              <div class="mini-stat"><div class="text-[11px]" style="color:var(--text-muted);">Fixed</div><div class="text-xl font-extrabold tabular" style="color:var(--emerald);">${fixed} (${pct}%)</div></div>
+              <div class="mini-stat"><div class="text-[11px]" style="color:var(--text-muted);">Unfixed</div><div class="text-xl font-extrabold tabular" style="color:var(--rose);">${unfixed}</div></div>
+              <div class="mini-stat"><div class="text-[11px]" style="color:var(--text-muted);">&gt;3 Teachers</div><div class="text-xl font-extrabold tabular" style="color:var(--amber);">${gt3}</div></div>
+              <div class="mini-stat"><div class="text-[11px]" style="color:var(--text-muted);">${state.lang === 'ar' ? 'محتاج لـ 80%' : 'Need for 80%'}</div><div class="text-xl font-extrabold tabular" style="color:${needed ? 'var(--rose)' : 'var(--emerald)'};">${needed}</div></div>
+            </div>`;
+        } else if (state.homeFocus === 'ec') {
+          const rows = state.ecRows.filter(r => !sc || r.agent_name === sc);
+          const done = rows.filter(r => Number(r.completed_classes) >= 1).length;
+          const l01 = rows.filter(r => Number(r.student_level) <= 1).length;
+          const l23 = rows.filter(r => Number(r.student_level) >= 2).length;
+          const pct = rows.length ? Math.round((done / rows.length) * 100) : 0;
+          const needed = Math.max(0, Math.ceil(rows.length * 0.4) - done);
+          panel.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div><h3 class="text-base font-extrabold">${t('ecPageTitle')}</h3><p class="text-xs" style="color:var(--text-muted);">${t('ecPageDesc')}</p></div>
+              <button type="button" data-nav="ec" class="btn-primary rounded-xl px-4 py-2 text-xs font-bold">${state.lang === 'ar' ? 'فتح صفحة English Club ←' : 'Open Full Page →'}</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              <div class="mini-stat"><div class="text-[11px]" style="color:var(--text-muted);">Eligible</div><div class="text-xl font-extrabold tabular">${rows.length}</div></div>
+              <div class="mini-stat"><div class="text-[11px]" style="color:var(--text-muted);">Completed</div><div class="text-xl font-extrabold tabular" style="color:var(--emerald);">${done} (${pct}%)</div></div>
+              <div class="mini-stat"><div class="text-[11px]" style="color:var(--text-muted);">Level 0 &amp; 1</div><div class="text-xl font-extrabold tabular" style="color:var(--accent);">${l01}</div></div>
+              <div class="mini-stat"><div class="text-[11px]" style="color:var(--text-muted);">Level 2 &amp; 3</div><div class="text-xl font-extrabold tabular" style="color:var(--indigo);">${l23}</div></div>
+              <div class="mini-stat"><div class="text-[11px]" style="color:var(--text-muted);">${state.lang === 'ar' ? 'محتاج لـ 40%' : 'Need for 40%'}</div><div class="text-xl font-extrabold tabular" style="color:${needed ? 'var(--rose)' : 'var(--emerald)'};">${needed}</div></div>
+            </div>`;
+        } else if (state.homeFocus === 'duration') {
+          const td = todayStr();
+          const tRows = state.durationRows.filter(r => (!sc || r.agent_name === sc) && r.call_date === td);
+          const mins = Math.round(tRows.reduce((s, r) => s + Number(r.duration_minutes || 0), 0));
+          const eff = tRows.reduce((s, r) => s + Number(r.effective_calls || 0), 0);
+          const goal = 150 * Math.max(1, sc ? 1 : (state.registeredAgents.length || 1));
+          panel.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div><h3 class="text-base font-extrabold">${t('dqTitle')}</h3><p class="text-xs" style="color:var(--text-muted);">${t('dqDesc')}</p></div>
+              <button type="button" data-nav="performance" class="btn-primary rounded-xl px-4 py-2 text-xs font-bold">${state.lang === 'ar' ? 'فتح صفحة المدة والجودة ←' : 'Open Full Page →'}</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="mini-stat"><div class="text-[11px]" style="color:var(--text-muted);">${t('colDurMin')}</div><div class="text-xl font-extrabold tabular" style="color:var(--accent);">${mins}m</div></div>
+              <div class="mini-stat"><div class="text-[11px]" style="color:var(--text-muted);">${t('colEffCalls')}</div><div class="text-xl font-extrabold tabular">${eff}</div></div>
+              <div class="mini-stat"><div class="text-[11px]" style="color:var(--text-muted);">Goal</div><div class="text-xl font-extrabold tabular">${goal}m</div></div>
+              <div class="mini-stat"><div class="text-[11px]" style="color:var(--text-muted);">${t('colRemaining150')}</div><div class="text-xl font-extrabold tabular" style="color:${mins >= goal ? 'var(--emerald)' : 'var(--rose)'};">${Math.max(0, goal - mins)}m</div></div>
+            </div>`;
+        }
+        panel.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => setView(b.dataset.nav)));
+      }
+
+      // Render Class Consumption Page
+      function renderClassConsumptionPage() {
+        const sc = effectiveAgentScope();
+        const rows = state.ccRows.filter(r => !sc || r.agent_name === sc);
+        const thr = getCurrentCcThreshold();
+        document.querySelectorAll('[data-ccphase]').forEach(b => b.classList.toggle('active', b.dataset.ccphase === String(state.ccPhase)));
+        const met = rows.filter(r => Number(r.end_classes_num) >= thr).length;
+        const pct = rows.length ? Math.round((met / rows.length) * 100) : 0;
+        const targetCnt = Math.ceil(rows.length * 0.65);
+        const needed = Math.max(0, targetCnt - met);
+        $('ccSummaryGrid').innerHTML = [
+          `<div class="mini-stat"><div class="text-xs" style="color:var(--text-muted);">Eligible</div><div class="text-2xl font-extrabold tabular">${rows.length}</div></div>`,
+          `<div class="mini-stat"><div class="text-xs" style="color:var(--text-muted);">${thr}+ Classes</div><div class="text-2xl font-extrabold tabular" style="color:var(--cyan);">${met} (${pct}%)</div></div>`,
+          `<div class="mini-stat"><div class="text-xs" style="color:var(--text-muted);">65% Target</div><div class="text-2xl font-extrabold tabular">${targetCnt}</div></div>`,
+          `<div class="mini-stat"><div class="text-xs" style="color:var(--text-muted);">${state.lang === 'ar' ? 'محتاج للوصول لـ 65%' : 'Needed for 65%'}</div><div class="text-2xl font-extrabold tabular" style="color:${needed ? 'var(--rose)' : 'var(--emerald)'};">${needed}</div></div>`
+        ].join('');
+
+        const bins = [0,1,2,3,4,5,6,7,8,9,10,11,'12+'];
+        $('ccMultiSelectBar').innerHTML = bins.map(b => {
+          const cnt = rows.filter(r => b === '12+' ? Number(r.end_classes_num) >= 12 : Number(r.end_classes_num) === b).length;
+          const active = state.ccSelectedBins.includes(String(b));
+          return `<button type="button" data-ccbin="${b}" class="ms-pill ${active ? 'active' : ''}">${b}<span class="ms-cnt tabular">${cnt}</span></button>`;
+        }).join('');
+        $('ccMultiSelectBar').querySelectorAll('[data-ccbin]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const v = btn.dataset.ccbin;
+            if (state.ccSelectedBins.includes(v)) state.ccSelectedBins = state.ccSelectedBins.filter(x => x !== v);
+            else state.ccSelectedBins.push(v);
+            renderClassConsumptionPage();
+          });
+        });
+
+        const filtered = state.ccSelectedBins.length ? rows.filter(r => state.ccSelectedBins.some(b => b === '12+' ? Number(r.end_classes_num) >= 12 : Number(r.end_classes_num) === Number(b))) : rows;
+        $('ccTableBody').innerHTML = filtered.length ? filtered.map(r => {
+          const ok = Number(r.end_classes_num) >= thr;
+          return `<tr>
+            <td><button type="button" onclick="openSmartCrm('${escapeHtml(r.student_id)}')" class="font-bold text-blue-600 hover:underline tabular">${escapeHtml(r.student_id)}</button></td>
+            <td class="text-xs">${escapeHtml(r.agent_name || '—')}</td>
+            <td class="font-extrabold tabular">${Number(r.end_classes_num || 0)}</td>
+            <td class="tabular">${Number(r.booked_unattended || 0)}</td>
+            <td><span class="badge ${ok ? 'badge-green' : 'badge-red'}">${ok ? '✓ >= ' + thr : '< ' + thr}</span></td>
+          </tr>`;
+        }).join('') : `<tr><td colspan="5" class="py-8 text-xs" style="color:var(--text-muted);">${t('emptyTitle')}</td></tr>`;
+      }
+
+      // Render Fixed Teacher Page
+      function renderFixedTeacherPage() {
+        const sc = effectiveAgentScope();
+        const rows = state.ftRows.filter(r => !sc || r.agent_name === sc);
+        document.querySelectorAll('[data-ftfilter]').forEach(b => b.classList.toggle('active', b.dataset.ftfilter === state.ftFilter));
+        const fixed = rows.filter(r => Number(r.is_fixed) === 1).length;
+        const unfixed = rows.length - fixed;
+        const gt3 = rows.filter(r => Number(r.gt3_teachers) === 1).length;
+        const pct = rows.length ? Math.round((fixed / rows.length) * 100) : 0;
+        const needed = Math.max(0, Math.ceil(rows.length * 0.8) - fixed);
+        $('ftSummaryGrid').innerHTML = [
+          `<div class="mini-stat"><div class="text-xs" style="color:var(--text-muted);">Eligible</div><div class="text-2xl font-extrabold tabular">${rows.length}</div></div>`,
+          `<div class="mini-stat"><div class="text-xs" style="color:var(--text-muted);">Fixed</div><div class="text-2xl font-extrabold tabular" style="color:var(--emerald);">${fixed} (${pct}%)</div></div>`,
+          `<div class="mini-stat"><div class="text-xs" style="color:var(--text-muted);">Unfixed</div><div class="text-2xl font-extrabold tabular" style="color:var(--rose);">${unfixed}</div></div>`,
+          `<div class="mini-stat"><div class="text-xs" style="color:var(--text-muted);">&gt;3 Teachers</div><div class="text-2xl font-extrabold tabular" style="color:var(--amber);">${gt3}</div></div>`,
+          `<div class="mini-stat"><div class="text-xs" style="color:var(--text-muted);">${state.lang === 'ar' ? 'محتاج لـ 80%' : 'Need 80%'}</div><div class="text-2xl font-extrabold tabular" style="color:${needed ? 'var(--rose)' : 'var(--emerald)'};">${needed}</div></div>`
+        ].join('');
+        const filtered = rows.filter(r => state.ftFilter === 'fixed' ? Number(r.is_fixed) === 1 : state.ftFilter === 'unfixed' ? Number(r.is_fixed) !== 1 : state.ftFilter === 'gt3' ? Number(r.gt3_teachers) === 1 : true);
+        $('ftTableBody').innerHTML = filtered.length ? filtered.map(r => `<tr>
+          <td><button type="button" onclick="openSmartCrm('${escapeHtml(r.student_id)}')" class="font-bold text-blue-600 hover:underline tabular">${escapeHtml(r.student_id)}</button></td>
+          <td class="text-xs">${escapeHtml(r.agent_name || '—')}</td>
+          <td class="tabular">${r.binding_teacher_amt ?? 0}</td>
+          <td class="tabular">${r.participating_amt ?? 0}</td>
+          <td><span class="badge ${Number(r.is_fixed) === 1 ? 'badge-green' : 'badge-red'}">${Number(r.is_fixed) === 1 ? 'Fixed' : 'Unfixed'}</span></td>
+          <td>${Number(r.gt3_teachers) === 1 ? '<span class="badge badge-amber">&gt;3</span>' : '—'}</td>
+        </tr>`).join('') : `<tr><td colspan="6" class="py-8 text-xs" style="color:var(--text-muted);">${t('emptyTitle')}</td></tr>`;
+      }
+
+      // Render English Club Page
+      function renderEnglishClubPage() {
+        const sc = effectiveAgentScope();
+        const rows = state.ecRows.filter(r => !sc || r.agent_name === sc);
+        document.querySelectorAll('[data-ecfilter]').forEach(b => b.classList.toggle('active', b.dataset.ecfilter === state.ecFilter));
+        const done = rows.filter(r => Number(r.completed_classes) >= 1).length;
+        const pct = rows.length ? Math.round((done / rows.length) * 100) : 0;
+        const l01 = rows.filter(r => Number(r.student_level) <= 1).length;
+        const l23 = rows.filter(r => Number(r.student_level) >= 2).length;
+        const needed = Math.max(0, Math.ceil(rows.length * 0.4) - done);
+        $('ecSummaryGrid').innerHTML = [
+          `<div class="mini-stat"><div class="text-xs" style="color:var(--text-muted);">Eligible</div><div class="text-2xl font-extrabold tabular">${rows.length}</div></div>`,
+          `<div class="mini-stat"><div class="text-xs" style="color:var(--text-muted);">Completed</div><div class="text-2xl font-extrabold tabular" style="color:var(--emerald);">${done} (${pct}%)</div></div>`,
+          `<div class="mini-stat"><div class="text-xs" style="color:var(--text-muted);">Level 0 &amp; 1</div><div class="text-2xl font-extrabold tabular" style="color:var(--accent);">${l01}</div></div>`,
+          `<div class="mini-stat"><div class="text-xs" style="color:var(--text-muted);">Level 2 &amp; 3</div><div class="text-2xl font-extrabold tabular" style="color:var(--indigo);">${l23}</div></div>`,
+          `<div class="mini-stat"><div class="text-xs" style="color:var(--text-muted);">${state.lang === 'ar' ? 'محتاج لـ 40%' : 'Need 40%'}</div><div class="text-2xl font-extrabold tabular" style="color:${needed ? 'var(--rose)' : 'var(--emerald)'};">${needed}</div></div>`
+        ].join('');
+        const filtered = rows.filter(r => {
+          if (state.ecFilter === 'L01') return Number(r.student_level) <= 1;
+          if (state.ecFilter === 'L23') return Number(r.student_level) >= 2;
+          if (state.ecFilter === 'done') return Number(r.completed_classes) >= 1;
+          if (state.ecFilter === 'pending') return Number(r.completed_classes) < 1;
+          return true;
+        });
+        $('ecTableBody').innerHTML = filtered.length ? filtered.map(r => `<tr>
+          <td><button type="button" onclick="openSmartCrm('${escapeHtml(r.student_id)}')" class="font-bold text-blue-600 hover:underline tabular">${escapeHtml(r.student_id)}</button></td>
+          <td class="text-xs">${escapeHtml(r.agent_name || '—')}</td>
+          <td><span class="badge ${Number(r.student_level) <= 1 ? 'badge-blue' : 'badge-neutral'}">L${r.student_level} (${Number(r.student_level) <= 1 ? '0&1' : '2&3'})</span></td>
+          <td class="tabular text-xs">${escapeHtml(r.first_payment_date || '—')}</td>
+          <td class="tabular">${r.self_booked ?? 0}</td>
+          <td class="tabular">${r.assisted_booked ?? 0}</td>
+          <td><span class="badge ${Number(r.completed_classes) >= 1 ? 'badge-green' : 'badge-red'}">${r.completed_classes ?? 0}</span></td>
+        </tr>`).join('') : `<tr><td colspan="7" class="py-8 text-xs" style="color:var(--text-muted);">${t('emptyTitle')}</td></tr>`;
+      }
+
+      // Render Allocation Page
+      function renderAllocationPage() {
+        const curM = state.allocMonth || currentMonthKey();
+        $('allocMonthFilter').value = curM;
+        const sc = effectiveAgentScope() || state.allocAgent;
+        const rows = state.allocRows.filter(r => String(r.moved_at || '').startsWith(curM) && (!sc || r.agent_name === sc));
+        document.querySelectorAll('[data-altype]').forEach(b => b.classList.toggle('active', b.dataset.altype === state.allocType));
+        const nNew = rows.filter(r => r.movement_type === 'new').length;
+        const nIn = rows.filter(r => r.movement_type === 'added').length;
+        const nOut = rows.filter(r => r.movement_type === 'removed').length;
+        $('allocSummaryGrid').innerHTML = [
+          `<div class="mini-stat"><div class="text-xs" style="color:var(--text-muted);">${t('allocNew')}</div><div class="text-2xl font-extrabold tabular" style="color:var(--emerald);">${nNew}</div></div>`,
+          `<div class="mini-stat"><div class="text-xs" style="color:var(--text-muted);">${t('allocAdded')}</div><div class="text-2xl font-extrabold tabular" style="color:var(--accent);">${nIn}</div></div>`,
+          `<div class="mini-stat"><div class="text-xs" style="color:var(--text-muted);">${t('allocRemoved')}</div><div class="text-2xl font-extrabold tabular" style="color:var(--rose);">${nOut}</div></div>`
+        ].join('');
+        const filtered = state.allocType === 'all' ? rows : rows.filter(r => r.movement_type === state.allocType);
+        $('allocTableBody').innerHTML = filtered.length ? filtered.map(r => `<tr>
+          <td class="tabular text-xs">${escapeHtml(String(r.moved_at || '').slice(0, 10))}</td>
+          <td><button type="button" onclick="openSmartCrm('${escapeHtml(r.student_id)}')" class="font-bold text-blue-600 hover:underline tabular">${escapeHtml(r.student_id)}</button></td>
+          <td class="text-xs">${escapeHtml(r.agent_name || '—')}</td>
+          <td><span class="badge ${r.movement_type === 'new' ? 'badge-green' : r.movement_type === 'added' ? 'badge-blue' : 'badge-red'}">${escapeHtml(r.movement_type)}</span></td>
+          <td class="text-xs" style="color:var(--text-muted);">${escapeHtml(r.details || '—')}</td>
+        </tr>`).join('') : `<tr><td colspan="5" class="py-8 text-xs" style="color:var(--text-muted);">${t('emptyTitle')}</td></tr>`;
+      }
+
+      // Render Duration & Quality Page
+      function renderDurationQualityView() {
+        const sc = effectiveAgentScope() || state.durAgentFilter;
+        const td = todayStr();
+        const cm = currentMonthKey();
+        const agentCount = sc ? 1 : Math.max(1, state.registeredAgents.length || 1);
+        $('todayDurDateLabel').textContent = td;
+
+        const todayRows = state.durationRows.filter(r => r.call_date === td && (!sc || r.agent_name === sc));
+        const tAtt = todayRows.reduce((a, r) => a + Number(r.attempts || 0), 0);
+        const tEff = todayRows.reduce((a, r) => a + Number(r.effective_calls || 0), 0);
+        const tMin = Math.round(todayRows.reduce((a, r) => a + Number(r.duration_minutes || 0), 0) * 10) / 10;
+        const tGoal = 150 * agentCount;
+        const tRem = Math.max(0, Math.round((tGoal - tMin) * 10) / 10);
+        const tPct = Math.min(100, Math.round((tMin / tGoal) * 100));
+        $('todayDurGrid').innerHTML = [
+          `<div class="mini-stat"><div class="text-[11px]" style="color:var(--text-muted);">${t('colAttempts')}</div><div class="text-lg font-extrabold tabular">${tAtt}</div></div>`,
+          `<div class="mini-stat"><div class="text-[11px]" style="color:var(--text-muted);">${t('colEffCalls')}</div><div class="text-lg font-extrabold tabular">${tEff}</div></div>`,
+          `<div class="mini-stat"><div class="text-[11px]" style="color:var(--text-muted);">${t('colDurMin')}</div><div class="text-lg font-extrabold tabular" style="color:var(--accent);">${tMin}</div></div>`,
+          `<div class="mini-stat"><div class="text-[11px]" style="color:var(--text-muted);">${t('colRemaining150')}</div><div class="text-lg font-extrabold tabular" style="color:${tRem === 0 ? 'var(--emerald)' : 'var(--rose)'};">${tRem}</div></div>`
+        ].join('');
+        $('todayDurPctLabel').textContent = `${tPct}%`;
+        $('todayDurBar').style.width = `${tPct}%`;
+
+        const wd = workingDaysInMonthElapsed();
+        const mtdRows = state.durationRows.filter(r => String(r.call_date || '').startsWith(cm) && (!sc || r.agent_name === sc));
+        const mAtt = mtdRows.reduce((a, r) => a + Number(r.attempts || 0), 0);
+        const mEff = mtdRows.reduce((a, r) => a + Number(r.effective_calls || 0), 0);
+        const mMin = Math.round(mtdRows.reduce((a, r) => a + Number(r.duration_minutes || 0), 0));
+        const mGoal = wd * 150 * agentCount;
+        const mPct = mGoal ? Math.min(100, Math.round((mMin / mGoal) * 100)) : 0;
+        $('mtdWorkDaysBadge').textContent = `${wd}d × 150m`;
+        $('mtdDurGrid').innerHTML = [
+          `<div class="mini-stat"><div class="text-[11px]" style="color:var(--text-muted);">${t('colAttempts')}</div><div class="text-lg font-extrabold tabular">${mAtt}</div></div>`,
+          `<div class="mini-stat"><div class="text-[11px]" style="color:var(--text-muted);">${t('colEffCalls')}</div><div class="text-lg font-extrabold tabular">${mEff}</div></div>`,
+          `<div class="mini-stat"><div class="text-[11px]" style="color:var(--text-muted);">${t('colDurMin')}</div><div class="text-lg font-extrabold tabular" style="color:var(--indigo);">${mMin}</div></div>`,
+          `<div class="mini-stat"><div class="text-[11px]" style="color:var(--text-muted);">MTD Goal</div><div class="text-lg font-extrabold tabular">${mGoal}</div></div>`
+        ].join('');
+        $('mtdDurPctLabel').textContent = `${mPct}%`;
+        $('mtdDurBar').style.width = `${mPct}%`;
+
+        const sortedDur = [...mtdRows].sort((a, b) => String(b.call_date).localeCompare(String(a.call_date)));
+        $('durTableBody').innerHTML = sortedDur.length ? sortedDur.map(r => {
+          const mins = Number(r.duration_minutes || 0);
+          const rem = Math.max(0, Math.round((150 - mins) * 10) / 10);
+          return `<tr>
+            <td class="tabular text-xs font-semibold">${escapeHtml(r.call_date)}</td>
+            <td class="text-xs">${escapeHtml(r.agent_name)}</td>
+            <td class="tabular">${r.attempts ?? 0}</td>
+            <td class="tabular">${r.effective_calls ?? 0}</td>
+            <td class="tabular font-extrabold" style="color:var(--accent);">${mins}</td>
+            <td class="tabular font-bold" style="color:${rem === 0 ? 'var(--emerald)' : 'var(--rose)'};">${rem}</td>
+            <td><span class="badge ${mins >= 150 ? 'badge-green' : 'badge-amber'}">${mins >= 150 ? '✓ Hit' : 'Below'}</span></td>
+          </tr>`;
+        }).join('') : `<tr><td colspan="7" class="py-8 text-xs" style="color:var(--text-muted);">${t('emptyTitle')}</td></tr>`;
+
+        const qRows = state.qualityRows.filter(r => !sc || r.agent_name === sc);
+        const showQAct = isRealAdmin();
+        $('qualityTableBody').innerHTML = qRows.length ? qRows.map((q, idx) => `<tr>
+          <td class="tabular text-xs">${escapeHtml(q.eval_date || '—')}</td>
+          <td class="text-xs">${escapeHtml(q.agent_name)}</td>
+          <td class="tabular text-xs font-semibold">${escapeHtml(q.student_id || '—')}</td>
+          <td><span class="badge ${Number(q.score) >= 85 ? 'badge-green' : Number(q.score) >= 70 ? 'badge-amber' : 'badge-red'} tabular">${q.score}/100</span></td>
+          <td class="text-xs">${escapeHtml(q.issues || '—')}</td>
+          <td class="text-xs">${escapeHtml(q.improvements || '—')}</td>
+          ${showQAct ? `<td><button type="button" data-del-qual="${idx}" class="btn-ghost text-rose-600 text-xs font-bold">✕</button></td>` : ''}
+        </tr>`).join('') : `<tr><td colspan="${showQAct ? 7 : 6}" class="py-8 text-xs" style="color:var(--text-muted);">${t('emptyTitle')}</td></tr>`;
+        if (showQAct) {
+          $('qualityTableBody').querySelectorAll('[data-del-qual]').forEach(b => b.addEventListener('click', () => {
+            state.qualityRows.splice(Number(b.dataset.delQual), 1);
+            safeStorage.set('crm_call_quality', JSON.stringify(state.qualityRows));
+            renderDurationQualityView();
+          }));
+        }
+      }
+
+      // Override renderPricesView to add Admin Edit/Delete buttons + localStorage custom overrides
+      const savedPrices = safeStorage.getJson('crm_custom_prices', null);
+      if (savedPrices) {
+        Object.keys(savedPrices).forEach(tp => { FULL_PRICES[tp] = savedPrices[tp]; });
+      }
+      const _origRenderPrices = renderPricesView;
+      renderPricesView = function() {
+        _origRenderPrices();
+        const showAct = isRealAdmin();
+        $('thPriceActions').classList.toggle('hidden', !showAct);
+        if (!showAct) return;
+        const rows = $('pricesTableBody').querySelectorAll('tr');
+        rows.forEach((tr, i) => {
+          const td = document.createElement('td');
+          td.innerHTML = `<div class="flex items-center justify-center gap-1">
+            <button type="button" data-edit-price="${i}" class="btn-secondary rounded-lg px-2 py-1 text-[11px] font-bold">Edit</button>
+            <button type="button" data-del-price="${i}" class="btn-ghost text-rose-600 px-1.5 py-1 text-xs font-bold">✕</button>
+          </div>`;
+          tr.appendChild(td);
+        });
+        $('pricesTableBody').querySelectorAll('[data-edit-price]').forEach(b => b.addEventListener('click', () => openPriceEditModal(Number(b.dataset.editPrice))));
+        $('pricesTableBody').querySelectorAll('[data-del-price]').forEach(b => b.addEventListener('click', () => {
+          const idx = Number(b.dataset.delPrice);
+          FULL_PRICES[state.priceType][Number(state.priceKids)].splice(idx, 1);
+          safeStorage.set('crm_custom_prices', JSON.stringify(FULL_PRICES));
+          renderPricesView();
+        }));
+      };
+
+      function openPriceEditModal(idx) {
+        const list = FULL_PRICES[state.priceType][Number(state.priceKids)] || [];
+        const row = idx >= 0 ? list[idx] : null;
+        $('peIndex').value = idx;
+        $('peType').value = state.priceType;
+        $('peKids').value = String(state.priceKids);
+        $('pePkg').value = row ? row.pkg : '';
+        $('peTotal').value = row ? row.total : 75;
+        $('pePerKid').value = row ? row.perKid : 75;
+        $('peOrig').value = row?.origSAR ?? '';
+        $('peDisc').value = row?.discSAR ?? '';
+        ['SAR','QAR','BHD','AED','KWD','OMR'].forEach(c => { $('pe' + c).value = row?.gcc?.[c] ?? ''; });
+        $('priceEditModal').classList.add('open');
+      }
+
+      // Smart Header-Based Multi-File Excel Parser + Strict Registered Agent Filter
+      const normHdr = s => String(s || '').replace(/\u2011|\u2013|\u2014/g, '-').trim().toLowerCase().replace(/\s+/g, ' ');
+      const _origRunImport = runImport;
+      runImport = async function() {
+        if (state.importFileKind === 'students') {
+          const prevMap = new Map(state.students.map(s => [String(s.student_id), s.agent_name]));
+          const allowed = new Set(state.registeredAgents.map(a => a.toLowerCase()));
+          if (allowed.size) {
+            state.parsedImportRows = state.parsedImportRows.filter(r => !r.agent_name || allowed.has(String(r.agent_name).trim().toLowerCase()));
+          }
+          // Track allocation movements
+          const nowIso = new Date().toISOString();
+          const newMap = new Map(state.parsedImportRows.map(r => [String(r.student_id), r.agent_name]));
+          const moves = [];
+          state.parsedImportRows.forEach(r => {
+            const sid = String(r.student_id);
+            if (!prevMap.has(sid)) moves.push({ moved_at: nowIso, student_id: sid, agent_name: r.agent_name, movement_type: 'new', details: 'New lead imported' });
+            else if (prevMap.get(sid) !== r.agent_name) {
+              moves.push({ moved_at: nowIso, student_id: sid, agent_name: r.agent_name, movement_type: 'added', details: `From ${prevMap.get(sid)}` });
+              moves.push({ moved_at: nowIso, student_id: sid, agent_name: prevMap.get(sid), movement_type: 'removed', details: `Moved to ${r.agent_name}` });
+            }
+          });
+          prevMap.forEach((ag, sid) => {
+            if (!newMap.has(sid)) moves.push({ moved_at: nowIso, student_id: sid, agent_name: ag, movement_type: 'removed', details: 'Not in latest sheet' });
+          });
+          if (moves.length) {
+            state.allocRows = [...moves, ...state.allocRows].slice(0, 2000);
+            safeStorage.set('crm_lead_movements', JSON.stringify(state.allocRows));
+          }
+          await _origRunImport();
+          return;
+        }
+        const rows = state.parsedGenericRows || [];
+        if (!rows.length) return;
+        if (state.importFileKind === 'cc') { state.ccRows = rows; safeStorage.set('crm_kpi_cc', JSON.stringify(rows)); }
+        else if (state.importFileKind === 'ft') { state.ftRows = rows; safeStorage.set('crm_kpi_ft', JSON.stringify(rows)); }
+        else if (state.importFileKind === 'ec') { state.ecRows = rows; safeStorage.set('crm_kpi_ec', JSON.stringify(rows)); }
+        else if (state.importFileKind === 'duration') {
+          const map = new Map(state.durationRows.map(r => [`${r.agent_name}|${r.call_date}`, r]));
+          rows.forEach(r => map.set(`${r.agent_name}|${r.call_date}`, r));
+          state.durationRows = [...map.values()];
+          safeStorage.set('crm_call_durations', JSON.stringify(state.durationRows));
+        }
+        showToast(`${state.importFileKind.toUpperCase()} imported: ${rows.length} rows`);
+        $('importModal').classList.remove('open');
+        renderAll();
+      };
+
+      // Wire smart Excel detection on #excelFileInput (capture phase so it handles all 5 formats cleanly)
+      $('excelFileInput').addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = evt => {
+          try {
+            const wb = XLSX.read(new Uint8Array(evt.target.result), { type: 'array' });
+            const ws = wb.Sheets[wb.SheetNames[0]];
+            const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+            if (!aoa.length) return;
+            const hdrs = aoa[0].map(normHdr);
+            const has = sub => hdrs.some(h => h.includes(sub));
+            const allowed = new Set(state.registeredAgents.map(a => a.toLowerCase()));
+            const keepAgent = ag => !allowed.size || allowed.has(String(ag || '').trim().toLowerCase());
+            const body = aoa.slice(1).filter(r => String(r[0] || '').trim().toLowerCase() !== 'total' && r.some(c => c !== ''));
+
+            if (has('completed classes') && has('student level')) {
+              state.importFileKind = 'ec';
+              const iId = hdrs.findIndex(h => h.includes('student id')), iLvl = hdrs.findIndex(h => h.includes('level')),
+                iAg = hdrs.findIndex(h => h === 'ss' || h.includes('agent')), iFp = hdrs.findIndex(h => h.includes('first payment')),
+                iSelf = hdrs.findIndex(h => h.includes('self-booked')), iAst = hdrs.findIndex(h => h.includes('assisted')),
+                iCmp = hdrs.findIndex(h => h.includes('completed'));
+              const parsed = body.map(r => ({
+                student_id: String(r[iId] || '').trim(),
+                student_level: Number(r[iLvl] || 0),
+                agent_name: String(r[iAg] || '').trim(),
+                first_payment_date: String(r[iFp] || '').trim(),
+                self_booked: Number(r[iSelf] || 0),
+                assisted_booked: Number(r[iAst] || 0),
+                completed_classes: Number(r[iCmp] || 0)
+              })).filter(r => r.student_id && keepAgent(r.agent_name));
+              state.parsedGenericRows = parsed;
+              $('importPreview').classList.remove('hidden');
+              $('importPreview').innerHTML = `<strong>English Club Detected</strong> · ${parsed.length} rows matched registered agents (skipped ${body.length - parsed.length}).`;
+              $('confirmImportBtn').disabled = parsed.length === 0;
+            } else if (has('binding teacher') || (has('fixed') && has('unfixed'))) {
+              state.importFileKind = 'ft';
+              const iAg = hdrs.findIndex(h => h.includes('agent')), iId = hdrs.findIndex(h => h.includes('stu id') || h.includes('student')),
+                iB = hdrs.findIndex(h => h.includes('binding')), iP = hdrs.findIndex(h => h.includes('participating amt')),
+                iF = hdrs.findIndex(h => h === 'fixed'), iG = hdrs.findIndex(h => h.includes('>3 teachers'));
+              const parsed = body.map(r => ({
+                student_id: String(r[iId] || '').trim(),
+                agent_name: String(r[iAg] || '').trim(),
+                binding_teacher_amt: Number(r[iB] || 0),
+                participating_amt: Number(r[iP] || 0),
+                is_fixed: Number(r[iF] || 0),
+                gt3_teachers: Number(r[iG] || 0)
+              })).filter(r => r.student_id && keepAgent(r.agent_name));
+              state.parsedGenericRows = parsed;
+              $('importPreview').classList.remove('hidden');
+              $('importPreview').innerHTML = `<strong>Fixed Teacher Detected</strong> · ${parsed.length} rows matched registered agents (skipped ${body.length - parsed.length}).`;
+              $('confirmImportBtn').disabled = parsed.length === 0;
+            } else if (has('end classes num') || has('>=4 %')) {
+              state.importFileKind = 'cc';
+              const iAg = hdrs.findIndex(h => h.includes('agent')), iId = hdrs.findIndex(h => h.includes('student id')),
+                iEnd = hdrs.findIndex(h => h.includes('end classes')), iUn = hdrs.findIndex(h => h.includes('unattended'));
+              const parsed = body.map(r => ({
+                student_id: String(r[iId] || '').trim(),
+                agent_name: String(r[iAg] || '').trim(),
+                end_classes_num: Number(r[iEnd] || 0),
+                booked_unattended: Number(r[iUn] || 0)
+              })).filter(r => r.student_id && keepAgent(r.agent_name));
+              state.parsedGenericRows = parsed;
+              $('importPreview').classList.remove('hidden');
+              $('importPreview').innerHTML = `<strong>Class Consumption Detected</strong> · ${parsed.length} rows matched registered agents (skipped ${body.length - parsed.length}).`;
+              $('confirmImportBtn').disabled = parsed.length === 0;
+            } else if (has('duration') || has('minutes') || has('المدة')) {
+              state.importFileKind = 'duration';
+              const iAg = hdrs.findIndex(h => h.includes('agent') || h.includes('الموظف') || h === 'ss'),
+                iDt = hdrs.findIndex(h => h.includes('date') || h.includes('التاريخ')),
+                iAt = hdrs.findIndex(h => h.includes('attempt') || h.includes('محاول')),
+                iEf = hdrs.findIndex(h => h.includes('effective') || h.includes('فعال')),
+                iMn = hdrs.findIndex(h => h.includes('duration') || h.includes('minute') || h.includes('المدة'));
+              const parsed = body.map(r => ({
+                agent_name: String(r[iAg] || '').trim(),
+                call_date: String(r[iDt] || todayStr()).slice(0, 10),
+                attempts: Number(r[iAt] || 0),
+                effective_calls: Number(r[iEf] || 0),
+                duration_minutes: Number(r[iMn] || 0)
+              })).filter(r => r.agent_name && keepAgent(r.agent_name));
+              state.parsedGenericRows = parsed;
+              $('importPreview').classList.remove('hidden');
+              $('importPreview').innerHTML = `<strong>Call Duration Detected</strong> · ${parsed.length} rows matched registered agents.`;
+              $('confirmImportBtn').disabled = parsed.length === 0;
+            } else {
+              state.importFileKind = 'students';
+            }
+          } catch (err) { /* fallback to default handler */ }
+        };
+        reader.readAsArrayBuffer(file);
+      }, true);
+
+      // Hook V3 UI Events
+      document.addEventListener('click', e => {
+        const attBtn = e.target.closest('[data-att-delta]');
+        if (attBtn) adjustAttempts(attBtn.dataset.attId, Number(attBtn.dataset.attDelta));
+      });
+      document.querySelectorAll('#homeFocusBar [data-focus]').forEach(b => b.addEventListener('click', () => setHomeFocus(b.dataset.focus)));
+      document.querySelectorAll('[data-ccphase]').forEach(b => b.addEventListener('click', () => { state.ccPhase = b.dataset.ccphase; renderClassConsumptionPage(); }));
+      $('ccClearFilterBtn').addEventListener('click', () => { state.ccSelectedBins = []; renderClassConsumptionPage(); });
+      document.querySelectorAll('[data-ftfilter]').forEach(b => b.addEventListener('click', () => { state.ftFilter = b.dataset.ftfilter; renderFixedTeacherPage(); }));
+      document.querySelectorAll('[data-ecfilter]').forEach(b => b.addEventListener('click', () => { state.ecFilter = b.dataset.ecfilter; renderEnglishClubPage(); }));
+      document.querySelectorAll('[data-altype]').forEach(b => b.addEventListener('click', () => { state.allocType = b.dataset.altype; renderAllocationPage(); }));
+      $('allocMonthFilter').addEventListener('change', e => { state.allocMonth = e.target.value; renderAllocationPage(); });
+      $('allocAgentFilter').addEventListener('change', e => { state.allocAgent = e.target.value; renderAllocationPage(); });
+      $('durAgentFilter').addEventListener('change', e => { state.durAgentFilter = e.target.value; renderDurationQualityView(); });
+      $('agentViewSelect').addEventListener('change', e => applyAgentView(e.target.value));
+      $('exitAgentViewBtn').addEventListener('click', () => applyAgentView(''));
+
+      // Duration Modal events
+      $('addDurationBtn').addEventListener('click', () => { $('durFormDate').value = todayStr(); $('durationModal').classList.add('open'); });
+      $('closeDurationModalBtn').addEventListener('click', () => $('durationModal').classList.remove('open'));
+      $('cancelDurationModalBtn').addEventListener('click', () => $('durationModal').classList.remove('open'));
+      $('durationForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const entry = {
+          agent_name: $('durFormAgent').value,
+          call_date: $('durFormDate').value,
+          attempts: Number($('durFormAttempts').value || 0),
+          effective_calls: Number($('durFormEffective').value || 0),
+          duration_minutes: Number($('durFormMinutes').value || 0)
+        };
+        const idx = state.durationRows.findIndex(r => r.agent_name === entry.agent_name && r.call_date === entry.call_date);
+        if (idx >= 0) state.durationRows[idx] = entry; else state.durationRows.push(entry);
+        safeStorage.set('crm_call_durations', JSON.stringify(state.durationRows));
+        $('durationModal').classList.remove('open');
+        showToast(t('save'));
+        renderDurationQualityView();
+      });
+
+      // Quality Modal events
+      $('addQualityBtn').addEventListener('click', () => { $('qualFormDate').value = todayStr(); $('qualFormScore').value = 85; $('qualFormIssues').value = ''; $('qualFormImprove').value = ''; $('qualityModal').classList.add('open'); });
+      $('closeQualityModalBtn').addEventListener('click', () => $('qualityModal').classList.remove('open'));
+      $('cancelQualityModalBtn').addEventListener('click', () => $('qualityModal').classList.remove('open'));
+      $('qualityForm').addEventListener('submit', e => {
+        e.preventDefault();
+        state.qualityRows.unshift({
+          agent_name: $('qualFormAgent').value,
+          eval_date: $('qualFormDate').value,
+          student_id: $('qualFormStudent').value.trim(),
+          score: Number($('qualFormScore').value || 0),
+          issues: $('qualFormIssues').value.trim(),
+          improvements: $('qualFormImprove').value.trim()
+        });
+        safeStorage.set('crm_call_quality', JSON.stringify(state.qualityRows));
+        $('qualityModal').classList.remove('open');
+        showToast(t('save'));
+        renderDurationQualityView();
+      });
+
+      // Price Edit Modal events
+      $('addPriceBtn').addEventListener('click', () => openPriceEditModal(-1));
+      $('closePriceEditBtn').addEventListener('click', () => $('priceEditModal').classList.remove('open'));
+      $('cancelPriceEditBtn').addEventListener('click', () => $('priceEditModal').classList.remove('open'));
+      $('priceEditForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const tp = $('peType').value, kd = Number($('peKids').value), idx = Number($('peIndex').value);
+        const obj = {
+          pkg: $('pePkg').value.trim(),
+          total: Number($('peTotal').value || 0),
+          perKid: Number($('pePerKid').value || 0),
+          origSAR: $('peOrig').value ? Number($('peOrig').value) : null,
+          discSAR: $('peDisc').value ? Number($('peDisc').value) : null,
+          gcc: {
+            SAR: $('peSAR').value ? Number($('peSAR').value) : null,
+            QAR: $('peQAR').value ? Number($('peQAR').value) : null,
+            BHD: $('peBHD').value ? Number($('peBHD').value) : null,
+            AED: $('peAED').value ? Number($('peAED').value) : null,
+            KWD: $('peKWD').value ? Number($('peKWD').value) : null,
+            OMR: $('peOMR').value ? Number($('peOMR').value) : null
+          }
+        };
+        if (!FULL_PRICES[tp]) FULL_PRICES[tp] = { 1: [], 2: [], 3: [] };
+        if (idx >= 0 && state.priceType === tp && Number(state.priceKids) === kd) FULL_PRICES[tp][kd][idx] = obj;
+        else FULL_PRICES[tp][kd].push(obj);
+        safeStorage.set('crm_custom_prices', JSON.stringify(FULL_PRICES));
+        $('priceEditModal').classList.remove('open');
+        showToast(t('save'));
+        renderPricesView();
+      });
+
+      // Load registered agents automatically right after loadStudents finishes
+      const _origLoadStudents = loadStudents;
+      loadStudents = async function() {
+        await _origLoadStudents();
+        await loadRegisteredAgents();
+        renderAll();
+      };
+
+    </script>
 </body>
 </html>
