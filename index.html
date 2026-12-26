@@ -805,6 +805,26 @@
       .podium-chip { cursor: pointer; }
       .score-bar-track { height: 8px; border-radius: 999px; background: var(--surface-subtle); overflow: hidden; border: 1px solid var(--border); }
       .score-bar-fill { height: 100%; border-radius: 999px; transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+
+      /* V7 Sticky Table Headers + Soft Dimmed Rows + KPI Filter Row */
+      .overflow-x-auto.scrollbar-thin { max-height: 68vh; overflow-y: auto; }
+      .crm-table thead th {
+        position: sticky; top: 0; z-index: 6;
+        background: #f8fafc !important;
+        box-shadow: 0 1px 0 var(--border);
+      }
+      .dark .crm-table thead th { background: #1e293b !important; }
+      tr.row-dim-notint td { opacity: 0.62; background: rgba(148,163,184,0.09) !important; }
+      tr.row-dim-dead td { opacity: 0.6; background: rgba(244,63,94,0.09) !important; }
+      .col-filter-row th { position: sticky; top: 38px; z-index: 5; background: #fff !important; padding: 4px 6px !important; }
+      .dark .col-filter-row th { background: #0f172a !important; }
+      .col-filter-inp {
+        width: 100%; min-width: 60px; font-size: 11px; font-weight: 600;
+        padding: 3px 6px; border-radius: 7px; border: 1px solid var(--border-strong);
+        background: var(--surface-subtle); color: var(--text-primary); outline: none;
+      }
+      .col-filter-inp:focus { border-color: var(--accent); background: var(--surface); }
+      .kpi-toggle-row { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
     </style>
 </head>
 <body>
@@ -1027,13 +1047,13 @@
         </div>
 
         <!-- Visual Radial KPI Rings (Clickable to Focus!) -->
-        <section id="kpiRingsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5"></section>
+        <section id="kpiRingsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></section>
 
         <!-- Expandable Focus Detail Panel (Animated) -->
         <div id="homeFocusDetail" class="hidden kpi-focus-panel panel-expand"></div>
 
         <!-- Clean Quick Access Tiles (Uncluttered) -->
-        <div class="flex items-center justify-between">
+        <div id="homeOverviewBar" class="flex items-center justify-between">
           <span class="text-xs font-extrabold" style="color:var(--text-secondary);" data-i18n="homeDetailsLabel">تفاصيل الطلاب والشارتات</span>
           <button type="button" id="toggleHomeOverviewBtn" class="btn-secondary rounded-lg px-2.5 py-1 text-xs font-bold flex items-center gap-1">
             <span id="toggleHomeOverviewIcon">−</span>
@@ -1512,13 +1532,20 @@
         <div class="surface rounded-2xl overflow-hidden shadow-sm">
           <div class="overflow-x-auto scrollbar-thin">
             <table class="crm-table">
-              <thead>
+              <thead id="ccThead">
                 <tr>
-                  <th>Student ID</th>
-                  <th data-i18n="colAgent">الإيجنت</th>
-                  <th data-i18n="ccEndClasses">الحصص المكتملة</th>
-                  <th data-i18n="ccUnattended">محجوز لم يُحضر</th>
-                  <th data-i18n="colStatus">حالة التارجت</th>
+                  <th class="sortable" data-ccsort="student_id">Student ID<span class="sort-arrow">⇅</span></th>
+                  <th class="sortable" data-ccsort="agent_name"><span data-i18n="colAgent">الإيجنت</span><span class="sort-arrow">⇅</span></th>
+                  <th class="sortable" data-ccsort="end_classes_num"><span data-i18n="ccEndClasses">الحصص المكتملة</span><span class="sort-arrow">⇅</span></th>
+                  <th class="sortable" data-ccsort="booked_unattended"><span data-i18n="ccUnattended">محجوز لم يُحضر</span><span class="sort-arrow">⇅</span></th>
+                  <th class="sortable" data-ccsort="status"><span data-i18n="colStatus">حالة التارجت</span><span class="sort-arrow">⇅</span></th>
+                </tr>
+                <tr class="col-filter-row">
+                  <th><input type="text" class="col-filter-inp" data-ccfilt="student_id" placeholder="بحث..." /></th>
+                  <th><input type="text" class="col-filter-inp" data-ccfilt="agent_name" placeholder="فلتر..." /></th>
+                  <th><input type="text" class="col-filter-inp" data-ccfilt="end_classes_num" placeholder="مثال: 5" /></th>
+                  <th><input type="text" class="col-filter-inp" data-ccfilt="booked_unattended" placeholder="مثال: 2" /></th>
+                  <th><input type="text" class="col-filter-inp" data-ccfilt="status" placeholder=">= / <" /></th>
                 </tr>
               </thead>
               <tbody id="ccTableBody"></tbody>
@@ -1555,14 +1582,22 @@
         <div class="surface rounded-2xl overflow-hidden shadow-sm">
           <div class="overflow-x-auto scrollbar-thin">
             <table class="crm-table">
-              <thead>
+              <thead id="ftThead">
                 <tr>
-                  <th>Student ID</th>
-                  <th data-i18n="colAgent">الإيجنت</th>
-                  <th data-i18n="ftBinding">Binding Amt</th>
-                  <th data-i18n="ftPart">Participating</th>
-                  <th data-i18n="colStatus">الحالة</th>
-                  <th>&gt;3 Teachers</th>
+                  <th class="sortable" data-ftsort="student_id">Student ID<span class="sort-arrow">⇅</span></th>
+                  <th class="sortable" data-ftsort="agent_name"><span data-i18n="colAgent">الإيجنت</span><span class="sort-arrow">⇅</span></th>
+                  <th class="sortable" data-ftsort="binding_teacher_amt"><span data-i18n="ftBinding">Binding Amt</span><span class="sort-arrow">⇅</span></th>
+                  <th class="sortable" data-ftsort="participating_amt"><span data-i18n="ftPart">Participating</span><span class="sort-arrow">⇅</span></th>
+                  <th class="sortable" data-ftsort="is_fixed"><span data-i18n="colStatus">الحالة</span><span class="sort-arrow">⇅</span></th>
+                  <th class="sortable" data-ftsort="gt3_teachers">&gt;3 Teachers<span class="sort-arrow">⇅</span></th>
+                </tr>
+                <tr class="col-filter-row">
+                  <th><input type="text" class="col-filter-inp" data-ftfilt="student_id" placeholder="بحث..." /></th>
+                  <th><input type="text" class="col-filter-inp" data-ftfilt="agent_name" placeholder="فلتر..." /></th>
+                  <th><input type="text" class="col-filter-inp" data-ftfilt="binding_teacher_amt" placeholder="عدد" /></th>
+                  <th><input type="text" class="col-filter-inp" data-ftfilt="participating_amt" placeholder="عدد" /></th>
+                  <th><input type="text" class="col-filter-inp" data-ftfilt="is_fixed" placeholder="Fixed/Un" /></th>
+                  <th><input type="text" class="col-filter-inp" data-ftfilt="gt3_teachers" placeholder=">3" /></th>
                 </tr>
               </thead>
               <tbody id="ftTableBody"></tbody>
@@ -1600,15 +1635,24 @@
         <div class="surface rounded-2xl overflow-hidden shadow-sm">
           <div class="overflow-x-auto scrollbar-thin">
             <table class="crm-table">
-              <thead>
+              <thead id="ecThead">
                 <tr>
-                  <th>Student ID</th>
-                  <th data-i18n="colAgent">الإيجنت</th>
-                  <th data-i18n="ecLevel">المستوى</th>
-                  <th data-i18n="ecFirstPay">أول دفع</th>
-                  <th data-i18n="ecSelf">حجز ذاتي</th>
-                  <th data-i18n="ecAssisted">حجز بمساعدة</th>
-                  <th data-i18n="ecCompleted">مكتمل</th>
+                  <th class="sortable" data-ecsort="student_id">Student ID<span class="sort-arrow">⇅</span></th>
+                  <th class="sortable" data-ecsort="agent_name"><span data-i18n="colAgent">الإيجنت</span><span class="sort-arrow">⇅</span></th>
+                  <th class="sortable" data-ecsort="student_level"><span data-i18n="ecLevel">المستوى</span><span class="sort-arrow">⇅</span></th>
+                  <th class="sortable" data-ecsort="first_payment_date"><span data-i18n="ecFirstPay">أول دفع</span><span class="sort-arrow">⇅</span></th>
+                  <th class="sortable" data-ecsort="self_booked"><span data-i18n="ecSelf">حجز ذاتي</span><span class="sort-arrow">⇅</span></th>
+                  <th class="sortable" data-ecsort="assisted_booked"><span data-i18n="ecAssisted">حجز بمساعدة</span><span class="sort-arrow">⇅</span></th>
+                  <th class="sortable" data-ecsort="completed_classes"><span data-i18n="ecCompleted">مكتمل</span><span class="sort-arrow">⇅</span></th>
+                </tr>
+                <tr class="col-filter-row">
+                  <th><input type="text" class="col-filter-inp" data-ecfilt="student_id" placeholder="بحث..." /></th>
+                  <th><input type="text" class="col-filter-inp" data-ecfilt="agent_name" placeholder="فلتر..." /></th>
+                  <th><input type="text" class="col-filter-inp" data-ecfilt="student_level" placeholder="0..3" /></th>
+                  <th><input type="text" class="col-filter-inp" data-ecfilt="first_payment_date" placeholder="تاريخ" /></th>
+                  <th><input type="text" class="col-filter-inp" data-ecfilt="self_booked" placeholder="عدد" /></th>
+                  <th><input type="text" class="col-filter-inp" data-ecfilt="assisted_booked" placeholder="عدد" /></th>
+                  <th><input type="text" class="col-filter-inp" data-ecfilt="completed_classes" placeholder="0/1" /></th>
                 </tr>
               </thead>
               <tbody id="ecTableBody"></tbody>
@@ -2074,7 +2118,7 @@
       const SUPABASE_URL = 'https://pwoczfszzqtngbkqovov.supabase.co';
       const SUPABASE_KEY = 'sb_publishable_-9cYCHmUIpt40i9VEhBj7Q_R1dVZtQE';
       const SMARTCRM_BASE = 'https://lp.51talkjr.com/#/user-profile';
-      const PAGE_SIZE = 40;
+      const PAGE_SIZE = 100;
       const PLAN_PRICES = {
         Renew: {
           75: { 1: 2475, 2: 4350, 3: 5895 },
@@ -5827,6 +5871,241 @@ alter table public.students add column if not exists interest_rank text;`;
         });
       }
       applyHomeOverviewToggle();
+
+
+      // ================== V7: MERGED KPI CARD, FOCUS INLINE CHART, KPI SORT+FILTER & DIMMED ROWS ==================
+      state.focusChartOpen = false;
+      state.ccSort = { col: 'end_classes_num', dir: 'asc' };
+      state.ccColFilt = {};
+      state.ftSort = { col: 'is_fixed', dir: 'asc' };
+      state.ftColFilt = {};
+      state.ecSort = { col: 'completed_classes', dir: 'asc' };
+      state.ecColFilt = {};
+      let focusInlineChart = null;
+
+      // Override renderKpiRings: 4 balanced cards (Contact + Coverage merged into 1!)
+      renderKpiRings = function(list) {
+        const k = computeKpis(list);
+        const sc = effectiveAgentScope();
+        const ccList = state.ccRows.filter(r => !sc || r.agent_name === sc);
+        const ftList = state.ftRows.filter(r => !sc || r.agent_name === sc);
+        const ecList = state.ecRows.filter(r => !sc || r.agent_name === sc);
+        const thr = getCurrentCcThreshold();
+        const ccMet = ccList.length ? ccList.filter(r => Number(r.end_classes_num) >= thr).length : k.consMet;
+        const ccTot = ccList.length || k.consEligible;
+        const ccPct = ccTot ? Math.round((ccMet / ccTot) * 100) : 0;
+        const ftMet = ftList.length ? ftList.filter(r => Number(r.is_fixed) === 1).length : k.ftMet;
+        const ftTot = ftList.length || k.ftEligible;
+        const ftPct = ftTot ? Math.round((ftMet / ftTot) * 100) : 0;
+        const ecMet = ecList.length ? ecList.filter(r => Number(r.completed_classes) >= 1).length : k.ecMet;
+        const ecTot = ecList.length || k.ecEligible;
+        const ecPct = ecTot ? Math.round((ecMet / ecTot) * 100) : 0;
+
+        const r = 24, c = 2 * Math.PI * r;
+        const offset = c - (Math.min(Math.max(k.coveredPct, 0), 100) / 100) * c;
+        const mergedCard = `
+          <div class="ring-card ${state.homeFocus === 'all' ? 'focus-active' : ''}" data-focus-card="all">
+            <div class="relative w-[58px] h-[58px] shrink-0">
+              <svg class="ring-svg" viewBox="0 0 60 60">
+                <circle class="ring-bg" cx="30" cy="30" r="${r}"></circle>
+                <circle class="ring-fg" cx="30" cy="30" r="${r}" stroke="#4f46e5" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"></circle>
+              </svg>
+              <div class="absolute inset-0 flex items-center justify-center text-xs font-extrabold tabular">${k.coveredPct}%</div>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold truncate">${state.lang === 'ar' ? 'التواصل والتغطية' : 'Contact & Coverage'}</div>
+              <div class="text-[11px] font-semibold mt-0.5 tabular" style="color:var(--accent);">${state.lang === 'ar' ? 'تواصل' : 'Contact'}: ${k.contacted}/${k.total} (${k.contactedPct}%)</div>
+              <div class="text-[11px] font-semibold tabular" style="color:var(--indigo);">${state.lang === 'ar' ? 'تغطية' : 'Coverage'}: ${k.covered}/${k.total} (${k.coveredPct}%)</div>
+            </div>
+          </div>`;
+
+        const mk = (focus, label, pct, sub, color) => ringCard(label, pct, sub, color)
+          .replace('class="ring-card"', `class="ring-card ${state.homeFocus === focus ? 'focus-active' : ''}" data-focus-card="${focus}"`);
+
+        $('kpiRingsGrid').innerHTML = [
+          mergedCard,
+          mk('consumption', t('kpiCons'), ccPct, `${ccMet}/${ccTot} · ${thr}+ (${t('target')} 65%)`, ccPct >= 65 ? '#059669' : '#0891b2'),
+          mk('fixed', t('kpiFixed'), ftPct, `${ftMet}/${ftTot} · ${t('target')} 80%`, ftPct >= 80 ? '#059669' : '#d97706'),
+          mk('ec', t('kpiEc'), ecPct, `${ecMet}/${ecTot} · ${t('target')} 40%`, ecPct >= 40 ? '#059669' : '#e11d48')
+        ].join('');
+
+        $('kpiRingsGrid').querySelectorAll('[data-focus-card]').forEach(el => {
+          el.addEventListener('click', () => {
+            state.focusChartOpen = false;
+            setHomeFocus(el.dataset.focusCard);
+          });
+        });
+        const ovBar = $('homeOverviewBar');
+        if (ovBar) ovBar.classList.toggle('hidden', state.homeFocus !== 'all');
+        const ovWrap = $('homeOverviewWrap');
+        if (ovWrap) ovWrap.classList.toggle('hidden', state.homeFocus !== 'all' || !state.showHomeOverview);
+        renderHomeFocusPanel();
+      };
+
+      // Enhance renderHomeFocusPanel: adds expandable "+ إظهار الشارت والتفاصيل" button right BELOW the numbers!
+      const _v6RenderHomeFocusPanel = renderHomeFocusPanel;
+      renderHomeFocusPanel = function() {
+        _v6RenderHomeFocusPanel();
+        const panel = $('homeFocusDetail');
+        if (!panel || state.homeFocus === 'all') return;
+        const chartToggleBar = document.createElement('div');
+        chartToggleBar.className = 'kpi-toggle-row';
+        chartToggleBar.innerHTML = `
+          <span class="text-xs font-bold" style="color:var(--text-muted);">${state.lang === 'ar' ? 'الرسم البياني المختصر لهذا المؤشر' : 'Visual Chart Breakdown'}</span>
+          <button type="button" id="toggleFocusChartBtn" class="btn-secondary rounded-xl px-3 py-1.5 text-xs font-bold flex items-center gap-1.5">
+            <span>${state.focusChartOpen ? '−' : '+'}</span>
+            <span>${state.focusChartOpen ? (state.lang === 'ar' ? 'إخفاء الشارت' : 'Hide Chart') : (state.lang === 'ar' ? 'إظهار تفاصيل أكثر (الشارت)' : 'Show Chart')}</span>
+          </button>`;
+        const chartWrap = document.createElement('div');
+        chartWrap.id = 'focusInlineChartWrap';
+        chartWrap.className = state.focusChartOpen ? 'mt-3 pt-2 panel-expand' : 'hidden';
+        chartWrap.innerHTML = '<div class="relative h-56"><canvas id="focusInlineCanvas"></canvas></div>';
+        panel.appendChild(chartToggleBar);
+        panel.appendChild(chartWrap);
+        $('toggleFocusChartBtn').addEventListener('click', () => {
+          state.focusChartOpen = !state.focusChartOpen;
+          renderHomeFocusPanel();
+        });
+        if (state.focusChartOpen && window.Chart) {
+          requestAnimationFrame(() => drawFocusInlineChart());
+        }
+      };
+
+      function drawFocusInlineChart() {
+        const ctx = $('focusInlineCanvas')?.getContext('2d');
+        if (!ctx) return;
+        if (focusInlineChart) focusInlineChart.destroy();
+        const sc = effectiveAgentScope();
+        if (state.homeFocus === 'consumption') {
+          const rows = state.ccRows.filter(r => !sc || r.agent_name === sc);
+          const thr = getCurrentCcThreshold();
+          const bins = [0,1,2,3,4,5,6,7,8,9,10,11,'12+'];
+          const counts = bins.map(b => rows.filter(r => b === '12+' ? Number(r.end_classes_num) >= 12 : Number(r.end_classes_num) === b).length);
+          const colors = bins.map(b => (b === '12+' ? 12 : b) >= thr ? '#059669' : '#f59e0b');
+          focusInlineChart = new Chart(ctx, {
+            type: 'bar', data: { labels: bins.map(String), datasets: [{ data: counts, backgroundColor: colors, borderRadius: 6 }] },
+            plugins: [barLabelPlugin('')],
+            options: { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 20 } }, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+          });
+        } else if (state.homeFocus === 'fixed') {
+          const rows = state.ftRows.filter(r => !sc || r.agent_name === sc);
+          const fixed = rows.filter(r => Number(r.is_fixed) === 1).length;
+          const unfixed = rows.length - fixed;
+          const gt3 = rows.filter(r => Number(r.gt3_teachers) === 1).length;
+          focusInlineChart = new Chart(ctx, {
+            type: 'bar', data: { labels: ['Fixed', 'Unfixed', '>3 Teachers'], datasets: [{ data: [fixed, unfixed, gt3], backgroundColor: ['#059669', '#e11d48', '#d97706'], borderRadius: 8 }] },
+            plugins: [barLabelPlugin('')],
+            options: { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 20 } }, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+          });
+        } else if (state.homeFocus === 'ec') {
+          const rows = state.ecRows.filter(r => !sc || r.agent_name === sc);
+          const l01D = rows.filter(r => Number(r.student_level) <= 1 && Number(r.completed_classes) >= 1).length;
+          const l01P = rows.filter(r => Number(r.student_level) <= 1 && Number(r.completed_classes) < 1).length;
+          const l23D = rows.filter(r => Number(r.student_level) >= 2 && Number(r.completed_classes) >= 1).length;
+          const l23P = rows.filter(r => Number(r.student_level) >= 2 && Number(r.completed_classes) < 1).length;
+          focusInlineChart = new Chart(ctx, {
+            type: 'bar', data: { labels: ['Level 0 & 1', 'Level 2 & 3'], datasets: [{ label: 'مكتمل', data: [l01D, l23D], backgroundColor: '#059669', borderRadius: 6 }, { label: 'غير مكتمل', data: [l01P, l23P], backgroundColor: '#e11d48', borderRadius: 6 }] },
+            plugins: [barLabelPlugin('')],
+            options: { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 20 } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+          });
+        } else if (state.homeFocus === 'duration') {
+          const td = todayStr();
+          const tRows = state.durationRows.filter(r => (!sc || r.agent_name === sc) && r.call_date === td);
+          const mins = Math.round(tRows.reduce((s, r) => s + Number(r.duration_minutes || 0), 0));
+          const goal = 150 * Math.max(1, sc ? 1 : (state.registeredAgents.length || 1));
+          focusInlineChart = new Chart(ctx, {
+            type: 'bar', data: { labels: ['Achieved (min)', 'Remaining (min)'], datasets: [{ data: [mins, Math.max(0, goal - mins)], backgroundColor: ['#2563eb', '#e11d48'], borderRadius: 8 }] },
+            plugins: [barLabelPlugin('m')],
+            options: { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 20 } }, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+          });
+        }
+      }
+
+      // Soft dimmed styling for Not Interested & Dead Case rows in Leads Table
+      const _origRenderLeadsTable = renderLeadsTable;
+      renderLeadsTable = function() {
+        _origRenderLeadsTable();
+        $('leadsTableBody')?.querySelectorAll('tr').forEach(tr => {
+          const stSel = tr.querySelector('[data-inline-status]');
+          const deadBtn = tr.querySelector('[data-toggle-dead]');
+          if (deadBtn && deadBtn.classList.contains('active')) tr.classList.add('row-dim-dead');
+          else if (stSel && stSel.value === 'Not Interested') tr.classList.add('row-dim-notint');
+        });
+      };
+
+      // Column Sort + Filter helper for CC, FT, EC tables
+      function applySortAndColFilter(rows, sortCfg, filtCfg, thr) {
+        let out = rows.filter(r => Object.entries(filtCfg).every(([col, q]) => {
+          if (!q) return true;
+          const needle = q.toLowerCase();
+          let val = col === 'status' ? (Number(r.end_classes_num) >= thr ? '>= ' + thr : '< ' + thr) :
+                    col === 'is_fixed' && isNaN(Number(q)) ? (Number(r.is_fixed) === 1 ? 'fixed' : 'unfixed') :
+                    String(r[col] ?? '');
+          return val.toLowerCase().includes(needle);
+        }));
+        const dir = sortCfg.dir === 'asc' ? 1 : -1;
+        out.sort((a, b) => {
+          const va = sortCfg.col === 'status' ? (Number(a.end_classes_num) >= thr ? 1 : 0) : a[sortCfg.col];
+          const vb = sortCfg.col === 'status' ? (Number(b.end_classes_num) >= thr ? 1 : 0) : b[sortCfg.col];
+          if (typeof va === 'number' || typeof vb === 'number') return (Number(va || 0) - Number(vb || 0)) * dir;
+          return String(va || '').localeCompare(String(vb || '')) * dir;
+        });
+        return out;
+      }
+
+      // Wire CC, FT, EC sort headers & column filters
+      document.querySelectorAll('[data-ccsort]').forEach(th => th.addEventListener('click', () => {
+        const c = th.dataset.ccsort; state.ccSort = { col: c, dir: state.ccSort.col === c && state.ccSort.dir === 'asc' ? 'desc' : 'asc' }; renderClassConsumptionPage();
+      }));
+      document.querySelectorAll('[data-ccfilt]').forEach(inp => inp.addEventListener('input', () => {
+        state.ccColFilt[inp.dataset.ccfilt] = inp.value.trim(); renderClassConsumptionPage();
+      }));
+      document.querySelectorAll('[data-ftsort]').forEach(th => th.addEventListener('click', () => {
+        const c = th.dataset.ftsort; state.ftSort = { col: c, dir: state.ftSort.col === c && state.ftSort.dir === 'asc' ? 'desc' : 'asc' }; renderFixedTeacherPage();
+      }));
+      document.querySelectorAll('[data-ftfilt]').forEach(inp => inp.addEventListener('input', () => {
+        state.ftColFilt[inp.dataset.ftfilt] = inp.value.trim(); renderFixedTeacherPage();
+      }));
+      document.querySelectorAll('[data-ecsort]').forEach(th => th.addEventListener('click', () => {
+        const c = th.dataset.ecsort; state.ecSort = { col: c, dir: state.ecSort.col === c && state.ecSort.dir === 'asc' ? 'desc' : 'asc' }; renderEnglishClubPage();
+      }));
+      document.querySelectorAll('[data-ecfilt]').forEach(inp => inp.addEventListener('input', () => {
+        state.ecColFilt[inp.dataset.ecfilt] = inp.value.trim(); renderEnglishClubPage();
+      }));
+
+      // Wrap KPI page renders to apply column filter + sort cleanly
+      const _v6CC = renderClassConsumptionPage;
+      renderClassConsumptionPage = function() {
+        _v6CC();
+        const sc = effectiveAgentScope(), thr = getCurrentCcThreshold();
+        let rows = state.ccRows.filter(r => !sc || r.agent_name === sc);
+        if (state.ccSelectedBins.length) rows = rows.filter(r => state.ccSelectedBins.some(b => b === '12+' ? Number(r.end_classes_num) >= 12 : Number(r.end_classes_num) === Number(b)));
+        rows = applySortAndColFilter(rows, state.ccSort, state.ccColFilt, thr);
+        $('ccTableBody').innerHTML = rows.length ? rows.map(r => {
+          const ok = Number(r.end_classes_num) >= thr;
+          return `<tr><td><button type="button" onclick="openSmartCrm('${escapeHtml(r.student_id)}')" class="font-bold text-blue-600 hover:underline tabular">${escapeHtml(r.student_id)}</button></td><td class="text-xs">${escapeHtml(r.agent_name || '—')}</td><td class="font-extrabold tabular">${Number(r.end_classes_num || 0)}</td><td class="tabular">${Number(r.booked_unattended || 0)}</td><td><span class="badge ${ok ? 'badge-green' : 'badge-red'}">${ok ? '✓ >= ' + thr : '< ' + thr}</span></td></tr>`;
+        }).join('') : `<tr><td colspan="5" class="py-8 text-xs" style="color:var(--text-muted);">${t('emptyTitle')}</td></tr>`;
+      };
+
+      const _v6FT = renderFixedTeacherPage;
+      renderFixedTeacherPage = function() {
+        _v6FT();
+        const sc = effectiveAgentScope();
+        let rows = state.ftRows.filter(r => !sc || r.agent_name === sc);
+        rows = rows.filter(r => state.ftFilter === 'fixed' ? Number(r.is_fixed) === 1 : state.ftFilter === 'unfixed' ? Number(r.is_fixed) !== 1 : state.ftFilter === 'gt3' ? Number(r.gt3_teachers) === 1 : true);
+        rows = applySortAndColFilter(rows, state.ftSort, state.ftColFilt, 0);
+        $('ftTableBody').innerHTML = rows.length ? rows.map(r => `<tr><td><button type="button" onclick="openSmartCrm('${escapeHtml(r.student_id)}')" class="font-bold text-blue-600 hover:underline tabular">${escapeHtml(r.student_id)}</button></td><td class="text-xs">${escapeHtml(r.agent_name || '—')}</td><td class="tabular">${r.binding_teacher_amt ?? 0}</td><td class="tabular">${r.participating_amt ?? 0}</td><td><span class="badge ${Number(r.is_fixed) === 1 ? 'badge-green' : 'badge-red'}">${Number(r.is_fixed) === 1 ? 'Fixed' : 'Unfixed'}</span></td><td>${Number(r.gt3_teachers) === 1 ? '<span class="badge badge-amber">&gt;3</span>' : '—'}</td></tr>`).join('') : `<tr><td colspan="6" class="py-8 text-xs" style="color:var(--text-muted);">${t('emptyTitle')}</td></tr>`;
+      };
+
+      const _v6EC = renderEnglishClubPage;
+      renderEnglishClubPage = function() {
+        _v6EC();
+        const sc = effectiveAgentScope();
+        let rows = state.ecRows.filter(r => !sc || r.agent_name === sc);
+        rows = rows.filter(r => state.ecFilter === 'L01' ? Number(r.student_level) <= 1 : state.ecFilter === 'L23' ? Number(r.student_level) >= 2 : state.ecFilter === 'done' ? Number(r.completed_classes) >= 1 : state.ecFilter === 'pending' ? Number(r.completed_classes) < 1 : true);
+        rows = applySortAndColFilter(rows, state.ecSort, state.ecColFilt, 0);
+        $('ecTableBody').innerHTML = rows.length ? rows.map(r => `<tr><td><button type="button" onclick="openSmartCrm('${escapeHtml(r.student_id)}')" class="font-bold text-blue-600 hover:underline tabular">${escapeHtml(r.student_id)}</button></td><td class="text-xs">${escapeHtml(r.agent_name || '—')}</td><td><span class="badge ${Number(r.student_level) <= 1 ? 'badge-blue' : 'badge-neutral'}">L${r.student_level} (${Number(r.student_level) <= 1 ? '0&1' : '2&3'})</span></td><td class="tabular text-xs">${escapeHtml(r.first_payment_date || '—')}</td><td class="tabular">${r.self_booked ?? 0}</td><td class="tabular">${r.assisted_booked ?? 0}</td><td><span class="badge ${Number(r.completed_classes) >= 1 ? 'badge-green' : 'badge-red'}">${r.completed_classes ?? 0}</span></td></tr>`).join('') : `<tr><td colspan="7" class="py-8 text-xs" style="color:var(--text-muted);">${t('emptyTitle')}</td></tr>`;
+      };
 
       // Expose inline click helper globally
       window.openSmartCrm = openSmartCrm;
