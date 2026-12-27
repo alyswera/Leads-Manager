@@ -9,11 +9,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js" onerror="document.write('<script src=&quot;https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2&quot;><\/script>')"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" onerror="document.write('<script src=&quot;https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js&quot;><\/script>')"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" onerror="document.write('<script src=&quot;https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js&quot;><\/script>')"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.460.0/umd/lucide.min.js" onerror="document.write('<script src=&quot;https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js&quot;><\/script>')"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" onerror="document.write('<script src=&quot;https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js&quot;><\/script>')"></script>
   <style>
     :root {
       --bg: #f4f6fb;
@@ -2853,7 +2853,18 @@ alter table public.students add column if not exists interest_rank text;`;
       };
 
       // ================== STATE ==================
-      const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      const sb = (window.supabase && typeof window.supabase.createClient === 'function')
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+        : null;
+      if (!sb) {
+        setTimeout(() => {
+          const errEl = document.getElementById('loginError') || document.body.firstElementChild;
+          if (errEl) {
+            errEl.textContent = 'تعذر تحميل مكتبة الاتصال (شبكتك تحجب ملفات الاتصال (CDN) أو الإنترنت بطيء). جرب شبكة تانية أو Hotspot من الموبايل أو أوقف مانع الإعلانات.';
+            errEl.classList?.remove('hidden');
+          }
+        }, 100);
+      }
 
       const safeStorage = {
         get(k, d) { try { return localStorage.getItem(k) || d; } catch { return d; } },
@@ -3173,6 +3184,7 @@ alter table public.students add column if not exists interest_rank text;`;
 
       // ================== AUTH & DATA ==================
       async function initSession() {
+        if (!sb) return;
         const { data: { session } } = await sb.auth.getSession();
         if (session?.user) await handleSignedIn(session.user);
         else showLogin();
@@ -7770,6 +7782,23 @@ alter table public.students add column if not exists interest_rank text;`;
         _v16RenderDQ();
         renderHeroDurationCards();
       };
+
+      // V19: Ensure Dark Mode button is always visible even if Lucide icon CDN is blocked
+      function ensureThemeIconsVisible() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        ['themeToggleBtn', 'loginThemeBtn'].forEach(id => {
+          const btn = $(id);
+          if (!btn) return;
+          if (!btn.querySelector('svg')) {
+            btn.textContent = isDark ? '☀️' : '🌙';
+            btn.style.fontSize = '15px';
+          }
+        });
+      }
+      setTimeout(ensureThemeIconsVisible, 150);
+      ['themeToggleBtn', 'loginThemeBtn'].forEach(id => {
+        $(id)?.addEventListener('click', () => setTimeout(ensureThemeIconsVisible, 30));
+      });
 
       applyTheme();
       applyLang();
