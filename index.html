@@ -1201,16 +1201,27 @@
           </div>
         </div>
 
-        <!-- Daily Duration Log Table -->
+        <!-- Clean Separated Duration Logs (Daily / Monthly Tabs) -->
         <div class="surface rounded-2xl overflow-hidden shadow-sm">
-          <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-2" style="border-bottom:1px solid var(--border);">
-            <h3 class="text-sm font-bold flex items-center gap-2">
-              <i data-lucide="bar-chart-3" class="w-4 h-4" style="color:var(--cyan);"></i>
-              <span data-i18n="dailyDurTableTitle">سجل مدة المكالمات اليومي</span>
-            </h3>
-            <select id="durAgentFilter" class="input rounded-lg px-2.5 py-1 text-xs font-semibold hidden"></select>
+          <div class="px-5 py-3 flex flex-wrap items-center justify-between gap-2" style="border-bottom:1px solid var(--border);">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-durtab="daily" id="durTabDaily" class="chip-tab active flex items-center gap-1.5">
+                <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                <span data-i18n="durTabDailyLabel">السجل اليومي</span>
+              </button>
+              <button type="button" data-durtab="monthly" id="durTabMonthly" class="chip-tab flex items-center gap-1.5">
+                <i data-lucide="calendar-range" class="w-3.5 h-3.5"></i>
+                <span data-i18n="durTabMonthlyLabel">السجل الشهري (MTD)</span>
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="month" id="durMonthFilter" class="hidden input rounded-lg px-2.5 py-1 text-xs font-semibold" />
+              <select id="durAgentFilter" class="input rounded-lg px-2.5 py-1 text-xs font-semibold hidden"></select>
+            </div>
           </div>
-          <div class="overflow-x-auto scrollbar-thin">
+
+          <!-- Daily Table Panel -->
+          <div id="durDailyPanel" class="overflow-x-auto scrollbar-thin">
             <table class="crm-table">
               <thead>
                 <tr>
@@ -1224,6 +1235,25 @@
                 </tr>
               </thead>
               <tbody id="durTableBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Monthly Table Panel -->
+          <div id="durMonthlyPanel" class="hidden overflow-x-auto scrollbar-thin">
+            <table class="crm-table">
+              <thead>
+                <tr>
+                  <th data-i18n="colMonth">الشهر</th>
+                  <th data-i18n="colAgent">الإيجنت</th>
+                  <th data-i18n="colAttempts">إجمالي المحاولات</th>
+                  <th data-i18n="colEffCalls">المكالمات الفعالة</th>
+                  <th data-i18n="colEffRate">نسبة الفعالية</th>
+                  <th data-i18n="colDurMin">إجمالي المدة (د)</th>
+                  <th data-i18n="colAvgDur">متوسط المكالمة (د)</th>
+                  <th data-i18n="colStatus">مقابل هدف الشهر</th>
+                </tr>
+              </thead>
+              <tbody id="durMonthlyTableBody"></tbody>
             </table>
           </div>
         </div>
@@ -6895,6 +6925,85 @@ alter table public.students add column if not exists interest_rank text;`;
         if (tdBtn) tdBtn.textContent = isAr ? 'تحديث مدة المكالمات اليوم' : 'Update Today Duration';
         const tmBtn = document.querySelector('[data-i18n="updateMonthlyDur"]');
         if (tmBtn) tmBtn.textContent = isAr ? 'تحديث مدة المكالمات الشهرية' : 'Update Monthly Duration';
+      };
+
+
+      // ================== V13: CLEAN DAILY / MONTHLY DURATION LOG TABS ==================
+      state.durTab = 'daily';
+      state.durMonthFilter = '';
+
+      function applyDurTabUI() {
+        const isMonthly = state.durTab === 'monthly';
+        $('durTabDaily')?.classList.toggle('active', !isMonthly);
+        $('durTabMonthly')?.classList.toggle('active', isMonthly);
+        $('durDailyPanel')?.classList.toggle('hidden', isMonthly);
+        $('durMonthlyPanel')?.classList.toggle('hidden', !isMonthly);
+        $('durMonthFilter')?.classList.toggle('hidden', !isMonthly);
+      }
+
+      function renderMonthlyDurationTable() {
+        const mk = state.durMonthFilter || currentMonthKey();
+        if ($('durMonthFilter')) $('durMonthFilter').value = mk;
+        const sc = effectiveAgentScope() || state.durAgentFilter;
+        const wd = workingDaysInMonthElapsed();
+        const mGoal = wd * 150;
+
+        // Prefer Monthly Snapshot rows; fallback to aggregating daily rows for that month
+        let rows = (state.monthlyDurationRows || []).filter(r => r.month_key === mk && (!sc || r.agent_name === sc));
+        if (!rows.length) {
+          const map = new Map();
+          state.durationRows
+            .filter(r => String(r.call_date || '').startsWith(mk) && (!sc || r.agent_name === sc))
+            .forEach(r => {
+              const cur = map.get(r.agent_name) || { agent_name: r.agent_name, month_key: mk, attempts: 0, effective_calls: 0, duration_minutes: 0 };
+              cur.attempts += Number(r.attempts || 0);
+              cur.effective_calls += Number(r.effective_calls || 0);
+              cur.duration_minutes += Number(r.duration_minutes || 0);
+              map.set(r.agent_name, cur);
+            });
+          rows = [...map.values()];
+        }
+        rows = [...rows].sort((a, b) => Number(b.duration_minutes || 0) - Number(a.duration_minutes || 0));
+
+        const tbody = $('durMonthlyTableBody');
+        if (!tbody) return;
+        tbody.innerHTML = rows.length ? rows.map(r => {
+          const att = Number(r.attempts || 0);
+          const eff = Number(r.effective_calls || 0);
+          const mins = Math.round(Number(r.duration_minutes || 0) * 10) / 10;
+          const effRate = att ? Math.round((eff / att) * 100) : 0;
+          const avgDur = eff ? (mins / eff).toFixed(1) : '0.0';
+          const pctGoal = mGoal ? Math.round((mins / mGoal) * 100) : 0;
+          return `<tr>
+            <td class="tabular text-xs font-semibold">${escapeHtml(r.month_key || mk)}</td>
+            <td class="text-xs font-bold">${escapeHtml(r.agent_name)}</td>
+            <td class="tabular">${att}</td>
+            <td class="tabular">${eff}</td>
+            <td class="tabular font-semibold">${effRate}%</td>
+            <td class="tabular font-extrabold" style="color:var(--indigo);">${mins}</td>
+            <td class="tabular text-xs">${avgDur}</td>
+            <td><span class="badge ${pctGoal >= 100 ? 'badge-green' : pctGoal >= 70 ? 'badge-amber' : 'badge-red'} tabular">${pctGoal}% (${mGoal}m)</span></td>
+          </tr>`;
+        }).join('') : `<tr><td colspan="8" class="py-8 text-xs" style="color:var(--text-muted);">${t('emptyTitle')}</td></tr>`;
+      }
+
+      document.querySelectorAll('[data-durtab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.durTab = btn.dataset.durtab;
+          applyDurTabUI();
+          if (state.durTab === 'monthly') renderMonthlyDurationTable();
+        });
+      });
+      $('durMonthFilter')?.addEventListener('change', e => {
+        state.durMonthFilter = e.target.value;
+        renderMonthlyDurationTable();
+      });
+
+      const _v12RenderDQ = renderDurationQualityView;
+      renderDurationQualityView = function() {
+        _v12RenderDQ();
+        applyDurTabUI();
+        renderMonthlyDurationTable();
       };
 
       // Expose inline click helper globally
