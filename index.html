@@ -1146,8 +1146,12 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button id="addDurationBtn" type="button" class="btn-secondary hidden rounded-xl px-3 py-2 text-xs font-bold flex items-center gap-1.5">
-              <i data-lucide="plus" class="w-3.5 h-3.5" style="color:var(--accent);"></i>
-              <span data-i18n="addDuration">إضافة مدة يومية</span>
+              <i data-lucide="clipboard-paste" class="w-3.5 h-3.5" style="color:var(--accent);"></i>
+              <span data-i18n="updateTodayDur">تحديث مدة المكالمات اليوم</span>
+            </button>
+            <button id="addMonthlyDurBtn" type="button" class="btn-secondary hidden rounded-xl px-3 py-2 text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="calendar-plus" class="w-3.5 h-3.5" style="color:var(--indigo);"></i>
+              <span data-i18n="updateMonthlyDur">تحديث مدة المكالمات الشهرية</span>
             </button>
             <button id="addQualityBtn" type="button" class="btn-primary hidden rounded-xl px-3.5 py-2 text-xs font-bold flex items-center gap-1.5">
               <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i>
@@ -2124,6 +2128,38 @@
     <input id="cfpInput" type="text" class="input w-full rounded-lg px-2.5 py-1.5 text-xs" placeholder="اكتب للفلترة..." />
   </div>
 
+    <!-- ================= PASTE CALL DURATION MODAL (DAILY & MONTHLY) ================= -->
+  <div id="durPasteModal" class="modal-backdrop">
+    <div class="surface rounded-2xl w-full max-w-[680px] overflow-hidden shadow-xl">
+      <div class="px-5 py-4 flex items-center justify-between" style="border-bottom:1px solid var(--border);">
+        <div>
+          <h3 id="durPasteTitle" class="text-sm font-extrabold">تحديث مدة المكالمات اليوم</h3>
+          <p id="durPasteDesc" class="text-[11px]" style="color:var(--text-muted);">انسخ الجدول من السيستم (بصف العناوين أو بدونه) والصقه هنا ليتم تحليله تلقائياً.</p>
+        </div>
+        <button id="closeDurPasteBtn" type="button" class="btn-ghost rounded-lg p-1"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <div id="durPasteDateWrap" class="flex items-center gap-2">
+            <label for="durPasteDate" class="text-xs font-bold" style="color:var(--text-secondary);">تاريخ اليوم:</label>
+            <input id="durPasteDate" type="date" class="input rounded-xl px-3 py-1.5 text-xs font-semibold" />
+          </div>
+          <div id="durPasteMonthWrap" class="hidden flex items-center gap-2">
+            <label for="durPasteMonth" class="text-xs font-bold" style="color:var(--text-secondary);">الشهر:</label>
+            <input id="durPasteMonth" type="month" class="input rounded-xl px-3 py-1.5 text-xs font-semibold" />
+          </div>
+          <span class="text-[11px]" style="color:var(--text-muted);">يدعم اللصق المباشر (Tab-separated) لأسماء الموظفين + عدد المحاولات + المكالمات الفعّالة + المدة بالدقائق.</span>
+        </div>
+        <textarea id="durPasteArea" rows="8" class="input w-full rounded-xl p-3 text-xs font-mono" dir="ltr" placeholder="Employee Name&#9;First call Time&#9;...&#9;Call Number&#9;Effective call Number&#9;...&#9;Total effective call duration/min&#10;EGCC-alyswera&#9;2026-12-27 18:07&#9;...&#9;5&#9;2&#9;40.00%&#9;8&#9;4.0"></textarea>
+        <div id="durPastePreview" class="hidden surface-subtle rounded-xl p-3 text-xs space-y-2 max-h-48 overflow-y-auto scrollbar-thin"></div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" id="cancelDurPasteBtn" class="btn-secondary rounded-lg px-3.5 py-2 text-xs font-medium" data-i18n="cancel">إلغاء</button>
+          <button type="button" id="confirmDurPasteBtn" disabled class="btn-primary rounded-lg px-4 py-2 text-xs font-bold disabled:opacity-50" data-i18n="save">تحليل وحفظ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     (() => {
       // ================== CONFIG ==================
@@ -3007,6 +3043,7 @@ alter table public.students add column if not exists interest_rank text;`;
         $('leaderboardBlock').classList.remove('hidden');
         $('agentViewSwitchWrap').classList.toggle('hidden', !isAdmin);
         $('addDurationBtn').classList.toggle('hidden', !isAdmin);
+        if ($('addMonthlyDurBtn')) $('addMonthlyDurBtn').classList.toggle('hidden', !isAdmin);
         $('addQualityBtn').classList.toggle('hidden', !isAdmin);
         $('thQualActions').classList.toggle('hidden', !isAdmin);
         $('adminRankingWrap').classList.toggle('hidden', !isAdmin);
@@ -4776,6 +4813,7 @@ alter table public.students add column if not exists interest_rank text;`;
         $('adminRankingWrap').classList.toggle('hidden', !showAdmin);
         $('adminImportLogWrap').classList.toggle('hidden', !showAdmin);
         $('addDurationBtn').classList.toggle('hidden', !showAdmin);
+        if ($('addMonthlyDurBtn')) $('addMonthlyDurBtn').classList.toggle('hidden', !showAdmin);
         $('addQualityBtn').classList.toggle('hidden', !showAdmin);
         $('thQualActions').classList.toggle('hidden', !showAdmin);
         $('addPriceBtn').classList.toggle('hidden', !showAdmin);
@@ -6684,6 +6722,179 @@ alter table public.students add column if not exists interest_rank text;`;
         if (welcomeSub) welcomeSub.textContent = state.agentViewAs ? `${state.agentViewAs} (Agent View)` : (isRealAdmin() ? (isAr ? 'لوحة الإدارة التنفيذية' : 'Admin Executive Hub') : (state.profile?.agent_name || 'Agent Workspace'));
         applyHomeOverviewToggle();
         if (state.user) renderAll();
+      };
+
+
+      // ================== V12: PASTE DAILY & MONTHLY CALL DURATION PARSER ==================
+      state.durPasteMode = 'daily'; // 'daily' | 'monthly'
+      state.durPasteParsed = [];
+      state.monthlyDurationRows = safeStorage.getJson('crm_call_durations_mtd', []);
+
+      function parseCallDurationPaste(rawText, mode, fallbackDate, monthKey) {
+        const lines = String(rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (!lines.length) return { matched: [], skipped: 0 };
+
+        // Detect header row if present
+        let startIdx = 0;
+        let idxName = 0, idxFirst = 1, idxCalls = 5, idxEff = 6, idxDur = 8;
+        const firstCells = lines[0].split('\t').map(c => c.trim().toLowerCase());
+        if (firstCells.some(c => c.includes('employee') || c.includes('员工') || c.includes('call number') || c.includes('effective'))) {
+          startIdx = 1;
+          const fi = fn => firstCells.findIndex(fn);
+          const nI = fi(c => c.includes('employee') || c.includes('员工') || c.includes('agent'));
+          const fI = fi(c => c.includes('first call') && !c.includes('utc'));
+          const cI = fi(c => c.includes('call number') && !c.includes('effective'));
+          const eI = fi(c => c.includes('effective call number') || c.includes('有效通话次数'));
+          const dI = fi(c => c.includes('total effective call duration') || c.includes('总有效通话时长') || (c.includes('duration') && !c.includes('average')));
+          if (nI >= 0) idxName = nI;
+          if (fI >= 0) idxFirst = fI;
+          if (cI >= 0) idxCalls = cI;
+          if (eI >= 0) idxEff = eI;
+          if (dI >= 0) idxDur = dI;
+        }
+
+        const allowed = new Set(state.registeredAgents.map(a => a.toLowerCase()));
+        const matched = [];
+        let skipped = 0;
+        for (let i = startIdx; i < lines.length; i++) {
+          const cols = lines[i].split('\t').map(c => c.trim());
+          if (cols.length < 4) continue;
+          const agent = cols[idxName] || '';
+          if (!agent) continue;
+          if (allowed.size && !allowed.has(agent.toLowerCase())) { skipped++; continue; }
+          const dateMatch = String(cols[idxFirst] || '').match(/(\d{4}-\d{2}-\d{2})/);
+          const callDate = dateMatch ? dateMatch[1] : fallbackDate;
+          const attempts = Number(String(cols[idxCalls] || '0').replace(/,/g, '')) || 0;
+          const effective = Number(String(cols[idxEff] || '0').replace(/,/g, '')) || 0;
+          const minutes = Number(String(cols[idxDur] || '0').replace(/,/g, '')) || 0;
+          matched.push(mode === 'monthly'
+            ? { agent_name: agent, month_key: monthKey, attempts, effective_calls: effective, duration_minutes: minutes }
+            : { agent_name: agent, call_date: callDate, attempts, effective_calls: effective, duration_minutes: minutes }
+          );
+        }
+        return { matched, skipped };
+      }
+
+      function openDurPasteModal(mode) {
+        state.durPasteMode = mode;
+        state.durPasteParsed = [];
+        $('durPasteArea').value = '';
+        $('durPastePreview').classList.add('hidden');
+        $('durPastePreview').innerHTML = '';
+        $('confirmDurPasteBtn').disabled = true;
+        $('durPasteDate').value = todayStr();
+        $('durPasteMonth').value = currentMonthKey();
+        $('durPasteDateWrap').classList.toggle('hidden', mode !== 'daily');
+        $('durPasteMonthWrap').classList.toggle('hidden', mode !== 'monthly');
+        const isAr = state.lang === 'ar';
+        $('durPasteTitle').textContent = mode === 'monthly'
+          ? (isAr ? 'تحديث مدة المكالمات الشهرية (MTD)' : 'Update Monthly Call Duration (MTD)')
+          : (isAr ? 'تحديث مدة المكالمات اليوم' : 'Update Today Call Duration');
+        $('durPasteDesc').textContent = mode === 'monthly'
+          ? (isAr ? 'الصق جدول الشهر كامل من السيستم — سيتم حفظ الإجمالي الشهري لكل موظف مباشرة.' : 'Paste the full-month call table — updates MTD totals per agent.')
+          : (isAr ? 'الصق جدول اليوم من السيستم — سيتم تحليل المحاولات والمكالمات الفعّالة والدقائق تلقائياً.' : 'Paste today’s call table — parses attempts, effective calls, and minutes automatically.');
+        $('durPasteModal').classList.add('open');
+        setTimeout(() => $('durPasteArea').focus(), 80);
+      }
+
+      function updateDurPastePreview() {
+        const res = parseCallDurationPaste($('durPasteArea').value, state.durPasteMode, $('durPasteDate').value || todayStr(), $('durPasteMonth').value || currentMonthKey());
+        state.durPasteParsed = res.matched;
+        const prev = $('durPastePreview');
+        if (!res.matched.length && !res.skipped) {
+          prev.classList.add('hidden');
+          $('confirmDurPasteBtn').disabled = true;
+          return;
+        }
+        prev.classList.remove('hidden');
+        $('confirmDurPasteBtn').disabled = res.matched.length === 0;
+        prev.innerHTML = `
+          <div class="flex items-center justify-between font-bold text-xs">
+            <span style="color:var(--emerald);">✓ ${res.matched.length} موظف مطابق للحسابات المسجلة</span>
+            ${res.skipped ? `<span style="color:var(--amber);">تم تجاهل ${res.skipped} (بدون حساب)</span>` : ''}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
+            ${res.matched.map(r => `
+              <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg" style="background:var(--surface); border:1px solid var(--border);">
+                <span class="font-bold truncate">${escapeHtml(r.agent_name.replace(/^EGSS-|^EGCC-/i, ''))}</span>
+                <span class="tabular text-[11px]" style="color:var(--text-secondary);">${r.attempts} call · ${r.effective_calls} eff · <strong style="color:var(--accent);">${r.duration_minutes}m</strong></span>
+              </div>
+            `).join('')}
+          </div>`;
+      }
+
+      // Wire paste modal buttons (clone addDurationBtn so old manual-modal handler doesn't collide)
+      (function wireDurPaste() {
+        const oldBtn = $('addDurationBtn');
+        if (oldBtn) {
+          const fresh = oldBtn.cloneNode(true);
+          oldBtn.parentNode.replaceChild(fresh, oldBtn);
+          fresh.addEventListener('click', () => openDurPasteModal('daily'));
+        }
+        if ($('addMonthlyDurBtn')) $('addMonthlyDurBtn').addEventListener('click', () => openDurPasteModal('monthly'));
+        if ($('closeDurPasteBtn')) $('closeDurPasteBtn').addEventListener('click', () => $('durPasteModal').classList.remove('open'));
+        if ($('cancelDurPasteBtn')) $('cancelDurPasteBtn').addEventListener('click', () => $('durPasteModal').classList.remove('open'));
+        if ($('durPasteArea')) $('durPasteArea').addEventListener('input', updateDurPastePreview);
+        if ($('durPasteDate')) $('durPasteDate').addEventListener('change', updateDurPastePreview);
+        if ($('durPasteMonth')) $('durPasteMonth').addEventListener('change', updateDurPastePreview);
+        if ($('confirmDurPasteBtn')) $('confirmDurPasteBtn').addEventListener('click', async () => {
+          const rows = state.durPasteParsed || [];
+          if (!rows.length) return;
+          if (state.durPasteMode === 'daily') {
+            const map = new Map(state.durationRows.map(r => [`${r.agent_name}|${r.call_date}`, r]));
+            rows.forEach(r => map.set(`${r.agent_name}|${r.call_date}`, r));
+            state.durationRows = [...map.values()];
+            safeStorage.set('crm_call_durations', JSON.stringify(state.durationRows));
+            await sbUpsertBatches('call_durations', rows, 'agent_name,call_date');
+            showToast(`تم تحديث مدة المكالمات اليوم ✓ (${rows.length} موظف)`);
+          } else {
+            const mk = $('durPasteMonth').value || currentMonthKey();
+            const others = state.monthlyDurationRows.filter(r => r.month_key !== mk);
+            state.monthlyDurationRows = [...others, ...rows];
+            safeStorage.set('crm_call_durations_mtd', JSON.stringify(state.monthlyDurationRows));
+            // Also mirror to call_durations with date YYYY-MM-01? No, keep daily clean!
+            showToast(`تم تحديث مدة المكالمات الشهرية (MTD) ✓ (${rows.length} موظف)`);
+          }
+          $('durPasteModal').classList.remove('open');
+          renderDurationQualityView();
+        });
+      })();
+
+      // Enhance renderDurationQualityView: when a pasted Monthly Snapshot exists for this month, show it cleanly in MTD card!
+      const _v11RenderDQ = renderDurationQualityView;
+      renderDurationQualityView = function() {
+        _v11RenderDQ();
+        const cm = currentMonthKey();
+        const sc = effectiveAgentScope() || state.durAgentFilter;
+        const mtdSnap = (state.monthlyDurationRows || []).filter(r => r.month_key === cm && (!sc || r.agent_name === sc));
+        if (!mtdSnap.length) return;
+        const agentCount = sc ? 1 : Math.max(1, state.registeredAgents.length || 1);
+        const wd = workingDaysInMonthElapsed();
+        const mAtt = mtdSnap.reduce((a, r) => a + Number(r.attempts || 0), 0);
+        const mEff = mtdSnap.reduce((a, r) => a + Number(r.effective_calls || 0), 0);
+        const mMin = Math.round(mtdSnap.reduce((a, r) => a + Number(r.duration_minutes || 0), 0) * 10) / 10;
+        const mGoal = wd * 150 * agentCount;
+        const mPct = mGoal ? Math.min(100, Math.round((mMin / mGoal) * 100)) : 0;
+        $('mtdWorkDaysBadge').textContent = `MTD Snapshot · ${wd}d × 150m`;
+        $('mtdDurGrid').innerHTML = [
+          `<div class="mini-stat"><div class="text-[11px]" style="color:var(--text-muted);">${t('colAttempts')}</div><div class="text-lg font-extrabold tabular">${mAtt}</div></div>`,
+          `<div class="mini-stat"><div class="text-[11px]" style="color:var(--text-muted);">${t('colEffCalls')}</div><div class="text-lg font-extrabold tabular">${mEff}</div></div>`,
+          `<div class="mini-stat"><div class="text-[11px]" style="color:var(--text-muted);">${t('colDurMin')}</div><div class="text-lg font-extrabold tabular" style="color:var(--indigo);">${mMin}</div></div>`,
+          `<div class="mini-stat"><div class="text-[11px]" style="color:var(--text-muted);">MTD Goal</div><div class="text-lg font-extrabold tabular">${mGoal}</div></div>`
+        ].join('');
+        $('mtdDurPctLabel').textContent = `${mPct}%`;
+        $('mtdDurBar').style.width = `${mPct}%`;
+      };
+
+      // Update AR/EN dynamic button labels too
+      const _v11ApplyLang = applyLang;
+      applyLang = function() {
+        _v11ApplyLang();
+        const isAr = state.lang === 'ar';
+        const tdBtn = document.querySelector('[data-i18n="updateTodayDur"]');
+        if (tdBtn) tdBtn.textContent = isAr ? 'تحديث مدة المكالمات اليوم' : 'Update Today Duration';
+        const tmBtn = document.querySelector('[data-i18n="updateMonthlyDur"]');
+        if (tmBtn) tmBtn.textContent = isAr ? 'تحديث مدة المكالمات الشهرية' : 'Update Monthly Duration';
       };
 
       // Expose inline click helper globally
