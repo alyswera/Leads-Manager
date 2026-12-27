@@ -545,42 +545,69 @@
     .fu-clear-btn:hover { background: var(--emerald); color: #fff; transform: scale(1.06); }
     html[data-theme="dark"] .fu-clear-btn { background: rgba(16,185,129,0.18); border-color: rgba(52,211,153,0.4); color: #6ee7b7; }
     html[data-theme="dark"] .fu-clear-btn:hover { background: #10b981; color: #fff; }
-    .hero-dur-strip {
-      position: relative; margin-top: 12px; display: flex; flex-direction: column; gap: 6px;
+    /* V18: Symmetrical Center Hero Duration Slot (Admin Single Card + Popover | Agent 3 Cards) */
+    .hero-center-slot {
+      position: relative; display: flex; align-items: center; justify-content: center;
+      flex: 1 1 280px; min-width: 0;
     }
-    .hero-dur-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      font-size: 11px; color: rgba(255,255,255,0.85);
+    .hero-admin-dur-trigger {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 10px 18px; border-radius: 15px; cursor: pointer;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.28);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      color: #fff; box-shadow: 0 12px 26px -12px rgba(15,23,42,0.5);
+      transition: transform 0.2s cubic-bezier(.16,1,.3,1), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .hero-dur-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
-      gap: 8px;
+    .hero-admin-dur-trigger:hover, .hero-admin-dur-trigger.open {
+      transform: translateY(-2px);
+      background: rgba(255,255,255,0.23);
+      border-color: rgba(255,255,255,0.48);
+      box-shadow: 0 16px 32px -12px rgba(15,23,42,0.6), 0 0 18px rgba(96,165,250,0.35);
+    }
+    .hero-admin-popover {
+      position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%);
+      width: min(560px, 92vw); z-index: 60; padding: 12px; border-radius: 16px;
+      background: rgba(15,23,42,0.94); border: 1px solid rgba(255,255,255,0.2);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 24px 48px -12px rgba(2,6,23,0.65);
+      animation: heroPopIn 0.18s cubic-bezier(.16,1,.3,1);
+    }
+    @keyframes heroPopIn { from { opacity: 0; transform: translate(-50%, -6px) scale(0.97); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+    .hero-admin-pop-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 8px; margin-top: 8px;
+      max-height: 280px; overflow-y: auto;
     }
     .hero-dur-card {
       position: relative; text-align: right; cursor: pointer;
-      padding: 8px 10px; border-radius: 13px;
-      background: rgba(255,255,255,0.11);
-      border: 1px solid rgba(255,255,255,0.2);
-      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-      box-shadow: 0 8px 20px -10px rgba(15,23,42,0.45);
-      transition: transform 0.2s cubic-bezier(.16,1,.3,1), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-      animation: heroCardFloat 6s ease-in-out infinite;
-    }
-    .hero-dur-card:nth-child(2n) { animation-delay: -2s; }
-    .hero-dur-card:nth-child(3n) { animation-delay: -4s; }
-    @keyframes heroCardFloat {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-2.5px); }
+      padding: 8px 10px; border-radius: 12px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
     }
     .hero-dur-card:hover {
-      animation-play-state: paused;
-      transform: translateY(-4px) scale(1.02);
-      background: rgba(255,255,255,0.2);
+      transform: translateY(-2px);
+      background: rgba(255,255,255,0.16);
+      border-color: rgba(255,255,255,0.34);
+    }
+    .hero-agent-3cards {
+      display: grid; grid-template-columns: repeat(3, minmax(92px, 128px)); gap: 8px;
+    }
+    .hero-agent-stat {
+      text-align: center; cursor: pointer; padding: 8px 10px; border-radius: 14px;
+      background: rgba(255,255,255,0.13);
+      border: 1px solid rgba(255,255,255,0.24);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 8px 20px -10px rgba(15,23,42,0.45);
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+    .hero-agent-stat:hover {
+      transform: translateY(-3px);
+      background: rgba(255,255,255,0.22);
       border-color: rgba(255,255,255,0.42);
-      box-shadow: 0 14px 28px -10px rgba(15,23,42,0.6), 0 0 16px rgba(96,165,250,0.35);
     }
     .hero-dur-bar {
-      height: 3px; border-radius: 99px; background: rgba(255,255,255,0.16); overflow: hidden; margin-top: 6px;
+      height: 3px; border-radius: 99px; background: rgba(255,255,255,0.16); overflow: hidden; margin-top: 5px;
     }
     .hero-dur-bar > div { height: 100%; border-radius: 99px; transition: width 0.45s ease; }
     .hero-dur-mini-btn {
@@ -589,6 +616,13 @@
       color: #fff; cursor: pointer; transition: background 0.15s ease;
     }
     .hero-dur-mini-btn:hover { background: rgba(255,255,255,0.26); }
+    .hero-banner-v18 { overflow: visible !important; }
+    .hero-banner-v18 > .hero-bg-clip { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+    .header-sync-line {
+      font-size: 10px; line-height: 1.1; color: var(--text-muted);
+      display: flex; align-items: center; gap: 6px; white-space: nowrap;
+    }
+    .header-sync-sep { opacity: 0.45; }
     #fuReminderStack {
       position: fixed; bottom: 18px; left: 18px; z-index: 95;
       display: flex; flex-direction: column; gap: 10px; max-width: 340px; width: calc(100vw - 36px);
@@ -1001,6 +1035,10 @@
               <div class="text-[11px] leading-tight flex items-center gap-1.5" style="color: var(--text-muted);">
                 <span class="w-1.5 h-1.5 rounded-full pulse-dot" style="background: var(--emerald);"></span>
                 <span id="headerMonthLabel" class="tabular">2026-12</span>
+                <span class="header-sync-sep hidden md:inline">•</span>
+                <span id="headerDataUpdated" class="header-sync-line hidden md:inline tabular" title="آخر تحديث للبيانات"></span>
+                <span class="header-sync-sep hidden xl:inline">•</span>
+                <span id="headerDurUpdated" class="header-sync-line hidden xl:inline tabular" title="آخر تحديث لمدة المكالمات"></span>
               </div>
             </div>
           </button>
@@ -1098,11 +1136,13 @@
       <!-- ================= CLEAN VISUAL HOME VIEW ================= -->
       <section id="homeSection" class="space-y-5 view-animate">
         <!-- Hero Banner with Rotating Motivational Quote & Import Log Pill -->
-        <div class="rounded-2xl p-6 text-white relative overflow-hidden shadow-md" style="background: linear-gradient(125deg, #0f172a 0%, #1d4ed8 55%, #4f46e5 100%);">
-          <div class="absolute -left-10 -top-10 w-48 h-48 rounded-full opacity-15 bg-white"></div>
-          <div class="absolute left-28 -bottom-20 w-56 h-56 rounded-full opacity-10 bg-white"></div>
-          <div class="relative flex flex-wrap items-center justify-between gap-4">
-            <div class="max-w-2xl">
+        <div class="rounded-2xl p-6 text-white relative hero-banner-v18 shadow-md" style="background: linear-gradient(125deg, #0f172a 0%, #1d4ed8 55%, #4f46e5 100%);">
+          <div class="hero-bg-clip">
+            <div class="absolute -left-10 -top-10 w-48 h-48 rounded-full opacity-15 bg-white"></div>
+            <div class="absolute left-28 -bottom-20 w-56 h-56 rounded-full opacity-10 bg-white"></div>
+          </div>
+          <div class="relative flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+            <div class="lg:max-w-md shrink-0">
               <div class="flex flex-wrap items-center gap-2 mb-2">
                 <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full" style="background: rgba(255,255,255,0.16);" id="welcomeSubtitle">SS Tasks Manager</span>
                 <span id="importLogPill" class="hidden text-[11px] font-medium px-2.5 py-0.5 rounded-full flex items-center gap-1" style="background: rgba(16,185,129,0.24); border: 1px solid rgba(255,255,255,0.2);"></span>
@@ -1111,7 +1151,9 @@
               <h1 class="text-xl sm:text-2xl font-extrabold" id="welcomeTitle">أهلاً</h1>
               <p class="text-sm opacity-95 mt-1.5 font-medium" id="motivationalQuote"></p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
+            <!-- V18: Centered Symmetrical Call Duration Slot -->
+            <div id="heroDurationStrip" class="hero-center-slot hidden"></div>
+            <div class="flex flex-wrap items-center justify-center lg:justify-end gap-2 shrink-0">
               <select id="execAgentFilter" class="hidden rounded-xl px-3 py-2 text-xs font-semibold outline-none cursor-pointer" style="background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3); color:#fff;">
                 <option value="" style="color:#0f172a;">كل الفريق (All Team)</option>
               </select>
@@ -1125,8 +1167,6 @@
               </button>
             </div>
           </div>
-          <!-- V17: Interactive Floating Call Duration Cards -->
-          <div id="heroDurationStrip" class="hero-dur-strip hidden"></div>
           <!-- Sleek Compact Top Agents Podium Ribbon -->
           <div id="leaderboardBlock" class="relative mt-4 pt-3 flex flex-wrap items-center justify-between gap-2" style="border-top: 1px solid rgba(255,255,255,0.16);">
             <div class="flex flex-wrap items-center gap-2">
@@ -1165,13 +1205,20 @@
         <!-- Expandable Focus Detail Panel (Animated) -->
         <div id="homeFocusDetail" class="hidden kpi-focus-panel panel-expand"></div>
 
-        <!-- Clean Quick Access Tiles (Uncluttered) -->
-        <div id="homeOverviewWrap" class="space-y-4">
+        <!-- Unified Contact & Coverage Panel (Matches KPI Focus Panel Design) -->
+        <div id="homeOverviewWrap" class="kpi-focus-panel space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-extrabold" data-i18n="homeUnifiedTitle">التواصل والتغطية (Contact &amp; Coverage)</h3>
+            <p class="text-xs mt-0.5" style="color:var(--text-muted);" data-i18n="homeUnifiedSub">تقسيمات الطلاب وحالة المتابعة الحالية — اضغط على أي فئة لعرض قائمتها مباشرة.</p>
+          </div>
+          <button type="button" data-nav="leads" class="btn-primary rounded-xl px-4 py-2 text-xs font-bold flex items-center gap-1.5 shadow-sm" data-i18n="openLeadsFull">فتح صفحة الطلاب ←</button>
+        </div>
         <div id="hubCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
 
-        <div id="homeChartsToggleBar" class="flex items-center justify-between pt-1">
-          <span class="text-xs font-extrabold" style="color:var(--text-secondary);" data-i18n="homeChartsLabel">الرسوم البيانية والتحليلات</span>
-          <button type="button" id="toggleHomeOverviewBtn" class="btn-secondary rounded-lg px-3 py-1.5 text-xs font-bold flex items-center gap-1.5">
+        <div id="homeChartsToggleBar" class="flex items-center justify-between pt-3" style="border-top: 1px solid var(--border);">
+          <span class="text-xs font-semibold" style="color:var(--text-muted);" data-i18n="homeChartsLabel">الرسوم البيانية المختصرة لتفاصيل الطلاب</span>
+          <button type="button" id="toggleHomeOverviewBtn" class="btn-secondary rounded-xl px-3.5 py-1.5 text-xs font-bold flex items-center gap-1.5">
             <span id="toggleHomeOverviewIcon">−</span>
             <span id="toggleHomeOverviewTxt">إخفاء الشارتات</span>
           </button>
@@ -7504,80 +7551,177 @@ alter table public.students add column if not exists interest_rank text;`;
       setTimeout(checkDueFollowUpReminders, 3500);
 
 
-      // ================== V17: HERO FLOATING CALL DURATION CARDS ==================
+      // ================== V18: HERO DURATION (ADMIN POPOVER | AGENT 3 CARDS) + HEADER SYNC META ==================
+      state.heroDurPopoverOpen = false;
+      state.syncMeta = safeStorage.getJson('crm_sync_meta', { dataAt: '', durAt: '' });
+
+      function fmtShortStamp(isoStr) {
+        if (!isoStr) return '';
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return String(isoStr).slice(0, 16).replace('T', ' ');
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      function fmtDateOnly(isoStr) {
+        if (!isoStr) return '';
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return String(isoStr).slice(0, 10);
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      }
+
+      function renderHeaderSyncMeta() {
+        const isAr = state.lang === 'ar';
+        // Compute latest data update from students or saved meta
+        let dataIso = state.syncMeta?.dataAt || '';
+        if (!dataIso && Array.isArray(state.students) && state.students.length) {
+          const maxTs = state.students.reduce((m, s) => {
+            const t = s.last_updated_at || '';
+            return t > m ? t : m;
+          }, '');
+          if (maxTs) dataIso = maxTs;
+        }
+        const durIso = state.syncMeta?.durAt || '';
+        const elData = $('headerDataUpdated');
+        const elDur = $('headerDurUpdated');
+        if (elData) {
+          elData.textContent = dataIso
+            ? (isAr ? `بيانات: ${fmtDateOnly(dataIso)}` : `Data: ${fmtDateOnly(dataIso)}`)
+            : '';
+        }
+        if (elDur) {
+          elDur.textContent = durIso
+            ? (isAr ? `مكالمات: ${fmtShortStamp(durIso)}` : `Calls: ${fmtShortStamp(durIso)}`)
+            : '';
+        }
+      }
+
+      function recordSyncMeta(kind) {
+        const nowIso = new Date().toISOString();
+        if (kind === 'data') state.syncMeta.dataAt = nowIso;
+        if (kind === 'dur') state.syncMeta.durAt = nowIso;
+        safeStorage.set('crm_sync_meta', JSON.stringify(state.syncMeta));
+        if (isRealAdmin() && typeof sbUpsertSetting === 'function') {
+          sbUpsertSetting('last_sync_meta', state.syncMeta);
+        }
+        renderHeaderSyncMeta();
+      }
+
       function renderHeroDurationCards() {
+        renderHeaderSyncMeta();
         const container = $('heroDurationStrip');
         if (!container) return;
         const allDaily = Array.isArray(state.durationRows) ? state.durationRows : [];
-        if (!allDaily.length) {
-          container.classList.add('hidden');
-          container.innerHTML = '';
-          return;
-        }
         const scope = effectiveAgentScope();
+        const isAr = state.lang === 'ar';
+
+        // Pick today's date if present, otherwise latest synced date
         const filteredScope = scope ? allDaily.filter(r => r.agent_name === scope) : allDaily;
-        if (!filteredScope.length) {
-          container.classList.add('hidden');
-          container.innerHTML = '';
-          return;
-        }
-        // Prefer today's date; otherwise show the latest synced date
         const today = todayStr();
-        let activeDate = filteredScope.some(r => r.call_date === today)
+        const activeDate = filteredScope.some(r => r.call_date === today)
           ? today
           : [...new Set(filteredScope.map(r => r.call_date).filter(Boolean))].sort().pop();
-        const rows = filteredScope
-          .filter(r => r.call_date === activeDate)
-          .sort((a, b) => Number(b.duration_minutes || 0) - Number(a.duration_minutes || 0));
+        const rows = activeDate
+          ? filteredScope
+              .filter(r => r.call_date === activeDate)
+              .sort((a, b) => Number(b.duration_minutes || 0) - Number(a.duration_minutes || 0))
+          : [];
 
-        if (!rows.length) {
-          container.classList.add('hidden');
-          container.innerHTML = '';
+        // AGENT (or Agent View): 3 symmetrical centered cards (Attempts, Effective, Minutes) — NO agent name!
+        if (!isRealAdmin()) {
+          const att = rows.reduce((a, r) => a + Number(r.attempts || 0), 0);
+          const eff = rows.reduce((a, r) => a + Number(r.effective_calls || 0), 0);
+          const mins = Math.round(rows.reduce((a, r) => a + Number(r.duration_minutes || 0), 0) * 10) / 10;
+          const pct = Math.min(100, Math.round((mins / 150) * 100));
+          const barColor = mins >= 150 ? '#34d399' : mins >= 90 ? '#fbbf24' : '#60a5fa';
+          container.classList.remove('hidden');
+          container.innerHTML = `
+            <div class="hero-agent-3cards">
+              <button type="button" class="hero-agent-stat" data-open-perf="1" title="${isAr ? 'عدد المحاولات' : 'Attempts'}">
+                <div class="text-[10px] font-bold opacity-85">${isAr ? 'المحاولات' : 'Attempts'}</div>
+                <div class="text-lg font-extrabold text-white tabular mt-0.5">${att}</div>
+              </button>
+              <button type="button" class="hero-agent-stat" data-open-perf="1" title="${isAr ? 'المكالمات الفعّالة' : 'Effective Calls'}">
+                <div class="text-[10px] font-bold opacity-85">${isAr ? 'الفعّالة' : 'Effective'}</div>
+                <div class="text-lg font-extrabold tabular mt-0.5" style="color:#6ee7b7;">${eff}</div>
+              </button>
+              <button type="button" class="hero-agent-stat" data-open-perf="1" title="${isAr ? 'مدة المكالمات' : 'Call Duration'} (${pct}% / 150m)">
+                <div class="text-[10px] font-bold opacity-85">${isAr ? 'المدة' : 'Duration'}</div>
+                <div class="text-lg font-extrabold tabular mt-0.5" style="color:${barColor};">${mins}<span class="text-[10px] opacity-80">m</span></div>
+                <div class="hero-dur-bar"><div style="width:${pct}%; background:${barColor};"></div></div>
+              </button>
+            </div>
+          `;
+          container.querySelectorAll('[data-open-perf]').forEach(b => b.addEventListener('click', () => navigateTo('performance')));
           return;
         }
 
-        const isAr = state.lang === 'ar';
-        const totalAtt = rows.reduce((a, r) => a + Number(r.attempts || 0), 0);
-        const totalEff = rows.reduce((a, r) => a + Number(r.effective_calls || 0), 0);
+        // ADMIN: Single sleek centered card ("مدة المكالمات") that toggles a floating popover of all agents!
         const totalMin = Math.round(rows.reduce((a, r) => a + Number(r.duration_minutes || 0), 0) * 10) / 10;
-
+        const totalEff = rows.reduce((a, r) => a + Number(r.effective_calls || 0), 0);
+        const totalAtt = rows.reduce((a, r) => a + Number(r.attempts || 0), 0);
         container.classList.remove('hidden');
         container.innerHTML = `
-          <div class="hero-dur-head">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="font-extrabold flex items-center gap-1">📞 ${isAr ? 'مكالمات اليوم' : "Today's Calls"}</span>
-              <span class="px-2 py-0.5 rounded-full tabular text-[10px]" style="background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.2);">${escapeHtml(activeDate || '')}</span>
-              ${!scope ? `<span class="opacity-85 tabular text-[10px]">${isAr ? 'إجمالي' : 'Total'}: ${totalAtt} · ${totalEff} eff · ${totalMin}m</span>` : ''}
-            </div>
-            ${isRealAdmin() ? `<button type="button" id="heroQuickPasteDurBtn" class="hero-dur-mini-btn">+ ${isAr ? 'تحديث المدة' : 'Update'}</button>` : ''}
-          </div>
-          <div class="hero-dur-grid">
-            ${rows.map(r => {
-              const shortName = String(r.agent_name || '').replace(/^EGSS-|^EGCC-/i, '');
-              const att = Number(r.attempts || 0);
-              const eff = Number(r.effective_calls || 0);
-              const mins = Math.round(Number(r.duration_minutes || 0) * 10) / 10;
-              const pct = Math.min(100, Math.round((mins / 150) * 100));
-              const barColor = mins >= 150 ? '#34d399' : mins >= 90 ? '#fbbf24' : '#60a5fa';
-              return `
-                <button type="button" class="hero-dur-card" data-hero-dur-agent="${escapeHtml(r.agent_name)}" title="${escapeHtml(r.agent_name)} — ${pct}% of 150m">
-                  <div class="flex items-center justify-between gap-1">
-                    <span class="text-[11px] font-extrabold text-white truncate">${escapeHtml(shortName)}</span>
-                    <span class="text-[11px] font-extrabold tabular px-1.5 py-0.2 rounded-md" style="background:rgba(255,255,255,0.16); color:${barColor};">${mins}m</span>
+          <div class="relative inline-block">
+            <button type="button" id="heroAdminDurBtn" class="hero-admin-dur-trigger ${state.heroDurPopoverOpen ? 'open' : ''}">
+              <span class="text-base">📞</span>
+              <span class="text-sm font-extrabold">${isAr ? 'مدة المكالمات' : 'Call Duration'}</span>
+              <span class="text-[11px] font-extrabold tabular px-2 py-0.5 rounded-full" style="background:rgba(255,255,255,0.18);">${totalMin}m</span>
+              <span class="text-[10px] opacity-80">${state.heroDurPopoverOpen ? '▲' : '▼'}</span>
+            </button>
+            ${state.heroDurPopoverOpen ? `
+              <div id="heroAdminDurPopover" class="hero-admin-popover">
+                <div class="flex items-center justify-between gap-2 pb-2" style="border-bottom:1px solid rgba(255,255,255,0.14);">
+                  <div class="flex items-center gap-2 flex-wrap text-xs text-white">
+                    <span class="font-extrabold">${isAr ? 'مكالمات الفريق' : 'Team Calls'}</span>
+                    ${activeDate ? `<span class="text-[10px] px-2 py-0.5 rounded-full tabular" style="background:rgba(255,255,255,0.12);">${escapeHtml(activeDate)}</span>` : ''}
+                    <span class="text-[10px] opacity-80 tabular">${totalAtt} call · ${totalEff} eff · ${totalMin}m</span>
                   </div>
-                  <div class="flex items-center justify-between gap-2 mt-1.5 text-[10px]" style="color:rgba(255,255,255,0.86);">
-                    <span class="tabular">${isAr ? 'محاولة' : 'Call'}: <strong class="text-white">${att}</strong></span>
-                    <span class="tabular">${isAr ? 'فعّالة' : 'Eff'}: <strong class="text-white">${eff}</strong></span>
+                  <button type="button" id="heroQuickPasteDurBtn" class="hero-dur-mini-btn">+ ${isAr ? 'تحديث المدة' : 'Update'}</button>
+                </div>
+                ${rows.length ? `
+                  <div class="hero-admin-pop-grid">
+                    ${rows.map(r => {
+                      const shortName = String(r.agent_name || '').replace(/^EGSS-|^EGCC-/i, '');
+                      const att = Number(r.attempts || 0);
+                      const eff = Number(r.effective_calls || 0);
+                      const mins = Math.round(Number(r.duration_minutes || 0) * 10) / 10;
+                      const pct = Math.min(100, Math.round((mins / 150) * 100));
+                      const barColor = mins >= 150 ? '#34d399' : mins >= 90 ? '#fbbf24' : '#60a5fa';
+                      return `
+                        <button type="button" class="hero-dur-card" data-hero-dur-agent="${escapeHtml(r.agent_name)}">
+                          <div class="flex items-center justify-between gap-1">
+                            <span class="text-[11px] font-extrabold text-white truncate">${escapeHtml(shortName)}</span>
+                            <span class="text-[11px] font-extrabold tabular" style="color:${barColor};">${mins}m</span>
+                          </div>
+                          <div class="flex items-center justify-between gap-2 mt-1 text-[10px]" style="color:rgba(255,255,255,0.82);">
+                            <span class="tabular">${isAr ? 'محاولة' : 'Call'}: <strong class="text-white">${att}</strong></span>
+                            <span class="tabular">${isAr ? 'فعّالة' : 'Eff'}: <strong class="text-white">${eff}</strong></span>
+                          </div>
+                          <div class="hero-dur-bar"><div style="width:${pct}%; background:${barColor};"></div></div>
+                        </button>`;
+                    }).join('')}
                   </div>
-                  <div class="hero-dur-bar"><div style="width:${pct}%; background:${barColor};"></div></div>
-                </button>`;
-            }).join('')}
+                ` : `<div class="text-xs text-center py-4 opacity-75">${isAr ? 'لا توجد بيانات مكالمات بعد' : 'No call duration data yet'}</div>`}
+              </div>
+            ` : ''}
           </div>
         `;
 
-        container.querySelector('#heroQuickPasteDurBtn')?.addEventListener('click', () => openDurPasteModal('daily'));
+        container.querySelector('#heroAdminDurBtn')?.addEventListener('click', e => {
+          e.stopPropagation();
+          state.heroDurPopoverOpen = !state.heroDurPopoverOpen;
+          renderHeroDurationCards();
+        });
+        container.querySelector('#heroAdminDurPopover')?.addEventListener('click', e => e.stopPropagation());
+        container.querySelector('#heroQuickPasteDurBtn')?.addEventListener('click', () => {
+          state.heroDurPopoverOpen = false;
+          openDurPasteModal('daily');
+        });
         container.querySelectorAll('[data-hero-dur-agent]').forEach(btn => {
           btn.addEventListener('click', () => {
+            state.heroDurPopoverOpen = false;
             state.durAgentFilter = btn.dataset.heroDurAgent;
             state.durTab = 'daily';
             if ($('durAgentFilter')) $('durAgentFilter').value = state.durAgentFilter;
@@ -7585,6 +7729,35 @@ alter table public.students add column if not exists interest_rank text;`;
           });
         });
       }
+
+      document.addEventListener('click', () => {
+        if (state.heroDurPopoverOpen) {
+          state.heroDurPopoverOpen = false;
+          renderHeroDurationCards();
+        }
+      });
+
+      // Hook last_sync_meta load into loadSharedCloudData
+      const _v17LoadCloud = loadSharedCloudData;
+      loadSharedCloudData = async function() {
+        await _v17LoadCloud();
+        try {
+          const { data } = await sb.from('app_settings').select('value').eq('key', 'last_sync_meta').maybeSingle();
+          if (data && data.value && typeof data.value === 'object') {
+            state.syncMeta = { ...state.syncMeta, ...data.value };
+            safeStorage.set('crm_sync_meta', JSON.stringify(state.syncMeta));
+          }
+        } catch (e) {}
+        renderHeaderSyncMeta();
+      };
+
+      // Update sync timestamps when duration paste confirms or Excel import confirms
+      $('confirmDurPasteBtn')?.addEventListener('click', () => {
+        setTimeout(() => recordSyncMeta('dur'), 200);
+      });
+      $('confirmImportBtn')?.addEventListener('click', () => {
+        setTimeout(() => recordSyncMeta('data'), 600);
+      });
 
       const _v16RenderAll = renderAll;
       renderAll = function() {
