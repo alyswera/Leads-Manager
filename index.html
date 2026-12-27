@@ -13,6 +13,7 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
     :root {
       --bg: #f4f6fb;
@@ -1217,6 +1218,10 @@
             <div class="flex flex-wrap items-center gap-2">
               <input type="month" id="durMonthFilter" class="hidden input rounded-lg px-2.5 py-1 text-xs font-semibold" />
               <select id="durAgentFilter" class="input rounded-lg px-2.5 py-1 text-xs font-semibold hidden"></select>
+              <button type="button" id="snapDurationBtn" class="btn-secondary rounded-lg px-2.5 py-1 text-xs font-bold flex items-center gap-1.5" style="color:var(--accent); border-color:rgba(37,99,235,0.3);">
+                <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                <span data-i18n="snapShotBtn">لقطة شاشة</span>
+              </button>
             </div>
           </div>
 
@@ -1265,6 +1270,7 @@
               <i data-lucide="shield-check" class="w-4 h-4" style="color:var(--emerald);"></i>
               <span data-i18n="qualityTableTitle">تقييمات جودة المكالمات (Quality Evaluations)</span>
             </h3>
+            <button type="button" id="snapQualityBtn" class="btn-secondary rounded-lg px-2.5 py-1 text-xs font-bold flex items-center gap-1.5" style="color:var(--emerald); border-color:rgba(5,150,105,0.3);"><i data-lucide="camera" class="w-3.5 h-3.5"></i><span>لقطة شاشة</span></button>
           </div>
           <div class="overflow-x-auto scrollbar-thin">
             <table class="crm-table">
@@ -1291,7 +1297,7 @@
               <i data-lucide="trophy" class="w-4 h-4" style="color:var(--amber);"></i>
               <span data-i18n="agentTableTitle">جدول التقييم الشامل والترتيب (Ranking)</span>
             </h3>
-            <span class="text-[11px] font-semibold" style="color:var(--text-muted);">CC 30% · Fixed 25% · EC 15% · Contact 15% · Paid 15%</span>
+            <div class="flex items-center gap-2"><span class="text-[11px] font-semibold hidden sm:inline" style="color:var(--text-muted);">CC 30% · Fixed 25% · EC 15% · Contact 15% · Paid 15%</span><button type="button" id="snapRankBtn" class="btn-secondary rounded-lg px-2.5 py-1 text-xs font-bold flex items-center gap-1.5" style="color:var(--amber); border-color:rgba(217,119,6,0.3);"><i data-lucide="camera" class="w-3.5 h-3.5"></i><span>لقطة شاشة</span></button></div>
           </div>
           <div class="overflow-x-auto scrollbar-thin">
             <table class="crm-table" id="perfTable">
@@ -7005,6 +7011,121 @@ alter table public.students add column if not exists interest_rank text;`;
         applyDurTabUI();
         renderMonthlyDurationTable();
       };
+
+
+      // ================== V14: HIGH-RES BRANDED TABLE SCREENSHOT EXPORTER ==================
+      async function captureBrandedTableScreenshot(tableEl, title, subtitle, fileSlug) {
+        if (!tableEl) { showToast('الجدول غير متاح'); return; }
+        if (typeof html2canvas === 'undefined') { showToast('جاري تحميل أداة التصوير، حاول بعد ثانية'); return; }
+        showToast(state.lang === 'ar' ? 'جاري تجهيز صورة عالية الجودة...' : 'Generating high-res screenshot...');
+
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const wrap = document.createElement('div');
+        wrap.dir = 'rtl';
+        wrap.style.cssText = `
+          position: fixed; left: -99999px; top: 0; z-index: -1;
+          width: max-content; min-width: 820px; max-width: 1400px;
+          padding: 24px; border-radius: 20px;
+          background: ${isDark ? '#0b1220' : '#f8fafc'};
+          font-family: 'Cairo', 'Inter', system-ui, sans-serif;
+        `;
+
+        const card = document.createElement('div');
+        card.style.cssText = `
+          border-radius: 16px; overflow: hidden;
+          background: ${isDark ? '#0f172a' : '#ffffff'};
+          border: 1px solid ${isDark ? 'rgba(148,163,184,0.22)' : 'rgba(148,163,184,0.3)'};
+          box-shadow: 0 20px 40px -20px rgba(15,23,42,0.28);
+        `;
+
+        const banner = document.createElement('div');
+        banner.style.cssText = `
+          padding: 18px 22px; color: #fff;
+          background: linear-gradient(125deg, #0f172a 0%, #1d4ed8 55%, #4f46e5 100%);
+          display: flex; align-items: center; justify-content: space-between; gap: 16px;
+        `;
+        const nowStamp = `${todayStr()} · ${String(new Date().getHours()).padStart(2,'0')}:${String(new Date().getMinutes()).padStart(2,'0')}`;
+        banner.innerHTML = `
+          <div>
+            <div style="font-size:18px; font-weight:800; line-height:1.25;">${escapeHtml(title)}</div>
+            <div style="font-size:12px; opacity:0.86; margin-top:4px;">${escapeHtml(subtitle)}</div>
+          </div>
+          <div style="text-align:left; font-size:11px; opacity:0.9;">
+            <div style="font-weight:800; font-size:13px;">SS Tasks Manager</div>
+            <div style="margin-top:2px;">${nowStamp}</div>
+          </div>
+        `;
+
+        const cloned = tableEl.cloneNode(true);
+        cloned.style.width = '100%';
+        cloned.style.borderCollapse = 'collapse';
+        cloned.querySelectorAll('th, td').forEach(cell => {
+          cell.style.position = 'static';
+          cell.style.padding = '10px 12px';
+          cell.style.fontSize = '12.5px';
+          cell.style.textAlign = 'center';
+          cell.style.borderBottom = `1px solid ${isDark ? 'rgba(148,163,184,0.16)' : '#e2e8f0'}`;
+        });
+        cloned.querySelectorAll('thead th').forEach(th => {
+          th.style.background = isDark ? '#1e293b' : '#f1f5f9';
+          th.style.color = isDark ? '#f1f5f9' : '#0f172a';
+          th.style.fontWeight = '800';
+        });
+
+        card.appendChild(banner);
+        card.appendChild(cloned);
+        wrap.appendChild(card);
+        document.body.appendChild(wrap);
+
+        try {
+          const canvas = await html2canvas(wrap, { scale: 2.5, useCORS: true, backgroundColor: isDark ? '#0b1220' : '#f8fafc' });
+          const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+          if (!blob) throw new Error('PNG failed');
+
+          // Download automatically
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `ss-tasks-${fileSlug}-${todayStr()}.png`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+
+          // Also copy image directly to clipboard when supported!
+          let copied = false;
+          if (navigator.clipboard && window.ClipboardItem) {
+            try {
+              await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+              copied = true;
+            } catch (e) {}
+          }
+          showToast(copied ? 'تم تحميل الصورة ونسخها (Ctrl+V) للمشاركة فوراً ✓' : 'تم تحميل الصورة بجودة عالية ✓');
+        } catch (err) {
+          showToast('تعذر أخذ لقطة الشاشة: ' + (err.message || ''));
+        } finally {
+          document.body.removeChild(wrap);
+        }
+      }
+
+      $('snapDurationBtn')?.addEventListener('click', () => {
+        const isMonthly = state.durTab === 'monthly';
+        const tbl = isMonthly ? $('durMonthlyPanel')?.querySelector('table') : $('durDailyPanel')?.querySelector('table');
+        const mk = state.durMonthFilter || currentMonthKey();
+        const title = isMonthly ? `تقرير مدة المكالمات الشهري (MTD) — ${mk}` : `تقرير مدة المكالمات اليومي — ${todayStr()}`;
+        const sub = isMonthly ? 'إجمالي المحاولات · المكالمات الفعّالة · نسبة الفعالية · الدقائق · مقارنة بهدف الشهر' : 'هدف اليوم: 150 دقيقة فعّالة لكل موظف (6 أيام عمل/أسبوع)';
+        captureBrandedTableScreenshot(tbl, title, sub, isMonthly ? 'duration-monthly' : 'duration-daily');
+      });
+
+      $('snapQualityBtn')?.addEventListener('click', () => {
+        const tbl = $('qualityTableBody')?.closest('table');
+        captureBrandedTableScreenshot(tbl, 'تقرير تقييمات جودة المكالمات', `تقييمات الفريق — ${todayStr()}`, 'quality');
+      });
+
+      $('snapRankBtn')?.addEventListener('click', () => {
+        const tbl = $('agentPerfBody')?.closest('table');
+        captureBrandedTableScreenshot(tbl, 'تقرير ترتيب الفريق الشامل (Ranking)', 'الأوزان: CC 30% · Fixed 25% · EC 15% · Contact 15% · Paid 15%', 'ranking');
+      });
 
       // Expose inline click helper globally
       window.openSmartCrm = openSmartCrm;
