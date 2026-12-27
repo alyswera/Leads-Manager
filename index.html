@@ -1218,7 +1218,7 @@
             <div class="flex flex-wrap items-center gap-2">
               <input type="month" id="durMonthFilter" class="hidden input rounded-lg px-2.5 py-1 text-xs font-semibold" />
               <select id="durAgentFilter" class="input rounded-lg px-2.5 py-1 text-xs font-semibold hidden"></select>
-              <button type="button" id="snapDurationBtn" class="btn-secondary rounded-lg px-2.5 py-1 text-xs font-bold flex items-center gap-1.5" style="color:var(--accent); border-color:rgba(37,99,235,0.3);">
+              <button type="button" id="snapDurationBtn" class="hidden btn-secondary rounded-lg px-2.5 py-1 text-xs font-bold flex items-center gap-1.5" style="color:var(--accent); border-color:rgba(37,99,235,0.3);">
                 <i data-lucide="camera" class="w-3.5 h-3.5"></i>
                 <span data-i18n="snapShotBtn">لقطة شاشة</span>
               </button>
@@ -1270,7 +1270,7 @@
               <i data-lucide="shield-check" class="w-4 h-4" style="color:var(--emerald);"></i>
               <span data-i18n="qualityTableTitle">تقييمات جودة المكالمات (Quality Evaluations)</span>
             </h3>
-            <button type="button" id="snapQualityBtn" class="btn-secondary rounded-lg px-2.5 py-1 text-xs font-bold flex items-center gap-1.5" style="color:var(--emerald); border-color:rgba(5,150,105,0.3);"><i data-lucide="camera" class="w-3.5 h-3.5"></i><span>لقطة شاشة</span></button>
+            <button type="button" id="snapQualityBtn" class="hidden btn-secondary rounded-lg px-2.5 py-1 text-xs font-bold flex items-center gap-1.5" style="color:var(--emerald); border-color:rgba(5,150,105,0.3);"><i data-lucide="camera" class="w-3.5 h-3.5"></i><span>لقطة شاشة</span></button>
           </div>
           <div class="overflow-x-auto scrollbar-thin">
             <table class="crm-table">
@@ -1297,7 +1297,7 @@
               <i data-lucide="trophy" class="w-4 h-4" style="color:var(--amber);"></i>
               <span data-i18n="agentTableTitle">جدول التقييم الشامل والترتيب (Ranking)</span>
             </h3>
-            <div class="flex items-center gap-2"><span class="text-[11px] font-semibold hidden sm:inline" style="color:var(--text-muted);">CC 30% · Fixed 25% · EC 15% · Contact 15% · Paid 15%</span><button type="button" id="snapRankBtn" class="btn-secondary rounded-lg px-2.5 py-1 text-xs font-bold flex items-center gap-1.5" style="color:var(--amber); border-color:rgba(217,119,6,0.3);"><i data-lucide="camera" class="w-3.5 h-3.5"></i><span>لقطة شاشة</span></button></div>
+            <div class="flex items-center gap-2"><span class="text-[11px] font-semibold hidden sm:inline" style="color:var(--text-muted);">CC 30% · Fixed 25% · EC 15% · Contact 15% · Paid 15%</span><button type="button" id="snapRankBtn" class="hidden btn-secondary rounded-lg px-2.5 py-1 text-xs font-bold flex items-center gap-1.5" style="color:var(--amber); border-color:rgba(217,119,6,0.3);"><i data-lucide="camera" class="w-3.5 h-3.5"></i><span>لقطة شاشة</span></button></div>
           </div>
           <div class="overflow-x-auto scrollbar-thin">
             <table class="crm-table" id="perfTable">
@@ -5281,6 +5281,9 @@ alter table public.students add column if not exists interest_rank text;`;
           FULL_PRICES[state.priceType][Number(state.priceKids)].splice(idx, 1);
           safeStorage.set('crm_custom_prices', JSON.stringify(FULL_PRICES));
           renderPricesView();
+          sbUpsertSetting('custom_prices', FULL_PRICES).then(ok => {
+            showToast(ok ? 'تم حذف الباقة وحفظ التعديل للجميع ✓' : 'تم الحذف محلياً فقط — شغّل كود SQL الخاص بجدول app_settings ليظهر للموظفين');
+          });
         }));
       };
 
@@ -5525,8 +5528,10 @@ alter table public.students add column if not exists interest_rank text;`;
         else FULL_PRICES[tp][kd].push(obj);
         safeStorage.set('crm_custom_prices', JSON.stringify(FULL_PRICES));
         $('priceEditModal').classList.remove('open');
-        showToast(t('save'));
         renderPricesView();
+        sbUpsertSetting('custom_prices', FULL_PRICES).then(ok => {
+          showToast(ok ? 'تم حفظ الأسعار ومزامنتها لكل الموظفين ✓' : 'تم الحفظ محلياً فقط — شغّل كود SQL الخاص بجدول app_settings ليظهر للموظفين');
+        });
       });
 
       // Load registered agents automatically right after loadStudents finishes
@@ -6360,17 +6365,19 @@ alter table public.students add column if not exists interest_rank text;`;
             return { ok: false, data: [] };
           }
         };
-        const [cc, ft, ec, dur, qual, alloc, lb] = await Promise.all([
+        const [cc, ft, ec, dur, qual, alloc, lb, settingsRes] = await Promise.all([
           fetchTable('kpi_class_consumption'),
           fetchTable('kpi_fixed_teacher'),
           fetchTable('kpi_english_club'),
           fetchTable('call_durations', 'call_date'),
           fetchTable('call_evaluations', 'eval_date'),
           fetchTable('lead_movements', 'moved_at'),
-          fetchTable('team_leaderboard', 'total_score')
+          fetchTable('team_leaderboard', 'total_score'),
+          fetchTable('app_settings')
         ]);
         const anyMissing = [cc, ft, ec, dur, qual, alloc, lb].some(r => !r.ok);
         state.cloudSyncReady = !anyMissing;
+        state.appSettingsReady = settingsRes.ok;
         if (cc.ok) { state.ccRows = cc.data; safeStorage.set('crm_kpi_cc', JSON.stringify(cc.data)); }
         if (ft.ok) { state.ftRows = ft.data; safeStorage.set('crm_kpi_ft', JSON.stringify(ft.data)); }
         if (ec.ok) { state.ecRows = ec.data; safeStorage.set('crm_kpi_ec', JSON.stringify(ec.data)); }
@@ -6378,6 +6385,43 @@ alter table public.students add column if not exists interest_rank text;`;
         if (qual.ok) { state.qualityRows = qual.data; safeStorage.set('crm_call_quality', JSON.stringify(qual.data)); }
         if (alloc.ok) { state.allocRows = alloc.data; safeStorage.set('crm_lead_movements', JSON.stringify(alloc.data)); }
         if (lb.ok) { state.cloudLeaderboard = lb.data; }
+        if (settingsRes.ok) {
+          const map = new Map((settingsRes.data || []).map(row => [row.key, row.value]));
+          // Sync Monthly Call Durations (MTD)
+          if (map.has('call_durations_mtd') && Array.isArray(map.get('call_durations_mtd'))) {
+            state.monthlyDurationRows = map.get('call_durations_mtd');
+            safeStorage.set('crm_call_durations_mtd', JSON.stringify(state.monthlyDurationRows));
+          } else if (isRealAdmin() && Array.isArray(state.monthlyDurationRows) && state.monthlyDurationRows.length) {
+            sbUpsertSetting('call_durations_mtd', state.monthlyDurationRows);
+          }
+          // Sync Custom Prices Catalog
+          if (map.has('custom_prices') && map.get('custom_prices') && typeof map.get('custom_prices') === 'object') {
+            const remotePrices = map.get('custom_prices');
+            Object.keys(remotePrices).forEach(tp => { FULL_PRICES[tp] = remotePrices[tp]; });
+            safeStorage.set('crm_custom_prices', JSON.stringify(FULL_PRICES));
+          } else if (isRealAdmin()) {
+            const localPrices = safeStorage.getJson('crm_custom_prices', null);
+            if (localPrices && typeof localPrices === 'object') {
+              sbUpsertSetting('custom_prices', localPrices);
+            }
+          }
+        }
+      }
+
+      async function sbUpsertSetting(key, value) {
+        if (!isRealAdmin()) return false;
+        try {
+          const { error } = await sb.from('app_settings').upsert(
+            { key, value, updated_at: new Date().toISOString() },
+            { onConflict: 'key' }
+          );
+          if (error) throw error;
+          state.appSettingsReady = true;
+          return true;
+        } catch (e) {
+          console.warn('app_settings sync failed:', e?.message || e);
+          return false;
+        }
       }
 
       async function syncLeaderboardToCloud() {
@@ -6888,8 +6932,10 @@ alter table public.students add column if not exists interest_rank text;`;
             const others = state.monthlyDurationRows.filter(r => r.month_key !== mk);
             state.monthlyDurationRows = [...others, ...rows];
             safeStorage.set('crm_call_durations_mtd', JSON.stringify(state.monthlyDurationRows));
-            // Also mirror to call_durations with date YYYY-MM-01? No, keep daily clean!
-            showToast(`تم تحديث مدة المكالمات الشهرية (MTD) ✓ (${rows.length} موظف)`);
+            const okMtd = await sbUpsertSetting('call_durations_mtd', state.monthlyDurationRows);
+            showToast(okMtd
+              ? `تم تحديث مدة المكالمات الشهرية (MTD) ومزامنتها للجميع ✓ (${rows.length} موظف)`
+              : `تم الحفظ محلياً فقط (${rows.length} موظف) — شغّل كود SQL الخاص بجدول app_settings ليظهر للموظفين`);
           }
           $('durPasteModal').classList.remove('open');
           renderDurationQualityView();
@@ -7014,7 +7060,27 @@ alter table public.students add column if not exists interest_rank text;`;
 
 
       // ================== V14: HIGH-RES BRANDED TABLE SCREENSHOT EXPORTER ==================
+      function applyAdminSnapshotVisibility() {
+        const show = isRealAdmin();
+        ['snapDurationBtn', 'snapQualityBtn', 'snapRankBtn'].forEach(id => {
+          $(id)?.classList.toggle('hidden', !show);
+        });
+      }
+
+      const _v14RenderDQ = renderDurationQualityView;
+      renderDurationQualityView = function() {
+        _v14RenderDQ();
+        applyAdminSnapshotVisibility();
+      };
+
+      const _v14RenderAll = renderAll;
+      renderAll = function() {
+        _v14RenderAll();
+        applyAdminSnapshotVisibility();
+      };
+
       async function captureBrandedTableScreenshot(tableEl, title, subtitle, fileSlug) {
+        if (!isRealAdmin()) return;
         if (!tableEl) { showToast('الجدول غير متاح'); return; }
         if (typeof html2canvas === 'undefined') { showToast('جاري تحميل أداة التصوير، حاول بعد ثانية'); return; }
         showToast(state.lang === 'ar' ? 'جاري تجهيز صورة عالية الجودة...' : 'Generating high-res screenshot...');
