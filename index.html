@@ -1035,10 +1035,11 @@
               <div class="text-[11px] leading-tight flex items-center gap-1.5" style="color: var(--text-muted);">
                 <span class="w-1.5 h-1.5 rounded-full pulse-dot" style="background: var(--emerald);"></span>
                 <span id="headerMonthLabel" class="tabular">2026-12</span>
-                <span class="header-sync-sep hidden md:inline">•</span>
-                <span id="headerDataUpdated" class="header-sync-line hidden md:inline tabular" title="آخر تحديث للبيانات"></span>
-                <span class="header-sync-sep hidden xl:inline">•</span>
-                <span id="headerDurUpdated" class="header-sync-line hidden xl:inline tabular" title="آخر تحديث لمدة المكالمات"></span>
+              </div>
+              <div class="header-sync-line tabular" style="margin-top:1px;">
+                <span id="headerDataUpdated" title="آخر تحديث للبيانات"></span>
+                <span class="header-sync-sep">/</span>
+                <span id="headerDurUpdated" title="آخر تحديث لمدة المكالمات"></span>
               </div>
             </div>
           </button>
@@ -1260,9 +1261,9 @@
       <section id="performanceSection" class="hidden space-y-5 view-animate">
         <div class="inner-page-banner flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
-            <button type="button" data-nav="home" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
+            <button type="button" data-back-btn="1" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
-              <span data-i18n="backHome">رجوع للرئيسية</span>
+              <span data-i18n="backPrev">رجوع</span>
             </button>
             <div>
               <h2 class="text-base sm:text-lg font-extrabold" data-i18n="dqTitle">المدة والجودة (Call Duration & Quality)</h2>
@@ -1475,9 +1476,9 @@
       <section id="leadsSection" class="hidden space-y-3.5 view-animate">
         <div class="inner-page-banner flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
-            <button id="backToHomeBtn" type="button" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
+            <button id="backToHomeBtn" type="button" data-back-btn="1" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
-              <span data-i18n="backHome">رجوع للرئيسية</span>
+              <span data-i18n="backPrev">رجوع</span>
             </button>
             <div>
               <h2 id="listPageTitle" class="text-base sm:text-lg font-extrabold leading-tight">الطلاب</h2>
@@ -1579,9 +1580,9 @@
       <section id="depositsSection" class="hidden space-y-4 view-animate">
         <div class="inner-page-banner flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
-            <button type="button" data-nav="home" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
+            <button type="button" data-back-btn="1" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
-              <span data-i18n="backHome">رجوع للرئيسية</span>
+              <span data-i18n="backPrev">رجوع</span>
             </button>
             <div>
               <h2 class="text-base sm:text-lg font-extrabold leading-tight" data-i18n="depositsTitle">إدارة العربون (Deposits)</h2>
@@ -1633,9 +1634,9 @@
       <section id="pricesSection" class="hidden space-y-4 view-animate">
         <div class="inner-page-banner flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
-            <button type="button" data-nav="home" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
+            <button type="button" data-back-btn="1" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
-              <span data-i18n="backHome">رجوع للرئيسية</span>
+              <span data-i18n="backPrev">رجوع</span>
             </button>
             <div>
               <h2 class="text-base sm:text-lg font-extrabold leading-tight" data-i18n="pricesTitle">جدول الأسعار الرسمي (Renew & Upgrade)</h2>
@@ -1704,9 +1705,9 @@
       <section id="classConsumptionSection" class="hidden space-y-4 view-animate">
         <div class="inner-page-banner flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
-            <button type="button" data-nav="home" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
+            <button type="button" data-back-btn="1" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
-              <span data-i18n="backHome">رجوع للرئيسية</span>
+              <span data-i18n="backPrev">رجوع</span>
             </button>
             <div>
               <h2 class="text-base sm:text-lg font-extrabold" data-i18n="ccPageTitle">معدل استهلاك الحصص (Class Consumption)</h2>
@@ -1752,9 +1753,9 @@
       <section id="fixedTeacherSection" class="hidden space-y-4 view-animate">
         <div class="inner-page-banner flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
-            <button type="button" data-nav="home" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
+            <button type="button" data-back-btn="1" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
-              <span data-i18n="backHome">رجوع للرئيسية</span>
+              <span data-i18n="backPrev">رجوع</span>
             </button>
             <div>
               <h2 class="text-base sm:text-lg font-extrabold" data-i18n="ftPageTitle">المعلم الثابت (Fixed Teacher)</h2>
@@ -1796,9 +1797,9 @@
       <section id="englishClubSection" class="hidden space-y-4 view-animate">
         <div class="inner-page-banner flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
-            <button type="button" data-nav="home" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
+            <button type="button" data-back-btn="1" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
-              <span data-i18n="backHome">رجوع للرئيسية</span>
+              <span data-i18n="backPrev">رجوع</span>
             </button>
             <div>
               <h2 class="text-base sm:text-lg font-extrabold" data-i18n="ecPageTitle">نادي الإنجليزية (English Club)</h2>
@@ -1838,9 +1839,9 @@
       <section id="allocationSection" class="hidden space-y-4 view-animate">
         <div class="inner-page-banner flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
-            <button type="button" data-nav="home" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
+            <button type="button" data-back-btn="1" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
-              <span data-i18n="backHome">رجوع للرئيسية</span>
+              <span data-i18n="backPrev">رجوع</span>
             </button>
             <div>
               <h2 class="text-base sm:text-lg font-extrabold" data-i18n="allocTitle">حركة الليدز والتوزيع (Allocation)</h2>
@@ -4643,7 +4644,7 @@ alter table public.students add column if not exists interest_rank text;`;
       $('refreshDataBtn').addEventListener('click', loadStudents);
       $('retryLoadBtn').addEventListener('click', loadStudents);
       $('exportCsvBtn').addEventListener('click', exportCsv);
-      $('backToHomeBtn').addEventListener('click', () => navigateTo('home'));
+      // backToHomeBtn handled by V21 data-back-btn
       $('heroQuickFollowups').addEventListener('click', () => navigateTo('followups', 'all'));
 
       $('copyAlterSqlBtn').addEventListener('click', () => { copyText(SCHEMA_SQL); showToast(t('copied')); });
@@ -7799,6 +7800,128 @@ alter table public.students add column if not exists interest_rank text;`;
       ['themeToggleBtn', 'loginThemeBtn'].forEach(id => {
         $(id)?.addEventListener('click', () => setTimeout(ensureThemeIconsVisible, 30));
       });
+
+
+      // ================== V21: ISOLATED PER-PAGE FILTERS, SCROLL MEMORY & SMART BACK BUTTON ==================
+      state.navHistory = [];
+      state.viewSnapshots = {};
+      state.isGoingBack = false;
+
+      const FILTERED_LIST_VIEWS = new Set(['leads', 'followups', 'potential']);
+
+      function saveViewSnapshot(viewName) {
+        if (!viewName) return;
+        const snap = { scrollY: window.scrollY || 0 };
+        if (FILTERED_LIST_VIEWS.has(viewName)) {
+          snap.search = state.search || '';
+          snap.filterAgent = state.filterAgent || '';
+          snap.filterStatus = state.filterStatus || '';
+          snap.quickFilter = state.quickFilter || 'all';
+          snap.sortCol = state.sortCol;
+          snap.sortDir = state.sortDir;
+          snap.page = state.page || 1;
+        }
+        state.viewSnapshots[viewName] = snap;
+      }
+
+      function syncListFilterInputsUI() {
+        if ($('searchInput')) $('searchInput').value = state.search || '';
+        if ($('filterAgent')) $('filterAgent').value = state.filterAgent || '';
+        if ($('filterStatus')) $('filterStatus').value = state.filterStatus || '';
+      }
+
+      function restoreViewSnapshot(viewName, explicitQuickFilter) {
+        const snap = state.viewSnapshots[viewName];
+        if (FILTERED_LIST_VIEWS.has(viewName)) {
+          if (explicitQuickFilter && explicitQuickFilter !== 'all') {
+            // Caller explicitly asked for a specific bucket/filter
+            state.search = '';
+            state.filterAgent = snap?.filterAgent || '';
+            state.filterStatus = '';
+            state.quickFilter = explicitQuickFilter;
+            state.page = 1;
+          } else if (snap) {
+            state.search = snap.search || '';
+            state.filterAgent = snap.filterAgent || '';
+            state.filterStatus = snap.filterStatus || '';
+            state.quickFilter = snap.quickFilter || 'all';
+            state.sortCol = snap.sortCol;
+            state.sortDir = snap.sortDir;
+            state.page = snap.page || 1;
+          } else {
+            // Fresh isolated defaults for this page (never inherit another page's filters!)
+            state.search = '';
+            state.filterAgent = '';
+            state.filterStatus = '';
+            state.quickFilter = explicitQuickFilter || 'all';
+            state.page = 1;
+          }
+          syncListFilterInputsUI();
+        }
+        return snap?.scrollY || 0;
+      }
+
+      const _v20NavigateTo = navigateTo;
+      navigateTo = function(view, quickFilter = 'all') {
+        const prevView = state.view;
+        const explicitQf = arguments.length >= 2 ? quickFilter : undefined;
+
+        if (prevView && prevView !== view) {
+          saveViewSnapshot(prevView);
+          if (!state.isGoingBack) {
+            state.navHistory.push(prevView);
+            if (state.navHistory.length > 30) state.navHistory.shift();
+          }
+        }
+        state.isGoingBack = false;
+
+        const targetScroll = restoreViewSnapshot(view, explicitQf);
+        state.view = view;
+        renderAll();
+
+        // Restore exact scroll position cleanly after render
+        requestAnimationFrame(() => {
+          window.scrollTo({ top: targetScroll, behavior: 'auto' });
+        });
+      };
+
+      function goBackView() {
+        const prev = state.navHistory.pop() || 'home';
+        state.isGoingBack = true;
+        navigateTo(prev);
+      }
+
+      document.addEventListener('click', e => {
+        const backBtn = e.target.closest('[data-back-btn]');
+        if (!backBtn) return;
+        e.preventDefault();
+        goBackView();
+      });
+
+      // Keep "رجوع" / "Back" localized properly
+      const _v20ApplyLang = applyLang;
+      applyLang = function() {
+        _v20ApplyLang();
+        const isAr = state.lang === 'ar';
+        document.querySelectorAll('[data-i18n="backPrev"]').forEach(el => {
+          el.textContent = isAr ? 'رجوع' : 'Back';
+        });
+      };
+
+      // Always render clear sync labels for ALL users (even before first update)
+      const _v20RenderSyncMeta = renderHeaderSyncMeta;
+      renderHeaderSyncMeta = function() {
+        _v20RenderSyncMeta();
+        const isAr = state.lang === 'ar';
+        const elData = $('headerDataUpdated');
+        const elDur = $('headerDurUpdated');
+        if (elData && !elData.textContent.trim()) {
+          elData.textContent = isAr ? 'بيانات: —' : 'Data: —';
+        }
+        if (elDur && !elDur.textContent.trim()) {
+          elDur.textContent = isAr ? 'مكالمات: —' : 'Calls: —';
+        }
+      };
 
       applyTheme();
       applyLang();
