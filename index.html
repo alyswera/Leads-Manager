@@ -623,6 +623,44 @@
       display: flex; align-items: center; gap: 6px; white-space: nowrap;
     }
     .header-sync-sep { opacity: 0.45; }
+    /* V24: Next-lead focus line, active filter glow & clear-time button */
+    tr.next-lead-marker td {
+      border-top: 2.5px solid #2563eb !important;
+      background: rgba(37, 99, 235, 0.055) !important;
+    }
+    html[data-theme="dark"] tr.next-lead-marker td {
+      border-top: 2.5px solid #60a5fa !important;
+      background: rgba(59, 130, 246, 0.14) !important;
+    }
+    .filter-is-active {
+      border-color: #d97706 !important;
+      background: rgba(245, 158, 11, 0.12) !important;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.22) !important;
+      font-weight: 700 !important;
+    }
+    html[data-theme="dark"] .filter-is-active {
+      border-color: #fbbf24 !important;
+      background: rgba(245, 158, 11, 0.22) !important;
+      color: #fde68a !important;
+    }
+    .fu-clear-time-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; border-radius: 6px; font-size: 11px; font-weight: 800;
+      border: 1px solid rgba(225,29,72,0.28); background: rgba(225,29,72,0.08);
+      color: var(--rose); cursor: pointer; transition: background 0.15s ease, color 0.15s ease;
+    }
+    .fu-clear-time-btn:hover { background: var(--rose); color: #fff; }
+    /* V25: Grace-period quick note bar before sinking a row */
+    #sinkNoteToast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      z-index: 96; width: min(560px, calc(100vw - 24px));
+      padding: 12px 14px; border-radius: 15px;
+      background: var(--surface); border: 1.5px solid rgba(37,99,235,0.45);
+      box-shadow: 0 22px 44px -14px rgba(15,23,42,0.34);
+      animation: sinkPopUp 0.2s cubic-bezier(.16,1,.3,1);
+    }
+    html[data-theme="dark"] #sinkNoteToast { background: #0f172a; border-color: rgba(96,165,250,0.5); }
+    @keyframes sinkPopUp { from { opacity: 0; transform: translate(-50%, 14px) scale(0.97); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
     #fuReminderStack {
       position: fixed; bottom: 18px; left: 18px; z-index: 95;
       display: flex; flex-direction: column; gap: 10px; max-width: 340px; width: calc(100vw - 36px);
@@ -1539,6 +1577,7 @@
         </div>
 
         <!-- Grid-Bordered Centered Leads Table with Sort on EVERY Column -->
+        <div id="activeFiltersBanner" class="hidden rounded-xl px-3.5 py-2 text-xs flex flex-wrap items-center justify-between gap-2" style="background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.38); color:var(--amber);"></div>
         <div class="surface rounded-2xl overflow-hidden shadow-sm">
           <div id="tableScrollWrap" class="overflow-x-auto scrollbar-thin max-h-[64vh]">
             <table class="crm-table" id="leadsTable">
@@ -2031,7 +2070,7 @@
             </div>
             <div class="grid grid-cols-2 gap-1.5">
               <input id="dFollowUpDate" type="date" class="input w-full rounded-xl px-2.5 py-2 text-xs tabular" />
-              <input id="dFollowUpTime" type="time" class="input w-full rounded-xl px-2.5 py-2 text-xs tabular" aria-label="Follow-up Time" />
+              <select id="dFollowUpTime" class="input w-full rounded-xl px-2 py-2 text-xs tabular" aria-label="Follow-up Time"></select>
             </div>
           </div>
         </div>
@@ -4116,7 +4155,8 @@ alter table public.students add column if not exists interest_rank text;`;
                 <div class="fu-cell-wrap">
                   <input type="date" data-inline-date="${id}" value="${s.next_follow_up ? escapeHtml(s.next_follow_up) : ''}" class="inline-date ${isDue ? 'is-due' : ''}" aria-label="Follow-up Date" />
                   <div class="fu-time-row">
-                    <input type="time" data-inline-time="${id}" value="${escapeHtml(getFollowUpTime(s))}" class="inline-time" title="${state.lang === 'ar' ? 'وقت التذكير بالمتابعة' : 'Follow-up Reminder Time'}" aria-label="Follow-up Time" />
+                    <select data-inline-time="${id}" class="inline-time tabular" title="${state.lang === 'ar' ? 'وقت المتابعة (كل ربع ساعة)' : 'Follow-up Time (15m slots)'}" aria-label="Follow-up Time">${build15MinTimeOptions(getFollowUpTime(s))}</select>
+                    ${getFollowUpTime(s) ? `<button type="button" class="fu-clear-time-btn" data-clear-time="${id}" title="${state.lang === 'ar' ? 'مسح الوقت فقط' : 'Clear Time'}">×</button>` : ''}
                     ${(s.next_follow_up || s.crm_status === 'Follow up needed' || state.view === 'followups') ? `<button type="button" class="fu-clear-btn" data-clear-followup="${id}" title="${state.lang === 'ar' ? 'إنهاء ومسح المتابعة' : 'Done / Clear Follow-up'}" aria-label="Clear Follow-up">✓</button>` : ''}
                   </div>
                 </div>
@@ -7569,7 +7609,7 @@ alter table public.students add column if not exists interest_rank text;`;
         delete state.snoozedFollowUps[id];
         document.querySelector(`[data-fu-card="${id}"]`)?.remove();
         refreshBadgesAndChips();
-        renderTable();
+        renderLeadsTable();
 
         const { error } = await sb.from('students').update(patch).eq('student_id', id);
         if (error && (String(error.message || '').toLowerCase().includes('follow_up_time') || error.code === 'PGRST204')) {
@@ -8139,15 +8179,16 @@ alter table public.students add column if not exists interest_rank text;`;
         const prevNote = s?.last_note || '';
         updateLocalStudent(id, { last_note: txt, last_updated_at: nowIso, last_updated_by: state.profile.id });
         $('quickNoteModal').classList.remove('open');
-        renderTable();
+        renderLeadsTable();
 
         // Save in student_notes history + update students.last_note
         try {
           await sb.from('student_notes').insert({
             student_id: id,
-            note_text: txt,
-            created_by: state.profile.id,
-            agent_name: state.profile.agent_name || state.profile.full_name || ''
+            author_id: state.profile.id,
+            author_name: state.profile.full_name || state.profile.agent_name || state.profile.email || '',
+            status_snapshot: s?.crm_status || null,
+            note: txt
           });
         } catch (e) {}
         const { error } = await sb.from('students').update({
@@ -8157,7 +8198,7 @@ alter table public.students add column if not exists interest_rank text;`;
         }).eq('student_id', id);
         if (error) {
           updateLocalStudent(id, { last_note: prevNote });
-          renderTable();
+          renderLeadsTable();
           showToast(error.message);
           return;
         }
@@ -8377,6 +8418,213 @@ alter table public.students add column if not exists interest_rank text;`;
       loadSharedCloudData = async function() {
         await _v21LoadCloud();
         await loadReferralsFromCloud();
+      };
+
+
+      // ================== V24: 15-MIN TIME SLOTS, INSTANT RE-SORT + NEXT-LEAD LINE, ACTIVE FILTER HIGHLIGHT ==================
+      state.nextLeadHighlightId = '';
+
+      function build15MinTimeOptions(selectedVal) {
+        const cur = String(selectedVal || '').trim();
+        let opts = `<option value="">--:--</option>`;
+        let found = !cur;
+        // Start from 08:00 through 23:45 (most common work hours first), then 00:00..07:45
+        const hours = [...Array.from({ length: 16 }, (_, i) => i + 8), ...Array.from({ length: 8 }, (_, i) => i)];
+        hours.forEach(h => {
+          [0, 15, 30, 45].forEach(m => {
+            const val = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+            if (val === cur) found = true;
+            opts += `<option value="${val}" ${val === cur ? 'selected' : ''}>${val}</option>`;
+          });
+        });
+        if (!found && cur) {
+          opts += `<option value="${escapeHtml(cur)}" selected>${escapeHtml(cur)}</option>`;
+        }
+        return opts;
+      }
+
+      // Populate drawer 15-minute time select whenever rendered/opened
+      if ($('dFollowUpTime')) {
+        $('dFollowUpTime').innerHTML = build15MinTimeOptions('');
+      }
+      const _v23OpenDrawer = openDrawer;
+      openDrawer = function(studentId) {
+        _v23OpenDrawer(studentId);
+        const s = state.students.find(x => String(x.student_id) === String(studentId));
+        if ($('dFollowUpTime')) $('dFollowUpTime').innerHTML = build15MinTimeOptions(getFollowUpTime(s));
+      };
+
+      // Instant clear-time button inside table row
+      $('leadsTableBody')?.addEventListener('click', e => {
+        const btn = e.target.closest('[data-clear-time]');
+        if (!btn) return;
+        e.stopPropagation();
+        updateInlineTime(btn.dataset.clearTime, '');
+        renderLeadsTable();
+      });
+
+      // V25: Grace-period quick note bar before sinking (auto-sinks after 6s if no note typed!)
+      let sinkTimer = null;
+      let sinkCountdown = 6;
+      let sinkPaused = false;
+      let pendingSinkId = '';
+      const SINK_STATUSES = new Set(['Not Interested', 'Paid']);
+
+      function finalizePendingSink() {
+        if (sinkTimer) { clearInterval(sinkTimer); sinkTimer = null; }
+        $('sinkNoteToast')?.remove();
+        pendingSinkId = '';
+        renderLeadsTable();
+      }
+
+      function showSinkNoteBar(studentId, statusLabel) {
+        if (sinkTimer) { clearInterval(sinkTimer); sinkTimer = null; }
+        $('sinkNoteToast')?.remove();
+        pendingSinkId = String(studentId);
+        sinkCountdown = 6;
+        sinkPaused = false;
+
+        const bar = document.createElement('div');
+        bar.id = 'sinkNoteToast';
+        bar.dir = 'rtl';
+        bar.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2 text-xs font-extrabold">
+              <span>📝</span>
+              <span>الطالب <span class="tabular" style="color:var(--accent);">${escapeHtml(studentId)}</span> — ${escapeHtml(statusLabel)}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span id="sinkTimerBadge" class="badge badge-blue tabular text-[10px]">ترحيل خلال ${sinkCountdown} ث</span>
+              <button type="button" id="sinkNowBtn" class="btn-secondary rounded-lg px-2 py-0.5 text-[10.5px] font-bold">ترحيل الآن</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="sinkQuickNoteInput" type="text" class="input flex-1 rounded-xl px-3 py-1.5 text-xs" placeholder="اكتب ملاحظة سريعة قبل الترحيل (اضغط Enter للحفظ)..." />
+            <button type="button" id="sinkSaveNoteBtn" class="btn-primary rounded-xl px-3.5 py-1.5 text-xs font-bold shrink-0">حفظ وترحيل</button>
+          </div>
+        `;
+        document.body.appendChild(bar);
+
+        const inp = $('sinkQuickNoteInput');
+        const badge = $('sinkTimerBadge');
+        setTimeout(() => inp?.focus(), 40);
+
+        // Pause auto-sink countdown the moment user starts typing!
+        inp?.addEventListener('input', () => {
+          if (inp.value.trim().length > 0) {
+            sinkPaused = true;
+            if (badge) badge.textContent = 'متوقف لحين الحفظ';
+          }
+        });
+
+        async function saveAndSink() {
+          const txt = (inp?.value || '').trim();
+          const sid = pendingSinkId;
+          if (!txt) { finalizePendingSink(); return; }
+          const s = state.students.find(x => String(x.student_id) === String(sid));
+          const nowIso = new Date().toISOString();
+          updateLocalStudent(sid, { last_note: txt, last_updated_at: nowIso, last_updated_by: state.profile.id });
+          try {
+            await sb.from('student_notes').insert({
+              student_id: sid,
+              author_id: state.profile.id,
+              author_name: state.profile.full_name || state.profile.agent_name || state.profile.email || '',
+              status_snapshot: s?.crm_status || statusLabel || null,
+              note: txt
+            });
+            await sb.from('students').update({ last_note: txt, last_updated_by: state.profile.id, last_updated_at: nowIso }).eq('student_id', sid);
+          } catch (e) {}
+          showToast('تم حفظ الملاحظة وترحيل الطالب ✓');
+          finalizePendingSink();
+        }
+
+        $('sinkSaveNoteBtn')?.addEventListener('click', saveAndSink);
+        $('sinkNowBtn')?.addEventListener('click', finalizePendingSink);
+        inp?.addEventListener('keydown', e => {
+          if (e.key === 'Enter') { e.preventDefault(); saveAndSink(); }
+          if (e.key === 'Escape') { finalizePendingSink(); }
+        });
+
+        sinkTimer = setInterval(() => {
+          if (sinkPaused) return;
+          sinkCountdown -= 1;
+          if (badge) badge.textContent = `ترحيل خلال ${Math.max(0, sinkCountdown)} ث`;
+          if (sinkCountdown <= 0) finalizePendingSink();
+        }, 1000);
+      }
+
+      const _v23UpdateInlineStatus = updateInlineStatus;
+      updateInlineStatus = async function(studentId, newVal, selectEl) {
+        if (SINK_STATUSES.has(newVal)) {
+          // Remember the next lead right below this row BEFORE sinking later!
+          const rows = [...document.querySelectorAll('#leadsTableBody tr')];
+          const curIdx = rows.findIndex(tr => tr.querySelector(`[data-inline-status="${studentId}"]`));
+          if (curIdx >= 0 && curIdx + 1 < rows.length) {
+            const nextSel = rows[curIdx + 1].querySelector('[data-inline-status]');
+            state.nextLeadHighlightId = nextSel ? nextSel.dataset.inlineStatus : '';
+          }
+          await _v23UpdateInlineStatus(studentId, newVal, selectEl);
+          // Give 6-second grace window to add a note before sinking!
+          showSinkNoteBar(studentId, newVal);
+          return;
+        }
+        await _v23UpdateInlineStatus(studentId, newVal, selectEl);
+        renderLeadsTable();
+      };
+
+      // Highlight next lead row + update active filter styling & banner on every renderLeadsTable()
+      function applyActiveFilterIndicators() {
+        const searchVal = (state.search || '').trim();
+        const agentVal = state.filterAgent || '';
+        const statusVal = state.filterStatus || '';
+        const qf = state.quickFilter || 'all';
+
+        $('searchInput')?.classList.toggle('filter-is-active', Boolean(searchVal));
+        $('filterAgent')?.classList.toggle('filter-is-active', Boolean(agentVal));
+        $('filterStatus')?.classList.toggle('filter-is-active', Boolean(statusVal));
+
+        const pills = [];
+        const isAr = state.lang === 'ar';
+        if (searchVal) pills.push(`${isAr ? 'بحث' : 'Search'}: "${escapeHtml(searchVal)}"`);
+        if (agentVal) pills.push(`${isAr ? 'موظف' : 'Agent'}: ${escapeHtml(agentVal)}`);
+        if (statusVal) pills.push(`${isAr ? 'حالة' : 'Status'}: ${escapeHtml(statusVal)}`);
+        if (qf && qf !== 'all') pills.push(`${isAr ? 'فئة' : 'Filter'}: ${escapeHtml(qf)}`);
+
+        const banner = $('activeFiltersBanner');
+        if (!banner) return;
+        if (!pills.length) {
+          banner.classList.add('hidden');
+          banner.innerHTML = '';
+          return;
+        }
+        banner.classList.remove('hidden');
+        banner.innerHTML = `
+          <div class="flex flex-wrap items-center gap-1.5 font-bold">
+            <span>⚠️ ${isAr ? 'أنت مفعّل فلتر حالياً:' : 'Active filters:'}</span>
+            ${pills.map(p => `<span class="px-2 py-0.5 rounded-full text-[11px]" style="background:rgba(245,158,11,0.22); border:1px solid rgba(245,158,11,0.4);">${p}</span>`).join('')}
+          </div>
+          <button type="button" id="clearAllActiveFiltersBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold" style="background:#d97706; color:#fff;">${isAr ? 'مسح كل الفلاتر' : 'Clear all'}</button>
+        `;
+        $('clearAllActiveFiltersBtn')?.addEventListener('click', () => {
+          state.search = '';
+          state.filterAgent = '';
+          state.filterStatus = '';
+          state.quickFilter = 'all';
+          state.page = 1;
+          syncListFilterInputsUI();
+          renderLeadsTable();
+        });
+      }
+
+      const _v23RenderTable = renderLeadsTable;
+      renderLeadsTable = function() {
+        _v23RenderTable();
+        applyActiveFilterIndicators();
+        if (state.nextLeadHighlightId) {
+          const targetSel = document.querySelector(`#leadsTableBody [data-inline-status="${state.nextLeadHighlightId}"]`);
+          const targetTr = targetSel?.closest('tr');
+          if (targetTr) targetTr.classList.add('next-lead-marker');
+        }
       };
 
       applyTheme();
