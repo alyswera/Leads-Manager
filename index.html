@@ -1080,6 +1080,11 @@
               <i data-lucide="phone-call" class="w-4 h-4"></i>
               <span data-i18n="navDurationQuality">المدة والجودة</span>
             </button>
+            <button type="button" data-nav="referral" id="navReferral" class="nav-item px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
+              <span data-i18n="navReferral">Referral</span>
+              <span id="navReferralCount" class="badge badge-blue tabular">0</span>
+            </button>
           </nav>
         </div>
 
@@ -1549,6 +1554,7 @@
                   <th class="sortable" data-sort="crm_status"><span data-i18n="colStatus">الحالة</span><span class="sort-arrow">⇅</span></th>
                   <th class="sortable" data-sort="call_attempts"><span data-i18n="colAttempts">المحاولات</span><span class="sort-arrow">⇅</span></th>
                   <th class="sortable" data-sort="next_follow_up"><span data-i18n="colFollowUp">تاريخ المتابعة</span><span class="sort-arrow">⇅</span></th>
+                  <th data-i18n="colLastNote">آخر ملاحظة</th>
                   <th data-i18n="colActions">تفاصيل</th>
                   <th class="sortable" data-sort="is_dead_case"><span data-i18n="colDead">Dead case</span><span class="sort-arrow">⇅</span></th>
                 </tr>
@@ -1626,6 +1632,62 @@
           </div>
           <div id="depositsEmpty" class="hidden py-12 text-center text-xs" style="color: var(--text-muted);" data-i18n="depositsEmpty">
             لا توجد عرابين مسجلة حالياً. اضغط "إضافة عربون جديد" للبدء.
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= REFERRAL PAGE (الإحالات) ================= -->
+      <section id="referralSection" class="hidden space-y-4 view-animate">
+        <div class="inner-page-banner flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button type="button" data-back-btn="1" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              <span data-i18n="backPrev">رجوع</span>
+            </button>
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold" data-i18n="refPageTitle">الإحالات (Referral)</h2>
+              <p class="text-xs" style="color:var(--text-muted);" data-i18n="refPageSub">سجّل وتابع كل إحالات CC و SS وحالتها (قيد المتابعة · تم الدفع · رفض).</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="refTypeFilter" class="input rounded-xl px-2.5 py-2 text-xs font-semibold">
+              <option value="">كل الأنواع (CC & SS)</option>
+              <option value="CC">CC</option>
+              <option value="SS">SS</option>
+            </select>
+            <select id="refStatusFilter" class="input rounded-xl px-2.5 py-2 text-xs font-semibold">
+              <option value="">كل الحالات</option>
+              <option value="قيد المتابعة">قيد المتابعة</option>
+              <option value="تم الدفع">تم الدفع</option>
+              <option value="رفض">رفض</option>
+            </select>
+            <select id="refAgentFilter" class="input rounded-xl px-2.5 py-2 text-xs font-semibold hidden"></select>
+            <button type="button" id="addReferralBtn" class="btn-primary rounded-xl px-4 py-2 text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span data-i18n="refAddBtn">إضافة إحالة</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="refSummaryGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+
+        <div class="surface rounded-2xl overflow-hidden shadow-sm">
+          <div class="overflow-x-auto max-h-[68vh] overflow-y-auto scrollbar-thin">
+            <table class="crm-table">
+              <thead>
+                <tr>
+                  <th>التاريخ</th>
+                  <th>رقم الليد</th>
+                  <th>الاسم</th>
+                  <th>النوع (CC / SS)</th>
+                  <th>الموظف</th>
+                  <th>الحالة</th>
+                  <th>الملاحظات</th>
+                  <th>إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="referralTableBody"></tbody>
+            </table>
           </div>
         </div>
       </section>
@@ -3982,6 +4044,12 @@ alter table public.students add column if not exists interest_rank text;`;
                   </div>
                 </div>
               </td>
+              <td style="min-width:165px; max-width:220px;">
+                <div class="flex items-center justify-between gap-1.5 px-1">
+                  <span class="text-[11px] truncate text-right flex-1" style="color:${s.last_note ? 'var(--text)' : 'var(--text-muted)'};" title="${escapeHtml(s.last_note || '')}">${s.last_note ? escapeHtml(s.last_note) : (state.lang === 'ar' ? 'لا توجد ملاحظة' : 'No note')}</span>
+                  <button type="button" data-quick-note="${id}" class="btn-secondary rounded-md px-1.5 py-0.5 text-[11px] font-bold shrink-0" title="${state.lang === 'ar' ? 'تعديل/إضافة ملاحظة وحفظها في السجل' : 'Edit/Add Note'}">✎</button>
+                </div>
+              </td>
               <td>
                 <button type="button" data-open-drawer="${id}" class="btn-secondary rounded-lg px-2.5 py-1 text-xs font-semibold">${escapeHtml(t('manage'))}</button>
               </td>
@@ -4119,9 +4187,12 @@ alter table public.students add column if not exists interest_rank text;`;
         refreshBadgesAndChips();
 
         const { error } = await sb.from('students').update(patch).eq('student_id', studentId);
-        if (error) { updateLocalStudent(studentId, { crm_status: s.crm_status }); showToast(error.message); return; }
-        if (statusVal === 'Paid' || statusVal === 'Not Interested' || s.crm_status === 'Paid' || s.crm_status === 'Not Interested') {
-          renderLeadsTable();
+        if (error) {
+          updateLocalStudent(studentId, { crm_status: s.crm_status });
+          if (selectEl) { selectEl.value = s.crm_status || ''; selectEl.className = `inline-select ${statusSelectClass(s.crm_status || '')}`; }
+          const msg = String(error.message || '');
+          showToast(msg.toLowerCase().includes('check') ? 'قاعدة البيانات ترفض هذه الحالة — شغّل كود SQL لتفعيل Wrong Number و Unreachable' : msg);
+          return;
         }
         showToast(t('saved'));
       }
@@ -7507,6 +7578,7 @@ alter table public.students add column if not exists interest_rank text;`;
 
       function checkDueFollowUpReminders() {
         if (!state.user || !Array.isArray(state.students) || !state.students.length) return;
+        if (state.profile?.role === 'admin') return; // Admin never receives follow-up reminder alerts
         const today = todayStr();
         const now = new Date();
         const nowMins = now.getHours() * 60 + now.getMinutes();
@@ -7923,11 +7995,365 @@ alter table public.students add column if not exists interest_rank text;`;
         }
       };
 
+
+      // ================== V22: QUICK INLINE NOTE (HISTORY), REFERRAL PAGE & ENHANCED SYNC META ==================
+      state.referrals = safeStorage.getJson('crm_referrals', []);
+      state.refTypeFilter = '';
+      state.refStatusFilter = '';
+      state.refAgentFilter = '';
+
+      // Enhance header sync meta: fallback to latest duration call_date if durAt is missing
+      const _v21RenderSyncMeta = renderHeaderSyncMeta;
+      renderHeaderSyncMeta = function() {
+        _v21RenderSyncMeta();
+        const isAr = state.lang === 'ar';
+        const elDur = $('headerDurUpdated');
+        if (elDur && (!state.syncMeta?.durAt) && Array.isArray(state.durationRows) && state.durationRows.length) {
+          const maxD = state.durationRows.reduce((m, r) => (r.call_date > m ? r.call_date : m), '');
+          if (maxD) elDur.textContent = isAr ? `مكالمات: ${maxD}` : `Calls: ${maxD}`;
+        }
+      };
+
+      // Quick Note Modal logic
+      function openQuickNoteModal(studentId) {
+        const id = String(studentId);
+        const s = state.students.find(x => String(x.student_id) === id);
+        if (!s) return;
+        $('qnStudentId').value = id;
+        $('qnTitle').textContent = state.lang === 'ar' ? `ملاحظة الطالب ${id}` : `Note — Student ${id}`;
+        $('qnCurrentPreview').textContent = s.last_note
+          ? (state.lang === 'ar' ? `آخر ملاحظة حالية: "${s.last_note}"` : `Current note: "${s.last_note}"`)
+          : (state.lang === 'ar' ? 'لا توجد ملاحظات سابقة مسجلة.' : 'No previous note.');
+        $('qnText').value = '';
+        $('quickNoteModal').classList.add('open');
+        setTimeout(() => $('qnText').focus(), 80);
+      }
+
+      $('leadsTableBody')?.addEventListener('click', e => {
+        const btn = e.target.closest('[data-quick-note]');
+        if (!btn) return;
+        e.stopPropagation();
+        openQuickNoteModal(btn.dataset.quickNote);
+      });
+      $('closeQuickNoteBtn')?.addEventListener('click', () => $('quickNoteModal').classList.remove('open'));
+      $('cancelQuickNoteBtn')?.addEventListener('click', () => $('quickNoteModal').classList.remove('open'));
+      $('saveQuickNoteBtn')?.addEventListener('click', async () => {
+        const id = $('qnStudentId').value;
+        const txt = $('qnText').value.trim();
+        if (!id || !txt) { showToast(state.lang === 'ar' ? 'اكتب الملاحظة الأول' : 'Enter a note first'); return; }
+        const nowIso = new Date().toISOString();
+        const s = state.students.find(x => String(x.student_id) === String(id));
+        const prevNote = s?.last_note || '';
+        updateLocalStudent(id, { last_note: txt, last_updated_at: nowIso, last_updated_by: state.profile.id });
+        $('quickNoteModal').classList.remove('open');
+        renderTable();
+
+        // Save in student_notes history + update students.last_note
+        try {
+          await sb.from('student_notes').insert({
+            student_id: id,
+            note_text: txt,
+            created_by: state.profile.id,
+            agent_name: state.profile.agent_name || state.profile.full_name || ''
+          });
+        } catch (e) {}
+        const { error } = await sb.from('students').update({
+          last_note: txt,
+          last_updated_by: state.profile.id,
+          last_updated_at: nowIso
+        }).eq('student_id', id);
+        if (error) {
+          updateLocalStudent(id, { last_note: prevNote });
+          renderTable();
+          showToast(error.message);
+          return;
+        }
+        showToast(state.lang === 'ar' ? 'تم حفظ الملاحظة في السجل ✓' : 'Note saved to history ✓');
+      });
+
+      // Referral CRUD + Cloud Sync
+      async function loadReferralsFromCloud() {
+        if (!sb) return;
+        try {
+          const { data, error } = await sb.from('referrals').select('*').order('created_at', { ascending: false }).limit(2000);
+          if (!error && Array.isArray(data)) {
+            state.referrals = data;
+            safeStorage.set('crm_referrals', JSON.stringify(data));
+          }
+        } catch (e) {}
+        updateReferralNavBadge();
+        if (state.view === 'referral') renderReferralView();
+      }
+
+      function getScopedReferrals() {
+        const sc = effectiveAgentScope();
+        return (state.referrals || []).filter(r => {
+          if (sc && r.agent_name !== sc) return false;
+          if (!sc && state.refAgentFilter && r.agent_name !== state.refAgentFilter) return false;
+          if (state.refTypeFilter && r.ref_type !== state.refTypeFilter) return false;
+          if (state.refStatusFilter && r.status !== state.refStatusFilter) return false;
+          return true;
+        });
+      }
+
+      function updateReferralNavBadge() {
+        const sc = effectiveAgentScope();
+        const cnt = (state.referrals || []).filter(r => !sc || r.agent_name === sc).length;
+        if ($('navReferralCount')) $('navReferralCount').textContent = cnt;
+      }
+
+      function refStatusBadge(st) {
+        if (st === 'تم الدفع') return 'badge-green';
+        if (st === 'رفض') return 'badge-red';
+        return 'badge-amber';
+      }
+
+      function renderReferralView() {
+        updateReferralNavBadge();
+        const sc = effectiveAgentScope();
+        const agSel = $('refAgentFilter');
+        if (agSel) {
+          agSel.classList.toggle('hidden', Boolean(sc) || !isRealAdmin());
+          if (!sc && isRealAdmin()) {
+            const ags = [...new Set([...(state.registeredAgents || []), ...(state.referrals || []).map(r => r.agent_name).filter(Boolean)])];
+            const cur = state.refAgentFilter || '';
+            agSel.innerHTML = `<option value="">كل الموظفين</option>` + ags.map(a => `<option value="${escapeHtml(a)}" ${a === cur ? 'selected' : ''}>${escapeHtml(a)}</option>`).join('');
+          }
+        }
+
+        const base = (state.referrals || []).filter(r => (!sc || r.agent_name === sc) && (!state.refAgentFilter || sc || r.agent_name === state.refAgentFilter));
+        const total = base.length;
+        const pending = base.filter(r => r.status === 'قيد المتابعة').length;
+        const paid = base.filter(r => r.status === 'تم الدفع').length;
+        const rejected = base.filter(r => r.status === 'رفض').length;
+        const ccCnt = base.filter(r => r.ref_type === 'CC').length;
+        const ssCnt = base.filter(r => r.ref_type === 'SS').length;
+
+        const sumEl = $('refSummaryGrid');
+        if (sumEl) {
+          const card = (lbl, val, col) => `<div class="surface rounded-xl p-3 text-center"><div class="text-[11px] font-bold" style="color:var(--text-muted);">${lbl}</div><div class="text-xl font-extrabold tabular mt-0.5" style="color:${col};">${val}</div></div>`;
+          sumEl.innerHTML = [
+            card('إجمالي الإحالات', total, 'var(--text)'),
+            card('قيد المتابعة', pending, 'var(--amber)'),
+            card('تم الدفع', paid, 'var(--emerald)'),
+            card('رفض', rejected, 'var(--rose)'),
+            card('CC', ccCnt, 'var(--accent)'),
+            card('SS', ssCnt, 'var(--indigo)')
+          ].join('');
+        }
+
+        const list = getScopedReferrals();
+        const tbody = $('referralTableBody');
+        if (!tbody) return;
+        tbody.innerHTML = list.length ? list.map(r => `
+          <tr>
+            <td class="tabular text-xs">${escapeHtml(r.ref_date || '')}</td>
+            <td class="tabular text-xs font-extrabold" style="color:var(--accent);">${escapeHtml(r.lead_id || '')}</td>
+            <td class="text-xs font-bold">${escapeHtml(r.student_name || '')}</td>
+            <td><span class="badge ${r.ref_type === 'CC' ? 'badge-blue' : 'badge-neutral'} font-extrabold">${escapeHtml(r.ref_type || 'CC')}</span></td>
+            <td class="text-xs">${escapeHtml(r.agent_name || '')}</td>
+            <td>
+              <select class="inline-select ${r.status === 'تم الدفع' ? 'st-paid' : r.status === 'رفض' ? 'st-dead' : 'st-follow'}" data-ref-status="${escapeHtml(r.id)}">
+                <option value="قيد المتابعة" ${r.status === 'قيد المتابعة' ? 'selected' : ''}>قيد المتابعة</option>
+                <option value="تم الدفع" ${r.status === 'تم الدفع' ? 'selected' : ''}>تم الدفع</option>
+                <option value="رفض" ${r.status === 'رفض' ? 'selected' : ''}>رفض</option>
+              </select>
+            </td>
+            <td class="text-xs max-w-[200px] truncate" title="${escapeHtml(r.notes || '')}">${escapeHtml(r.notes || '—')}</td>
+            <td>
+              <div class="inline-flex items-center gap-1">
+                <button type="button" data-edit-ref="${escapeHtml(r.id)}" class="btn-secondary rounded-lg px-2 py-1 text-[11px] font-bold">تعديل</button>
+                <button type="button" data-del-ref="${escapeHtml(r.id)}" class="btn-ghost text-rose-600 rounded-lg px-1.5 py-1 text-xs font-bold">✕</button>
+              </div>
+            </td>
+          </tr>
+        `).join('') : `<tr><td colspan="8" class="py-10 text-xs" style="color:var(--text-muted);">لا توجد إحالات مسجلة بعد — اضغط "إضافة إحالة" لبدء التسجيل.</td></tr>`;
+      }
+
+      function openReferralModal(row = null) {
+        $('refEditId').value = row ? row.id : '';
+        $('refModalTitle').textContent = row ? 'تعديل الإحالة' : 'إضافة إحالة جديدة';
+        $('refLeadId').value = row ? (row.lead_id || '') : '';
+        $('refStudentName').value = row ? (row.student_name || '') : '';
+        $('refType').value = row ? (row.ref_type || 'CC') : 'CC';
+        $('refStatus').value = row ? (row.status || 'قيد المتابعة') : 'قيد المتابعة';
+        $('refDate').value = row ? (row.ref_date || todayStr()) : todayStr();
+        $('refNotes').value = row ? (row.notes || '') : '';
+        $('referralModal').classList.add('open');
+      }
+
+      $('addReferralBtn')?.addEventListener('click', () => openReferralModal(null));
+      $('closeRefModalBtn')?.addEventListener('click', () => $('referralModal').classList.remove('open'));
+      $('cancelRefModalBtn')?.addEventListener('click', () => $('referralModal').classList.remove('open'));
+      $('refTypeFilter')?.addEventListener('change', e => { state.refTypeFilter = e.target.value; renderReferralView(); });
+      $('refStatusFilter')?.addEventListener('change', e => { state.refStatusFilter = e.target.value; renderReferralView(); });
+      $('refAgentFilter')?.addEventListener('change', e => { state.refAgentFilter = e.target.value; renderReferralView(); });
+
+      $('referralForm')?.addEventListener('submit', async e => {
+        e.preventDefault();
+        const editId = $('refEditId').value;
+        const payload = {
+          lead_id: $('refLeadId').value.trim(),
+          student_name: $('refStudentName').value.trim(),
+          ref_type: $('refType').value,
+          status: $('refStatus').value,
+          ref_date: $('refDate').value || todayStr(),
+          notes: $('refNotes').value.trim(),
+          agent_name: editId
+            ? (state.referrals.find(x => String(x.id) === String(editId))?.agent_name || state.profile.agent_name || '')
+            : (effectiveAgentScope() || state.profile.agent_name || state.profile.full_name || ''),
+          created_by: state.profile.id
+        };
+        if (editId) {
+          const idx = state.referrals.findIndex(x => String(x.id) === String(editId));
+          if (idx >= 0) state.referrals[idx] = { ...state.referrals[idx], ...payload };
+          try { await sb.from('referrals').update(payload).eq('id', editId); } catch (err) {}
+        } else {
+          const tempId = 'local-' + Date.now();
+          let saved = { id: tempId, ...payload, created_at: new Date().toISOString() };
+          try {
+            const { data, error } = await sb.from('referrals').insert(payload).select().single();
+            if (!error && data) saved = data;
+          } catch (err) {}
+          state.referrals.unshift(saved);
+        }
+        safeStorage.set('crm_referrals', JSON.stringify(state.referrals));
+        $('referralModal').classList.remove('open');
+        renderReferralView();
+        showToast(editId ? 'تم تعديل الإحالة ✓' : 'تم إضافة الإحالة ✓');
+      });
+
+      $('referralTableBody')?.addEventListener('change', async e => {
+        const sel = e.target.closest('[data-ref-status]');
+        if (!sel) return;
+        const id = sel.dataset.refStatus;
+        const st = sel.value;
+        const row = state.referrals.find(x => String(x.id) === String(id));
+        if (row) row.status = st;
+        safeStorage.set('crm_referrals', JSON.stringify(state.referrals));
+        try { await sb.from('referrals').update({ status: st }).eq('id', id); } catch (err) {}
+        renderReferralView();
+        showToast('تم تحديث الحالة ✓');
+      });
+
+      $('referralTableBody')?.addEventListener('click', async e => {
+        const editBtn = e.target.closest('[data-edit-ref]');
+        if (editBtn) {
+          const row = state.referrals.find(x => String(x.id) === String(editBtn.dataset.editRef));
+          if (row) openReferralModal(row);
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-ref]');
+        if (delBtn) {
+          const id = delBtn.dataset.delRef;
+          state.referrals = state.referrals.filter(x => String(x.id) !== String(id));
+          safeStorage.set('crm_referrals', JSON.stringify(state.referrals));
+          try { await sb.from('referrals').delete().eq('id', id); } catch (err) {}
+          renderReferralView();
+          showToast('تم حذف الإحالة ✓');
+        }
+      });
+
+      // Hook Referral view visibility into renderAll
+      const _v21RenderAll = renderAll;
+      renderAll = function() {
+        _v21RenderAll();
+        const isRef = state.view === 'referral';
+        $('referralSection')?.classList.toggle('hidden', !isRef);
+        $('navReferral')?.classList.toggle('active', isRef);
+        if (isRef) {
+          ['homeSection', 'performanceSection', 'leadsSection', 'depositsSection', 'pricesSection', 'ccSection', 'ftSection', 'ecSection', 'allocationSection'].forEach(sec => {
+            $(sec)?.classList.add('hidden');
+          });
+          document.querySelectorAll('.nav-item').forEach(el => { if (el.id !== 'navReferral') el.classList.remove('active'); });
+          renderReferralView();
+        } else {
+          updateReferralNavBadge();
+        }
+      };
+
+      const _v21LoadCloud = loadSharedCloudData;
+      loadSharedCloudData = async function() {
+        await _v21LoadCloud();
+        await loadReferralsFromCloud();
+      };
+
       applyTheme();
       applyLang();
       initSession();
     })();
     </script>
   <div id="fuReminderStack" aria-live="polite"></div>
+  <!-- V22: Quick Inline Note Modal (saves to last_note + student_notes history) -->
+  <div id="quickNoteModal" class="modal-backdrop">
+    <div class="modal-panel surface rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-3.5 flex items-center justify-between" style="border-bottom:1px solid var(--border);">
+        <h3 class="text-sm font-extrabold" id="qnTitle">تعديل / إضافة ملاحظة</h3>
+        <button type="button" id="closeQuickNoteBtn" class="btn-ghost rounded-lg px-2 py-1 text-xs font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <input type="hidden" id="qnStudentId" value="" />
+        <div class="text-[11px]" style="color:var(--text-muted);" id="qnCurrentPreview"></div>
+        <textarea id="qnText" rows="4" class="input w-full rounded-xl px-3 py-2 text-xs" placeholder="اكتب الملاحظة الجديدة هنا... سيتم حفظها في آخر ملاحظة وفي تاريخ الملاحظات."></textarea>
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" id="cancelQuickNoteBtn" class="btn-secondary rounded-xl px-3.5 py-2 text-xs font-bold">إلغاء</button>
+          <button type="button" id="saveQuickNoteBtn" class="btn-primary rounded-xl px-4 py-2 text-xs font-bold">حفظ في السجل</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- V22: Add/Edit Referral Modal -->
+  <div id="referralModal" class="modal-backdrop">
+    <div class="modal-panel surface rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-3.5 flex items-center justify-between" style="border-bottom:1px solid var(--border);">
+        <h3 class="text-sm font-extrabold" id="refModalTitle">إضافة إحالة جديدة</h3>
+        <button type="button" id="closeRefModalBtn" class="btn-ghost rounded-lg px-2 py-1 text-xs font-bold">✕</button>
+      </div>
+      <form id="referralForm" class="p-5 space-y-3">
+        <input type="hidden" id="refEditId" value="" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">رقم الليد</label>
+            <input id="refLeadId" type="text" required class="input w-full rounded-xl px-3 py-2 text-xs tabular" placeholder="مثال: 65123456" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">التاريخ</label>
+            <input id="refDate" type="date" required class="input w-full rounded-xl px-3 py-2 text-xs tabular" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">الاسم</label>
+          <input id="refStudentName" type="text" required class="input w-full rounded-xl px-3 py-2 text-xs" placeholder="اسم الطالب / ولي الأمر" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">النوع</label>
+            <select id="refType" class="input w-full rounded-xl px-3 py-2 text-xs font-bold">
+              <option value="CC">CC</option>
+              <option value="SS">SS</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">الحالة</label>
+            <select id="refStatus" class="input w-full rounded-xl px-3 py-2 text-xs font-bold">
+              <option value="قيد المتابعة">قيد المتابعة</option>
+              <option value="تم الدفع">تم الدفع</option>
+              <option value="رفض">رفض</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">ملاحظات</label>
+          <textarea id="refNotes" rows="3" class="input w-full rounded-xl px-3 py-2 text-xs" placeholder="أي تفاصيل إضافية..."></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" id="cancelRefModalBtn" class="btn-secondary rounded-xl px-3.5 py-2 text-xs font-bold">إلغاء</button>
+          <button type="submit" class="btn-primary rounded-xl px-4 py-2 text-xs font-bold">حفظ الإحالة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
 </body>
 </html>
