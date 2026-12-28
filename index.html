@@ -755,7 +755,9 @@
       .att-btn:hover { background: var(--accent-soft); color: var(--accent); }
       .att-val { min-width: 24px; text-align: center; font-size: 12px; font-weight: 800; }
       .st-wrongnum { background: #fef2f2 !important; color: #b91c1c !important; border-color: #fecaca !important; }
-      .st-unreach { background: #f3f4f6 !important; color: #475569 !important; border-color: #cbd5e1 !important; }
+      .st-allgood { background: rgba(20,184,166,0.14); color: #0f766e; border-color: rgba(20,184,166,0.35); }
+    html[data-theme="dark"] .st-allgood { background: rgba(20,184,166,0.22); color: #5eead4; border-color: rgba(45,212,191,0.4); }
+    .st-unreach { background: #f3f4f6 !important; color: #475569 !important; border-color: #cbd5e1 !important; }
       .agent-view-bar { background: linear-gradient(90deg, #7c3aed, #2563eb); color: #fff; padding: 8px 16px; }
       .kpi-focus-panel { border: 1px solid rgba(37,99,235,0.22); background: var(--surface); border-radius: 18px; padding: 20px; box-shadow: 0 12px 30px -16px rgba(15,23,42,0.18); }
       .mini-stat { background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
@@ -1526,6 +1528,7 @@
             <option value="Follow up needed">Follow up needed</option>
             <option value="Wrong Number">Wrong Number</option>
             <option value="Unreachable">Unreachable</option>
+            <option value="All Good">All Good</option>
           </select>
           <button id="exportCsvBtn" type="button" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
             <i data-lucide="download" class="w-3.5 h-3.5"></i>
@@ -2018,6 +2021,7 @@
               <option value="Follow up needed">Follow up needed</option>
               <option value="Wrong Number">Wrong Number</option>
               <option value="Unreachable">Unreachable</option>
+              <option value="All Good">All Good</option>
             </select>
           </div>
           <div>
@@ -2386,6 +2390,77 @@
           <button type="button" id="confirmDurPasteBtn" disabled class="btn-primary rounded-lg px-4 py-2 text-xs font-bold disabled:opacity-50" data-i18n="save">تحليل وحفظ</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- V22: Quick Inline Note Modal (saves to last_note + student_notes history) -->
+  <div id="quickNoteModal" class="modal-backdrop">
+    <div class="modal-panel surface rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-3.5 flex items-center justify-between" style="border-bottom:1px solid var(--border);">
+        <h3 class="text-sm font-extrabold" id="qnTitle">تعديل / إضافة ملاحظة</h3>
+        <button type="button" id="closeQuickNoteBtn" class="btn-ghost rounded-lg px-2 py-1 text-xs font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <input type="hidden" id="qnStudentId" value="" />
+        <div class="text-[11px]" style="color:var(--text-muted);" id="qnCurrentPreview"></div>
+        <textarea id="qnText" rows="4" class="input w-full rounded-xl px-3 py-2 text-xs" placeholder="اكتب الملاحظة الجديدة هنا... سيتم حفظها في آخر ملاحظة وفي تاريخ الملاحظات."></textarea>
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" id="cancelQuickNoteBtn" class="btn-secondary rounded-xl px-3.5 py-2 text-xs font-bold">إلغاء</button>
+          <button type="button" id="saveQuickNoteBtn" class="btn-primary rounded-xl px-4 py-2 text-xs font-bold">حفظ في السجل</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- V22: Add/Edit Referral Modal -->
+  <div id="referralModal" class="modal-backdrop">
+    <div class="modal-panel surface rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-5 py-3.5 flex items-center justify-between" style="border-bottom:1px solid var(--border);">
+        <h3 class="text-sm font-extrabold" id="refModalTitle">إضافة إحالة جديدة</h3>
+        <button type="button" id="closeRefModalBtn" class="btn-ghost rounded-lg px-2 py-1 text-xs font-bold">✕</button>
+      </div>
+      <form id="referralForm" class="p-5 space-y-3">
+        <input type="hidden" id="refEditId" value="" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">رقم الليد</label>
+            <input id="refLeadId" type="text" required class="input w-full rounded-xl px-3 py-2 text-xs tabular" placeholder="مثال: 65123456" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">التاريخ</label>
+            <input id="refDate" type="date" required class="input w-full rounded-xl px-3 py-2 text-xs tabular" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">الاسم</label>
+          <input id="refStudentName" type="text" required class="input w-full rounded-xl px-3 py-2 text-xs" placeholder="اسم الطالب / ولي الأمر" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">النوع</label>
+            <select id="refType" class="input w-full rounded-xl px-3 py-2 text-xs font-bold">
+              <option value="CC">CC</option>
+              <option value="SS">SS</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">الحالة</label>
+            <select id="refStatus" class="input w-full rounded-xl px-3 py-2 text-xs font-bold">
+              <option value="قيد المتابعة">قيد المتابعة</option>
+              <option value="تم الدفع">تم الدفع</option>
+              <option value="رفض">رفض</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">ملاحظات</label>
+          <textarea id="refNotes" rows="3" class="input w-full rounded-xl px-3 py-2 text-xs" placeholder="أي تفاصيل إضافية..."></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" id="cancelRefModalBtn" class="btn-secondary rounded-xl px-3.5 py-2 text-xs font-bold">إلغاء</button>
+          <button type="submit" class="btn-primary rounded-xl px-4 py-2 text-xs font-bold">حفظ الإحالة</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -3078,6 +3153,7 @@ alter table public.students add column if not exists interest_rank text;`;
         if (status === 'Not Interested') return 'st-notint';
         if (status === 'Wrong Number') return 'st-wrongnum';
         if (status === 'Unreachable') return 'st-unreach';
+        if (status === 'All Good') return 'st-allgood';
         return '';
       }
       function escapeHtml(s) {
@@ -3677,10 +3753,10 @@ alter table public.students add column if not exists interest_rank text;`;
         const catColors = ['#0891b2', '#3b82f6', '#4f46e5', '#10b981', '#f59e0b', '#e11d48'];
 
         // Status breakdown counts
-        const statusKeys = ['Paid', 'Follow up needed', 'No Answer', 'Not Interested', 'Wrong Number', 'Unreachable', '__none__'];
+        const statusKeys = ['Paid', 'Follow up needed', 'All Good', 'No Answer', 'Not Interested', 'Wrong Number', 'Unreachable', '__none__'];
         const statusLabels = ['Paid', 'Follow up', 'No Answer', 'Not Int.', 'Wrong #', 'Unreach.', t('statusNone')];
         const statusColors = ['#10b981', '#f59e0b', '#3b82f6', '#e11d48', '#b91c1c', '#64748b', isDark ? '#475569' : '#94a3b8'];
-        const statusCounts = { 'Paid': 0, 'Follow up needed': 0, 'No Answer': 0, 'Not Interested': 0, 'Wrong Number': 0, 'Unreachable': 0, '__none__': 0 };
+        const statusCounts = { 'Paid': 0, 'Follow up needed': 0, 'No Answer': 0, 'Not Interested': 0, 'All Good': 0, 'Wrong Number': 0, 'Unreachable': 0, '__none__': 0 };
         list.forEach(s => {
           const st = s.crm_status || '__none__';
           if (statusCounts[st] !== undefined) statusCounts[st]++;
@@ -4026,6 +4102,7 @@ alter table public.students add column if not exists interest_rank text;`;
                   <option value="Follow up needed" ${stVal === 'Follow up needed' ? 'selected' : ''}>Follow up needed</option>
                   <option value="Wrong Number" ${stVal === 'Wrong Number' ? 'selected' : ''}>Wrong Number</option>
                   <option value="Unreachable" ${stVal === 'Unreachable' ? 'selected' : ''}>Unreachable</option>
+                  <option value="All Good" ${stVal === 'All Good' ? 'selected' : ''}>All Good</option>
                 </select>
               </td>
               <td>
@@ -4191,7 +4268,7 @@ alter table public.students add column if not exists interest_rank text;`;
           updateLocalStudent(studentId, { crm_status: s.crm_status });
           if (selectEl) { selectEl.value = s.crm_status || ''; selectEl.className = `inline-select ${statusSelectClass(s.crm_status || '')}`; }
           const msg = String(error.message || '');
-          showToast(msg.toLowerCase().includes('check') ? 'قاعدة البيانات ترفض هذه الحالة — شغّل كود SQL لتفعيل Wrong Number و Unreachable' : msg);
+          showToast(msg.toLowerCase().includes('check') ? 'قاعدة البيانات ترفض هذه الحالة — شغّل كود SQL لتفعيل Wrong Number و Unreachable و All Good' : msg);
           return;
         }
         showToast(t('saved'));
@@ -7721,8 +7798,15 @@ alter table public.students add column if not exists interest_rank text;`;
           const pct = Math.min(100, Math.round((mins / 150) * 100));
           const barColor = mins >= 150 ? '#34d399' : mins >= 90 ? '#fbbf24' : '#60a5fa';
           container.classList.remove('hidden');
+          const durStampTxt = state.syncMeta?.durAt
+            ? fmtShortStamp(state.syncMeta.durAt)
+            : (activeDate || '—');
           container.innerHTML = `
-            <div class="hero-agent-3cards">
+            <div class="flex flex-col items-center gap-1.5">
+              <div class="text-[10px] font-semibold tabular px-2 py-0.5 rounded-full" style="background:rgba(255,255,255,0.12); color:rgba(255,255,255,0.88);">
+                ${isAr ? `آخر تحديث للمدة: ${durStampTxt}` : `Last updated: ${durStampTxt}`}
+              </div>
+              <div class="hero-agent-3cards">
               <button type="button" class="hero-agent-stat" data-open-perf="1" title="${isAr ? 'عدد المحاولات' : 'Attempts'}">
                 <div class="text-[10px] font-bold opacity-85">${isAr ? 'المحاولات' : 'Attempts'}</div>
                 <div class="text-lg font-extrabold text-white tabular mt-0.5">${att}</div>
@@ -7736,6 +7820,7 @@ alter table public.students add column if not exists interest_rank text;`;
                 <div class="text-lg font-extrabold tabular mt-0.5" style="color:${barColor};">${mins}<span class="text-[10px] opacity-80">m</span></div>
                 <div class="hero-dur-bar"><div style="width:${pct}%; background:${barColor};"></div></div>
               </button>
+              </div>
             </div>
           `;
           container.querySelectorAll('[data-open-perf]').forEach(b => b.addEventListener('click', () => navigateTo('performance')));
@@ -7747,9 +7832,16 @@ alter table public.students add column if not exists interest_rank text;`;
         const totalEff = rows.reduce((a, r) => a + Number(r.effective_calls || 0), 0);
         const totalAtt = rows.reduce((a, r) => a + Number(r.attempts || 0), 0);
         container.classList.remove('hidden');
+        const adminDurStampTxt = state.syncMeta?.durAt
+          ? fmtShortStamp(state.syncMeta.durAt)
+          : (activeDate || '—');
         container.innerHTML = `
-          <div class="relative inline-block">
-            <button type="button" id="heroAdminDurBtn" class="hero-admin-dur-trigger ${state.heroDurPopoverOpen ? 'open' : ''}">
+          <div class="flex flex-col items-center gap-1.5">
+            <div class="text-[10px] font-semibold tabular px-2 py-0.5 rounded-full" style="background:rgba(255,255,255,0.12); color:rgba(255,255,255,0.88);">
+              ${isAr ? `آخر تحديث للمدة: ${adminDurStampTxt}` : `Last updated: ${adminDurStampTxt}`}
+            </div>
+            <div class="relative inline-block">
+              <button type="button" id="heroAdminDurBtn" class="hero-admin-dur-trigger ${state.heroDurPopoverOpen ? 'open' : ''}">
               <span class="text-base">📞</span>
               <span class="text-sm font-extrabold">${isAr ? 'مدة المكالمات' : 'Call Duration'}</span>
               <span class="text-[11px] font-extrabold tabular px-2 py-0.5 rounded-full" style="background:rgba(255,255,255,0.18);">${totalMin}m</span>
@@ -7791,6 +7883,7 @@ alter table public.students add column if not exists interest_rank text;`;
                 ` : `<div class="text-xs text-center py-4 opacity-75">${isAr ? 'لا توجد بيانات مكالمات بعد' : 'No call duration data yet'}</div>`}
               </div>
             ` : ''}
+            </div>
           </div>
         `;
 
@@ -8184,6 +8277,14 @@ alter table public.students add column if not exists interest_rank text;`;
 
       $('addReferralBtn')?.addEventListener('click', () => openReferralModal(null));
       $('closeRefModalBtn')?.addEventListener('click', () => $('referralModal').classList.remove('open'));
+      $('referralModal')?.addEventListener('click', e => { if (e.target === $('referralModal')) $('referralModal').classList.remove('open'); });
+      $('quickNoteModal')?.addEventListener('click', e => { if (e.target === $('quickNoteModal')) $('quickNoteModal').classList.remove('open'); });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          $('referralModal')?.classList.remove('open');
+          $('quickNoteModal')?.classList.remove('open');
+        }
+      });
       $('cancelRefModalBtn')?.addEventListener('click', () => $('referralModal').classList.remove('open'));
       $('refTypeFilter')?.addEventListener('change', e => { state.refTypeFilter = e.target.value; renderReferralView(); });
       $('refStatusFilter')?.addEventListener('change', e => { state.refStatusFilter = e.target.value; renderReferralView(); });
@@ -8284,76 +8385,5 @@ alter table public.students add column if not exists interest_rank text;`;
     })();
     </script>
   <div id="fuReminderStack" aria-live="polite"></div>
-  <!-- V22: Quick Inline Note Modal (saves to last_note + student_notes history) -->
-  <div id="quickNoteModal" class="modal-backdrop">
-    <div class="modal-panel surface rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
-      <div class="px-5 py-3.5 flex items-center justify-between" style="border-bottom:1px solid var(--border);">
-        <h3 class="text-sm font-extrabold" id="qnTitle">تعديل / إضافة ملاحظة</h3>
-        <button type="button" id="closeQuickNoteBtn" class="btn-ghost rounded-lg px-2 py-1 text-xs font-bold">✕</button>
-      </div>
-      <div class="p-5 space-y-3">
-        <input type="hidden" id="qnStudentId" value="" />
-        <div class="text-[11px]" style="color:var(--text-muted);" id="qnCurrentPreview"></div>
-        <textarea id="qnText" rows="4" class="input w-full rounded-xl px-3 py-2 text-xs" placeholder="اكتب الملاحظة الجديدة هنا... سيتم حفظها في آخر ملاحظة وفي تاريخ الملاحظات."></textarea>
-        <div class="flex items-center justify-end gap-2">
-          <button type="button" id="cancelQuickNoteBtn" class="btn-secondary rounded-xl px-3.5 py-2 text-xs font-bold">إلغاء</button>
-          <button type="button" id="saveQuickNoteBtn" class="btn-primary rounded-xl px-4 py-2 text-xs font-bold">حفظ في السجل</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- V22: Add/Edit Referral Modal -->
-  <div id="referralModal" class="modal-backdrop">
-    <div class="modal-panel surface rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
-      <div class="px-5 py-3.5 flex items-center justify-between" style="border-bottom:1px solid var(--border);">
-        <h3 class="text-sm font-extrabold" id="refModalTitle">إضافة إحالة جديدة</h3>
-        <button type="button" id="closeRefModalBtn" class="btn-ghost rounded-lg px-2 py-1 text-xs font-bold">✕</button>
-      </div>
-      <form id="referralForm" class="p-5 space-y-3">
-        <input type="hidden" id="refEditId" value="" />
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold mb-1">رقم الليد</label>
-            <input id="refLeadId" type="text" required class="input w-full rounded-xl px-3 py-2 text-xs tabular" placeholder="مثال: 65123456" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold mb-1">التاريخ</label>
-            <input id="refDate" type="date" required class="input w-full rounded-xl px-3 py-2 text-xs tabular" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">الاسم</label>
-          <input id="refStudentName" type="text" required class="input w-full rounded-xl px-3 py-2 text-xs" placeholder="اسم الطالب / ولي الأمر" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold mb-1">النوع</label>
-            <select id="refType" class="input w-full rounded-xl px-3 py-2 text-xs font-bold">
-              <option value="CC">CC</option>
-              <option value="SS">SS</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold mb-1">الحالة</label>
-            <select id="refStatus" class="input w-full rounded-xl px-3 py-2 text-xs font-bold">
-              <option value="قيد المتابعة">قيد المتابعة</option>
-              <option value="تم الدفع">تم الدفع</option>
-              <option value="رفض">رفض</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">ملاحظات</label>
-          <textarea id="refNotes" rows="3" class="input w-full rounded-xl px-3 py-2 text-xs" placeholder="أي تفاصيل إضافية..."></textarea>
-        </div>
-        <div class="flex items-center justify-end gap-2 pt-1">
-          <button type="button" id="cancelRefModalBtn" class="btn-secondary rounded-xl px-3.5 py-2 text-xs font-bold">إلغاء</button>
-          <button type="submit" class="btn-primary rounded-xl px-4 py-2 text-xs font-bold">حفظ الإحالة</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
 </body>
 </html>
