@@ -661,6 +661,7 @@
     }
     html[data-theme="dark"] #sinkNoteToast { background: #0f172a; border-color: rgba(96,165,250,0.5); }
     @keyframes sinkPopUp { from { opacity: 0; transform: translate(-50%, 14px) scale(0.97); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+    #quickFilterBar, #homeFocusBar { display: none !important; }
     #fuReminderStack {
       position: fixed; bottom: 18px; left: 18px; z-index: 95;
       display: flex; flex-direction: column; gap: 10px; max-width: 340px; width: calc(100vw - 36px);
@@ -1137,6 +1138,10 @@
             <i data-lucide="tag" class="w-3.5 h-3.5"></i>
             <span data-i18n="navPrices">الأسعار</span>
           </button>
+          <a href="https://alyswera.github.io/Student-Report/" target="_blank" rel="noopener" id="navStudentReport" class="rounded-lg px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 transition hover:brightness-110 shadow-sm whitespace-nowrap" style="background: linear-gradient(135deg, #0d9488, #059669); color:#fff; border:1px solid rgba(255,255,255,0.2);">
+            <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+            <span data-i18n="navStudentReport">تقرير الطالب</span>
+          </a>
           <button id="langToggleBtn" type="button" class="btn-secondary rounded-lg px-2.5 py-1.5 text-xs font-semibold">EN</button>
           <button id="themeToggleBtn" type="button" class="btn-secondary rounded-lg p-1.5" aria-label="Toggle theme">
             <i data-lucide="moon" class="w-4 h-4"></i>
@@ -1229,8 +1234,8 @@
         </div>
 
         <!-- Focus Mode Controls -->
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-1.5" id="homeFocusBar">
+        <div class="flex flex-wrap items-center justify-end gap-2">
+          <div class="hidden" id="homeFocusBar">
             <button type="button" data-focus="all" class="chip-tab active" data-i18n="focusAll">عرض الكل</button>
             <button type="button" data-focus="consumption" class="chip-tab" data-i18n="kpiCons">استهلاك الحصص</button>
             <button type="button" data-focus="fixed" class="chip-tab" data-i18n="kpiFixed">المعلم الثابت</button>
@@ -6309,7 +6314,7 @@ alter table public.students add column if not exists interest_rank text;`;
 
 
       // ================== V7: MERGED KPI CARD, FOCUS INLINE CHART, KPI SORT+FILTER & DIMMED ROWS ==================
-      state.focusChartOpen = false;
+      state.focusChartOpen = safeStorage.getJson('crm_focus_chart_open', true) !== false;
       state.ccSort = { col: 'end_classes_num', dir: 'asc' };
       state.ccColFilt = {};
       state.ftSort = { col: 'is_fixed', dir: 'asc' };
@@ -6399,6 +6404,7 @@ alter table public.students add column if not exists interest_rank text;`;
         panel.appendChild(chartWrap);
         $('toggleFocusChartBtn').addEventListener('click', () => {
           state.focusChartOpen = !state.focusChartOpen;
+          safeStorage.set('crm_focus_chart_open', JSON.stringify(state.focusChartOpen));
           renderHomeFocusPanel();
         });
         if (state.focusChartOpen && window.Chart) {
@@ -8625,6 +8631,68 @@ alter table public.students add column if not exists interest_rank text;`;
           const targetTr = targetSel?.closest('tr');
           if (targetTr) targetTr.classList.add('next-lead-marker');
         }
+      };
+
+
+      // ================== V26: SMART AUTO-CLEARING NEXT-LEAD MARKER & PERSISTENT CHART PREFS ==================
+      let nextLeadClearTimer = null;
+
+      function setSmartNextLeadMarker(nextId) {
+        if (nextLeadClearTimer) { clearTimeout(nextLeadClearTimer); nextLeadClearTimer = null; }
+        state.nextLeadHighlightId = nextId || '';
+        if (state.nextLeadHighlightId) {
+          // Auto-fade cleanly after 10 seconds so it never lingers forever
+          nextLeadClearTimer = setTimeout(() => {
+            state.nextLeadHighlightId = '';
+            document.querySelectorAll('#leadsTableBody tr.next-lead-marker').forEach(tr => tr.classList.remove('next-lead-marker'));
+            nextLeadClearTimer = null;
+          }, 10000);
+        }
+      }
+
+      // Immediately clear the marker the moment the user interacts with a DIFFERENT lead row
+      function clearMarkerOnOtherRow(studentId) {
+        if (!state.nextLeadHighlightId) return;
+        if (String(studentId) !== String(state.nextLeadHighlightId)) {
+          setSmartNextLeadMarker('');
+          document.querySelectorAll('#leadsTableBody tr.next-lead-marker').forEach(tr => tr.classList.remove('next-lead-marker'));
+        }
+      }
+
+      $('leadsTableBody')?.addEventListener('change', e => {
+        const el = e.target.closest('[data-inline-status], [data-inline-date], [data-inline-time], [data-inline-rank]');
+        if (!el) return;
+        const rowId = el.dataset.inlineStatus || el.dataset.inlineDate || el.dataset.inlineTime || el.dataset.inlineRank;
+        // Wait briefly so sinking statuses can assign their own NEW marker first
+        setTimeout(() => {
+          if (state.nextLeadHighlightId && String(rowId) === String(state.nextLeadHighlightId)) return;
+          if (!SINK_STATUSES.has(el.value)) clearMarkerOnOtherRow(rowId);
+        }, 120);
+      });
+
+      $('leadsTableBody')?.addEventListener('click', e => {
+        const el = e.target.closest('[data-open-drawer], [data-quick-note]');
+        if (!el) return;
+        const rowId = el.dataset.openDrawer || el.dataset.quickNote;
+        clearMarkerOnOtherRow(rowId);
+      });
+
+      // Hook timer reset into updateInlineStatus whenever a new marker is set
+      const _v25UpdateInlineStatus = updateInlineStatus;
+      updateInlineStatus = async function(studentId, newVal, selectEl) {
+        const res = await _v25UpdateInlineStatus(studentId, newVal, selectEl);
+        if (SINK_STATUSES.has(newVal) && state.nextLeadHighlightId) {
+          setSmartNextLeadMarker(state.nextLeadHighlightId);
+        }
+        return res;
+      };
+
+      // Localize "تقرير الطالب" button
+      const _v25ApplyLang = applyLang;
+      applyLang = function() {
+        _v25ApplyLang();
+        const sr = document.querySelector('[data-i18n="navStudentReport"]');
+        if (sr) sr.textContent = state.lang === 'ar' ? 'تقرير الطالب' : 'Student Report';
       };
 
       applyTheme();
