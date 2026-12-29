@@ -662,6 +662,45 @@
     html[data-theme="dark"] #sinkNoteToast { background: #0f172a; border-color: rgba(96,165,250,0.5); }
     @keyframes sinkPopUp { from { opacity: 0; transform: translate(-50%, 14px) scale(0.97); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
     #quickFilterBar, #homeFocusBar { display: none !important; }
+    /* V27: Distinctive KPI Ring Cards + Click Pop Animation + Wisdom Quote Pill */
+    #kpiRingsGrid > * {
+      position: relative; overflow: hidden;
+      transition: transform 0.22s cubic-bezier(.16,1,.3,1), box-shadow 0.22s ease, border-color 0.22s ease !important;
+    }
+    #kpiRingsGrid > *:hover { transform: translateY(-4px) scale(1.015); }
+    #kpiRingsGrid > *:nth-child(1) { border-top: 3px solid #2563eb !important; background: linear-gradient(145deg, var(--surface) 60%, rgba(37,99,235,0.08)); }
+    #kpiRingsGrid > *:nth-child(2) { border-top: 3px solid #0d9488 !important; background: linear-gradient(145deg, var(--surface) 60%, rgba(13,148,136,0.09)); }
+    #kpiRingsGrid > *:nth-child(3) { border-top: 3px solid #d97706 !important; background: linear-gradient(145deg, var(--surface) 60%, rgba(217,119,6,0.09)); }
+    #kpiRingsGrid > *:nth-child(4) { border-top: 3px solid #e11d48 !important; background: linear-gradient(145deg, var(--surface) 60%, rgba(225,29,72,0.08)); }
+    #kpiRingsGrid > *:nth-child(5) { border-top: 3px solid #059669 !important; background: linear-gradient(145deg, var(--surface) 60%, rgba(5,150,105,0.10)); }
+    #kpiRingsGrid > *.kpi-card-pop { animation: kpiCardPop 0.34s cubic-bezier(.16,1,.3,1); }
+    @keyframes kpiCardPop {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(37,99,235,0.45); }
+      55% { transform: scale(1.03); box-shadow: 0 12px 26px -8px rgba(37,99,235,0.32); }
+      100% { transform: scale(1); }
+    }
+    html[data-theme="dark"] #kpiRingsGrid > *:nth-child(1) { background: linear-gradient(145deg, #0f172a 55%, rgba(37,99,235,0.18)); }
+    html[data-theme="dark"] #kpiRingsGrid > *:nth-child(2) { background: linear-gradient(145deg, #0f172a 55%, rgba(20,184,166,0.18)); }
+    html[data-theme="dark"] #kpiRingsGrid > *:nth-child(3) { background: linear-gradient(145deg, #0f172a 55%, rgba(245,158,11,0.18)); }
+    html[data-theme="dark"] #kpiRingsGrid > *:nth-child(4) { background: linear-gradient(145deg, #0f172a 55%, rgba(244,63,94,0.18)); }
+    html[data-theme="dark"] #kpiRingsGrid > *:nth-child(5) { background: linear-gradient(145deg, #0f172a 55%, rgba(16,185,129,0.2)); }
+    #motivationalQuote {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 12px; border-radius: 12px; margin-top: 8px;
+      background: rgba(255,255,255,0.13);
+      border: 1px solid rgba(255,255,255,0.22);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      font-size: 12.5px; line-height: 1.45; color: #f8fafc;
+      box-shadow: 0 6px 16px -8px rgba(15,23,42,0.4);
+    }
+    #motivationalQuote::before {
+      content: "❝"; font-size: 16px; line-height: 1; color: #fde68a; font-weight: 900;
+    }
+    .cash-input {
+      width: 96px; padding: 4px 7px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      text-align: center; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    }
+    .cash-input:focus { outline: none; border-color: var(--emerald); box-shadow: 0 0 0 2px rgba(5,150,105,0.18); }
     #fuReminderStack {
       position: fixed; bottom: 18px; left: 18px; z-index: 95;
       display: flex; flex-direction: column; gap: 10px; max-width: 340px; width: calc(100vw - 36px);
@@ -1251,7 +1290,7 @@
         </div>
 
         <!-- Visual Radial KPI Rings (Clickable to Focus!) -->
-        <section id="kpiRingsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></section>
+        <section id="kpiRingsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></section>
 
         <!-- Expandable Focus Detail Panel (Animated) -->
         <div id="homeFocusDetail" class="hidden kpi-focus-panel panel-expand"></div>
@@ -2568,22 +2607,52 @@ alter table public.students add column if not exists interest_rank text;`;
 
       const QUOTES = {
         ar: [
-          'كل مكالمة متابعة النهارده بتبني تجديد مضمون بكرة.',
-          'الثبات على التفاصيل الصغيرة هو الفرق بين أداء عادي وأداء استثنائي.',
-          'ابدأ بالحالات الأقرب للتجديد، والنتائج هتتكلم عنك.',
-          'الاهتمام الحقيقي بولي الأمر هو أسرع طريق للثقة والترقية.',
-          'ركّز على أولويات اليوم — خطوة منظمة أحسن من عشر خطوات عشوائية.',
-          'كل طالب تتابعه بصدق النهارده هو نجاح مضاف لرصيدك آخر الشهر.',
-          'التميز مش صدفة، التميز عادة بتتكرر كل يوم مع كل عميل.'
+          'الاستمرارية في الخطوات الصغيرة تصنع إنجازات كبيرة مع الوقت.',
+          'أفضل وقت لتبدأ بداية جديدة هو اليوم، لا تنتظر الظروف المثالية.',
+          'التفاصيل الصغيرة هي التي تصنع الفارق الحقيقي في أي عمل.',
+          'الهدوء وقت الضغط هو علامة الثقة والخبرة.',
+          'لا تقارن بدايتك بمنتصف طريق غيرك؛ ركز على تطورك أنت.',
+          'كل يوم جديد فرصة لتكون نسخة أفضل وأذكى من أمسك.',
+          'التركيز على الأولويات أهم بكثير من الانشغال بكل شيء.',
+          'النجاح لا يأتي صدفة، بل هو نتيجة قرارات صغيرة تتكرر كل يوم.',
+          'الأسلوب الجيد يفتح أبواباً لا تفتحها القوة أبداً.',
+          'حين تتضح الغاية، تهون كل العقبات في الطريق.',
+          'الانضباط يوصلك إلى الأماكن التي لا يكفيها الحماس وحده.',
+          'المحاولة بذكاء مرة أخرى أفضل دائماً من الاستسلام.',
+          'الثقة بالنفس تبدأ حين تفي بوعودك لنفسك.',
+          'تعلّم من الأمس، وعش اليوم، واستعد لغدٍ أفضل.',
+          'الإتقان عادة يومية قبل أن يكون نتيجة نهائية.',
+          'الفكرة البسيطة المنفّذة خير من ألف خطة مؤجّلة.',
+          'طاقتك الإيجابية تصنع فرقاً في يومك ويوم من حولك.',
+          'من يزرع الصبر والاجتهاد يحصد ما يستحق في الوقت المناسب.',
+          'كل تحدٍ يمر بك يرفع من مهارتك ويزيدك صلابة.',
+          'الابتسامة والكلمة الطيبة أسرع طريق لكسب القلوب وبناء الثقة.',
+          'الخطوة الأولى هي الأصعب دائماً، وبعدها يسهل الطريق.',
+          'قيمة وقتك في ما تضيفه فيه، لا في مجرد قضائه.'
         ],
         en: [
-          'Every follow-up call today builds a guaranteed renewal tomorrow.',
-          'Consistency in the small details separates good work from great results.',
-          'Start with your highest-priority students and let the numbers speak.',
-          'Genuine care for parents is the fastest path to trust and upgrades.',
-          'Focus on today’s priorities — steady execution beats rushed effort.',
-          'Every student you support today adds to your win at month-end.',
-          'Excellence isn’t luck; it’s a daily habit with every single lead.'
+          'Small consistent steps build remarkable results over time.',
+          'The best time to start fresh is today, not when conditions feel perfect.',
+          'Little details make the real difference in anything worthwhile.',
+          'Calmness under pressure is the clearest sign of confidence.',
+          'Focus on beating your own yesterday instead of comparing with others.',
+          'Every new morning is a fresh chance to move one step forward.',
+          'Priorities matter far more than simply staying busy.',
+          'Success is the sum of small smart choices repeated daily.',
+          'Kindness and clarity open doors that force never can.',
+          'When your purpose is clear, obstacles become manageable.',
+          'Discipline takes you where motivation alone cannot.',
+          'Trying smarter again always beats giving up.',
+          'Self-trust grows every time you keep a promise to yourself.',
+          'Learn from yesterday, focus on today, and prepare for tomorrow.',
+          'Excellence is a daily habit before it becomes an outcome.',
+          'A simple idea executed beats a hundred perfect plans postponed.',
+          'Your energy shapes your day and everyone around you.',
+          'Patience and steady effort always pay off at the right time.',
+          'Every challenge you handle quietly upgrades your skill set.',
+          'A genuine smile and clear word build trust faster than anything.',
+          'The first step is always the hardest — momentum handles the rest.',
+          'Measure your day by the value you created, not just the hours spent.'
         ]
       };
 
@@ -3549,6 +3618,7 @@ alter table public.students add column if not exists interest_rank text;`;
             case 'fixed_teacher': return ((a.fixed_teacher ? 1 : 0) - (b.fixed_teacher ? 1 : 0)) * dir;
             case 'contacted': return ((isContactedThisMonth(a) ? 1 : 0) - (isContactedThisMonth(b) ? 1 : 0)) * dir;
             case 'crm_status': return String(a.crm_status || 'zzz').localeCompare(String(b.crm_status || 'zzz')) * dir;
+            case 'call_attempts': return (getStudentAttempts(a) - getStudentAttempts(b)) * dir;
             case 'next_follow_up': return String(a.next_follow_up || '9999-12-31').localeCompare(String(b.next_follow_up || '9999-12-31')) * dir;
             default: return 0;
           }
@@ -8694,6 +8764,196 @@ alter table public.students add column if not exists interest_rank text;`;
         const sr = document.querySelector('[data-i18n="navStudentReport"]');
         if (sr) sr.textContent = state.lang === 'ar' ? 'تقرير الطالب' : 'Student Report';
       };
+
+
+      // ================== V27: CASH ACHIEVEMENT (5TH KPI CARD) + EDITABLE CLOUD TABLE + CARD POP ANIMATION ==================
+      state.cashRows = safeStorage.getJson('crm_cash_achievement', []);
+
+      function getCashAgentsList() {
+        const fromProfiles = (state.registeredAgents || []).filter(Boolean);
+        const fromCash = (state.cashRows || []).map(r => r.agent_name).filter(Boolean);
+        return [...new Set([...fromProfiles, ...fromCash])];
+      }
+
+      function computeCashSummary() {
+        const scope = effectiveAgentScope();
+        const existingMap = new Map((state.cashRows || []).map(r => [r.agent_name, r]));
+        const agents = scope ? [scope] : getCashAgentsList();
+        const rows = agents.map(ag => {
+          const cur = existingMap.get(ag) || { agent_name: ag, target: 0, achieved: 0, upgrade_rate: 0 };
+          const tgt = Number(cur.target || 0);
+          const ach = Number(cur.achieved || 0);
+          const pct = tgt > 0 ? Math.round((ach / tgt) * 100) : 0;
+          return { agent_name: ag, target: tgt, achieved: ach, pct, upgrade_rate: Number(cur.upgrade_rate || 0) };
+        });
+        const totalTarget = rows.reduce((a, r) => a + r.target, 0);
+        const totalAchieved = rows.reduce((a, r) => a + r.achieved, 0);
+        const totalPct = totalTarget > 0 ? Math.round((totalAchieved / totalTarget) * 100) : 0;
+        return { rows, totalTarget, totalAchieved, totalPct };
+      }
+
+      async function saveCashRowsCloud() {
+        safeStorage.set('crm_cash_achievement', JSON.stringify(state.cashRows));
+        if (isRealAdmin() && typeof sbUpsertSetting === 'function') {
+          const ok = await sbUpsertSetting('cash_achievement', state.cashRows);
+          showToast(ok ? 'تم حفظ Cash Achievement ومزامنته للجميع ✓' : 'تم الحفظ محلياً فقط');
+        }
+      }
+
+      // Load cash_achievement from app_settings alongside shared cloud data
+      const _v26LoadCloud = loadSharedCloudData;
+      loadSharedCloudData = async function() {
+        await _v26LoadCloud();
+        try {
+          const { data } = await sb.from('app_settings').select('value').eq('key', 'cash_achievement').maybeSingle();
+          if (data && Array.isArray(data.value)) {
+            state.cashRows = data.value;
+            safeStorage.set('crm_cash_achievement', JSON.stringify(state.cashRows));
+          } else if (isRealAdmin() && Array.isArray(state.cashRows) && state.cashRows.length && typeof sbUpsertSetting === 'function') {
+            sbUpsertSetting('cash_achievement', state.cashRows);
+          }
+        } catch (e) {}
+        if (state.view === 'home') { renderKpiRings(); if (state.homeFocus === 'cash') renderHomeFocusPanel(); }
+      };
+
+      // Append 5th KPI Ring Card: Cash Achievement (right next to English Club!)
+      const _v26RenderKpiRings = renderKpiRings;
+      renderKpiRings = function() {
+        _v26RenderKpiRings();
+        const grid = $('kpiRingsGrid');
+        if (!grid) return;
+        const { totalTarget, totalAchieved, totalPct } = computeCashSummary();
+        const isActive = state.homeFocus === 'cash';
+        const isAr = state.lang === 'ar';
+        const ringColor = totalPct >= 100 ? '#059669' : totalPct >= 70 ? '#d97706' : '#0ea5e9';
+        const r = 20, circ = 2 * Math.PI * r, dash = circ * (1 - Math.min(100, totalPct) / 100);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.dataset.focusCard = 'cash';
+        card.className = `kpi-ring-card text-right ${isActive ? 'active' : ''}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 w-full">
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold truncate">${isAr ? 'Cash Achievement' : 'Cash Achievement'}</div>
+              <div class="text-[11px] mt-1 tabular" style="color:var(--text-muted);">
+                ${totalTarget > 0 ? `${totalAchieved.toLocaleString()} / ${totalTarget.toLocaleString()}` : (isAr ? 'اضغط لإضافة الأرقام' : 'Click to add targets')}
+              </div>
+            </div>
+            <div class="relative w-12 h-12 shrink-0 flex items-center justify-center">
+              <svg viewBox="0 0 48 48" class="w-12 h-12 -rotate-90">
+                <circle cx="24" cy="24" r="${r}" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="5"></circle>
+                <circle cx="24" cy="24" r="${r}" fill="none" stroke="${ringColor}" stroke-width="5" stroke-linecap="round"
+                  stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dash.toFixed(1)}"></circle>
+              </svg>
+              <span class="absolute text-[11px] font-extrabold tabular">${totalPct}%</span>
+            </div>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          state.homeFocus = state.homeFocus === 'cash' ? 'all' : 'cash';
+          renderKpiRings();
+          renderHomeFocusPanel();
+          applyHomeOverviewToggle();
+        });
+        grid.appendChild(card);
+
+        // Add satisfying spring pop animation on click for ALL 5 KPI cards
+        grid.querySelectorAll(':scope > *').forEach(el => {
+          el.addEventListener('click', () => {
+            el.classList.remove('kpi-card-pop');
+            void el.offsetWidth;
+            el.classList.add('kpi-card-pop');
+          }, { once: false });
+        });
+      };
+
+      // Render editable Cash Achievement Focus Panel when 5th card is clicked
+      const _v26RenderFocusPanel = renderHomeFocusPanel;
+      renderHomeFocusPanel = function() {
+        if (state.homeFocus !== 'cash') {
+          _v26RenderFocusPanel();
+          return;
+        }
+        const panel = $('homeFocusDetail');
+        if (!panel) return;
+        panel.classList.remove('hidden');
+        const isAdmin = isRealAdmin();
+        const isAr = state.lang === 'ar';
+        const { rows, totalTarget, totalAchieved, totalPct } = computeCashSummary();
+
+        panel.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-base font-extrabold" style="color:var(--emerald);">Cash Achievement ${isAr ? '— تحقيق الكاش ومعدل الترقية' : '— Cash & Upgrade Rate'}</h3>
+              <p class="text-xs mt-0.5" style="color:var(--text-muted);">${isAdmin ? 'عدّل التارجت والكاش المحقق و Upgrade Rate لأي موظف واضغط حفظ ليظهر لكل موظف جزؤه فقط.' : 'متابعة التارجت والكاش المحقق ومعدل الترقية الخاص بك.'}</p>
+            </div>
+            ${isAdmin ? `<button type="button" id="saveCashAchievementBtn" class="btn-primary rounded-xl px-4 py-2 text-xs font-bold flex items-center gap-1.5" style="background:linear-gradient(135deg,#059669,#0d9488);">💾 حفظ ومزامنة للجميع</button>` : ''}
+          </div>
+          <div class="overflow-x-auto scrollbar-thin rounded-xl" style="border:1px solid var(--border);">
+            <table class="crm-table">
+              <thead>
+                <tr>
+                  <th>الاسم</th>
+                  <th>التارجت</th>
+                  <th>الكاش المحقق</th>
+                  <th>النسبة</th>
+                  <th>Upgrade Rate %</th>
+                </tr>
+              </thead>
+              <tbody id="cashAchTableBody">
+                ${rows.length ? rows.map((r, i) => `
+                  <tr data-cash-agent="${escapeHtml(r.agent_name)}">
+                    <td class="text-xs font-extrabold">${escapeHtml(r.agent_name)}</td>
+                    <td class="tabular">${isAdmin ? `<input type="number" step="any" class="cash-input tabular" data-cash-field="target" value="${r.target || ''}" placeholder="0" />` : r.target.toLocaleString()}</td>
+                    <td class="tabular">${isAdmin ? `<input type="number" step="any" class="cash-input tabular" data-cash-field="achieved" value="${r.achieved || ''}" placeholder="0" />` : r.achieved.toLocaleString()}</td>
+                    <td><span class="badge ${r.pct >= 100 ? 'badge-green' : r.pct >= 70 ? 'badge-amber' : 'badge-red'} tabular font-extrabold">${r.pct}%</span></td>
+                    <td class="tabular">${isAdmin ? `<input type="number" step="0.1" class="cash-input tabular" data-cash-field="upgrade_rate" value="${r.upgrade_rate || ''}" placeholder="0%" />` : `${r.upgrade_rate}%`}</td>
+                  </tr>
+                `).join('') : `<tr><td colspan="5" class="py-6 text-xs" style="color:var(--text-muted);">لا توجد بيانات بعد</td></tr>`}
+              </tbody>
+              ${isAdmin && rows.length > 1 ? `
+                <tfoot>
+                  <tr style="background:var(--surface-subtle); font-weight:800;">
+                    <td class="text-xs">إجمالي الفريق</td>
+                    <td class="tabular text-xs">${totalTarget.toLocaleString()}</td>
+                    <td class="tabular text-xs">${totalAchieved.toLocaleString()}</td>
+                    <td><span class="badge ${totalPct >= 100 ? 'badge-green' : totalPct >= 70 ? 'badge-amber' : 'badge-red'} tabular font-extrabold">${totalPct}%</span></td>
+                    <td class="tabular text-xs">${(rows.reduce((a, r) => a + r.upgrade_rate, 0) / rows.length).toFixed(1)}% avg</td>
+                  </tr>
+                </tfoot>
+              ` : ''}
+            </table>
+          </div>
+        `;
+
+        if (isAdmin) {
+          $('saveCashAchievementBtn')?.addEventListener('click', async () => {
+            const trs = [...panel.querySelectorAll('#cashAchTableBody tr[data-cash-agent]')];
+            const map = new Map((state.cashRows || []).map(r => [r.agent_name, r]));
+            trs.forEach(tr => {
+              const ag = tr.dataset.cashAgent;
+              const target = Number(tr.querySelector('[data-cash-field="target"]')?.value || 0);
+              const achieved = Number(tr.querySelector('[data-cash-field="achieved"]')?.value || 0);
+              const upgrade_rate = Number(tr.querySelector('[data-cash-field="upgrade_rate"]')?.value || 0);
+              map.set(ag, { agent_name: ag, target, achieved, upgrade_rate });
+            });
+            state.cashRows = [...map.values()];
+            await saveCashRowsCloud();
+            renderKpiRings();
+            renderHomeFocusPanel();
+          });
+        }
+      };
+
+      // Rotate a fresh random wisdom quote every time user opens or clicks Home!
+      function pickRandomWisdomQuote() {
+        const list = QUOTES[state.lang] || QUOTES.ar;
+        if (!list.length || !$('motivationalQuote')) return;
+        const idx = Math.floor(Math.random() * list.length);
+        $('motivationalQuote').textContent = list[idx];
+      }
+      setTimeout(pickRandomWisdomQuote, 250);
+      $('navHome')?.addEventListener('click', () => setTimeout(pickRandomWisdomQuote, 80));
 
       applyTheme();
       applyLang();
