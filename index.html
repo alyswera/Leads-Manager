@@ -8831,26 +8831,22 @@ alter table public.students add column if not exists interest_rank text;`;
         const isActive = state.homeFocus === 'cash';
         const isAr = state.lang === 'ar';
         const ringColor = totalPct >= 100 ? '#059669' : totalPct >= 70 ? '#d97706' : '#0ea5e9';
-        const r = 20, circ = 2 * Math.PI * r, dash = circ * (1 - Math.min(100, totalPct) / 100);
-        const card = document.createElement('button');
-        card.type = 'button';
+        const r = 24, circ = 2 * Math.PI * r, dash = circ - (Math.min(Math.max(totalPct, 0), 100) / 100) * circ;
+        const card = document.createElement('div');
         card.dataset.focusCard = 'cash';
-        card.className = `kpi-ring-card text-right ${isActive ? 'active' : ''}`;
+        card.className = `ring-card ${isActive ? 'focus-active' : ''}`;
         card.innerHTML = `
-          <div class="flex items-center justify-between gap-2 w-full">
-            <div class="min-w-0">
-              <div class="text-xs font-extrabold truncate">${isAr ? 'Cash Achievement' : 'Cash Achievement'}</div>
-              <div class="text-[11px] mt-1 tabular" style="color:var(--text-muted);">
-                ${totalTarget > 0 ? `${totalAchieved.toLocaleString()} / ${totalTarget.toLocaleString()}` : (isAr ? 'اضغط لإضافة الأرقام' : 'Click to add targets')}
-              </div>
-            </div>
-            <div class="relative w-12 h-12 shrink-0 flex items-center justify-center">
-              <svg viewBox="0 0 48 48" class="w-12 h-12 -rotate-90">
-                <circle cx="24" cy="24" r="${r}" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="5"></circle>
-                <circle cx="24" cy="24" r="${r}" fill="none" stroke="${ringColor}" stroke-width="5" stroke-linecap="round"
-                  stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dash.toFixed(1)}"></circle>
-              </svg>
-              <span class="absolute text-[11px] font-extrabold tabular">${totalPct}%</span>
+          <div class="relative w-[58px] h-[58px] shrink-0">
+            <svg class="ring-svg" viewBox="0 0 60 60">
+              <circle class="ring-bg" cx="30" cy="30" r="${r}"></circle>
+              <circle class="ring-fg" cx="30" cy="30" r="${r}" stroke="${ringColor}" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dash.toFixed(1)}"></circle>
+            </svg>
+            <div class="absolute inset-0 flex items-center justify-center text-xs font-extrabold tabular">${totalPct}%</div>
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold truncate">Cash Achievement</div>
+            <div class="text-[11px] mt-0.5 tabular" style="color:var(--text-muted);">
+              ${totalTarget > 0 ? `${totalAchieved.toLocaleString()} / ${totalTarget.toLocaleString()}` : (isAr ? 'اضغط لإضافة الأرقام' : 'Click to add targets')}
             </div>
           </div>
         `;
