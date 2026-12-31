@@ -1890,6 +1890,104 @@ html[data-theme="dark"] .role-pill-agent { color: #cbd5e1; border-color: rgba(20
   animation: v34UpdatePulse 1.8s infinite !important;
 }
 
+  
+/* ==================== V35: TODAY DURATIONS POPOVER, BIGGER TITLES, TODAY'S TASKS & EXPORT BUTTONS ==================== */
+.hero-dual-title {
+  font-size: 13px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.1px;
+  color: #ffffff !important;
+}
+#motivationalQuote {
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+  color: #fef08a !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.20), rgba(255, 255, 255, 0.10)) !important;
+  border: 1px solid rgba(253, 224, 71, 0.42) !important;
+  padding: 6px 14px !important;
+  border-radius: 12px !important;
+  display: inline-block;
+  margin-top: 6px !important;
+}
+.hero-dur-clickable {
+  cursor: pointer !important;
+  position: relative;
+}
+.hero-dur-clickable:hover {
+  border-color: rgba(253, 224, 71, 0.65) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 10px 28px rgba(14,165,233,0.28) !important;
+}
+#heroTodayDurPopover {
+  position: fixed;
+  z-index: 9999;
+  min-width: 310px;
+  max-width: 420px;
+  border-radius: 18px;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(148, 163, 184, 0.38);
+  box-shadow: 0 22px 52px rgba(15, 23, 42, 0.28);
+  backdrop-filter: blur(22px);
+  color: #0f172a;
+}
+html[data-theme="dark"] #heroTodayDurPopover {
+  background: rgba(15, 23, 42, 0.96);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #f8fafc;
+}
+
+/* Pulsing "Today's Tasks" Top Navbar Button */
+@keyframes v35TasksPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.6); }
+  50% { transform: scale(1.08); box-shadow: 0 0 0 6px rgba(244, 63, 94, 0); }
+}
+.nav-today-tasks-btn {
+  margin-inline: auto !important;
+  background: linear-gradient(135deg, #f43f5e, #fb923c) !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  border-radius: 12px !important;
+  padding: 6px 12px !important;
+  box-shadow: 0 4px 14px rgba(244, 63, 94, 0.32) !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+.nav-today-tasks-btn:hover {
+  transform: translateY(-1px) scale(1.03) !important;
+  box-shadow: 0 8px 20px rgba(244, 63, 94, 0.44) !important;
+}
+.tasks-pulse-badge {
+  background: #ffffff;
+  color: #e11d48;
+  font-weight: 900;
+  font-size: 10.5px;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+.tasks-pulse-badge.has-tasks {
+  animation: v35TasksPulse 1.7s infinite;
+}
+
+/* Tiny Camera Export Button on Chart Cards */
+.v35-snap-btn {
+  padding: 3px 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(37, 99, 235, 0.08);
+  color: var(--accent);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.2s ease;
+}
+.v35-snap-btn:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
   </style>
 </head>
 <body>
@@ -2012,6 +2110,11 @@ html[data-theme="dark"] .role-pill-agent { color: #cbd5e1; border-color: rgba(20
           <button id="openImportBtn" type="button" class="btn-secondary hidden rounded-lg px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1.5">
             <i data-lucide="upload" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
             <span class="hidden sm:inline" data-i18n="importBtn">رفع ملفات</span>
+          </button>
+          <button type="button" data-nav="todayTasks" id="navTodayTasks" class="nav-today-tasks-btn whitespace-nowrap flex items-center gap-1.5 text-xs shrink-0">
+            <i data-lucide="list-checks" class="w-4 h-4"></i>
+            <span id="navTodayTasksLbl">مهام اليوم</span>
+            <span id="navTodayTasksCount" class="tasks-pulse-badge tabular">0</span>
           </button>
           <button type="button" data-nav="prices" id="navPrices" class="rounded-lg px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 transition hover:brightness-110 shadow-sm" style="background: linear-gradient(135deg, #7c3aed, #4f46e5); color:#fff; border:1px solid rgba(255,255,255,0.2);">
             <i data-lucide="tag" class="w-3.5 h-3.5"></i>
@@ -2159,7 +2262,7 @@ html[data-theme="dark"] .role-pill-agent { color: #cbd5e1; border-color: rgba(20
               </div>
               <div id="leaderboardGrid" class="hero-top3-list"></div>
               <div id="heroWeightLegend" class="text-[9.5px] text-white/70 text-center pt-0.5 leading-tight">
-                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v34</span>
+                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v35</span>
               </div>
             </aside>
           </div>
@@ -2434,6 +2537,62 @@ html[data-theme="dark"] .role-pill-agent { color: #cbd5e1; border-color: rgba(20
             <span>سجل تغييرات الصلاحيات (Audit Log)</span>
           </h3>
           <div id="permAuditLogList" class="text-xs space-y-1.5 max-h-56 overflow-y-auto"></div>
+        </div>
+      </section>
+
+      <!-- ================= V35: TODAY'S TASKS (مهام اليوم) ================= -->
+      <section id="todayTasksSection" class="hidden space-y-5 view-animate">
+        <div class="inner-page-banner flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button type="button" data-back-btn="1" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              <span data-i18n="backPrev">رجوع</span>
+            </button>
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2">
+                <i data-lucide="list-checks" class="w-5 h-5 text-rose-500"></i>
+                <span id="todayTasksTitle">مهام اليوم (Today's Tasks)</span>
+              </h2>
+              <p class="text-xs" style="color: var(--text-muted);" id="todayTasksSub">كل المتابعات والعملاء المحتملين والإحالات المطلوب إنجازها اليوم مرتبة حسب الأولوية.</p>
+            </div>
+          </div>
+          <div id="todayTasksSummaryPill" class="badge badge-red text-xs font-extrabold px-3 py-1.5 tabular">0 مهمة</div>
+        </div>
+
+        <!-- 1. Overdue & Today Follow-ups -->
+        <div class="surface rounded-2xl p-4 sm:p-5 space-y-3" style="border-top:3px solid #e11d48;">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold flex items-center gap-2 text-rose-600">
+              <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+              <span id="ttFuHeading">متابعات متأخرة ومطلوبة اليوم</span>
+            </h3>
+            <span id="ttFuCount" class="badge badge-red tabular">0</span>
+          </div>
+          <div id="ttFuList" class="overflow-x-auto"></div>
+        </div>
+
+        <!-- 2. Potential Leads Due Today -->
+        <div class="surface rounded-2xl p-4 sm:p-5 space-y-3" style="border-top:3px solid #f59e0b;">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold flex items-center gap-2 text-amber-600">
+              <i data-lucide="star" class="w-4 h-4"></i>
+              <span id="ttPotHeading">عملاء محتملين موعدهم اليوم</span>
+            </h3>
+            <span id="ttPotCount" class="badge badge-amber tabular">0</span>
+          </div>
+          <div id="ttPotList" class="overflow-x-auto"></div>
+        </div>
+
+        <!-- 3. Pending Referrals -->
+        <div class="surface rounded-2xl p-4 sm:p-5 space-y-3" style="border-top:3px solid #2563eb;">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold flex items-center gap-2 text-blue-600">
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
+              <span id="ttRefHeading">إحالات قيد المتابعة (Referrals)</span>
+            </h3>
+            <span id="ttRefCount" class="badge badge-blue tabular">0</span>
+          </div>
+          <div id="ttRefList" class="overflow-x-auto"></div>
         </div>
       </section>
 
@@ -8862,7 +9021,7 @@ alter table public.students add column if not exists interest_rank text;`;
 
       function checkDueFollowUpReminders() {
         if (!state.user || !Array.isArray(state.students) || !state.students.length) return;
-        if (state.profile?.role === 'admin') return; // Admin never receives follow-up reminder alerts
+        if (isRealAdmin()) return; // Admin never receives follow-up reminder alerts
         const today = todayStr();
         const now = new Date();
         const nowMins = now.getHours() * 60 + now.getMinutes();
@@ -10894,8 +11053,8 @@ alter table public.students add column if not exists interest_rank text;`;
         const leg = $('heroWeightLegend');
         if (leg) {
           leg.innerHTML = isAr
-            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v34</span>'
-            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v34</span>';
+            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v35</span>'
+            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v35</span>';
         }
         const execOpt0 = $('execSummaryAgentFilter')?.options?.[0];
         if (execOpt0) execOpt0.textContent = isAr ? 'كل الفريق (All Team)' : 'All Team';
@@ -11471,6 +11630,274 @@ alter table public.students add column if not exists interest_rank text;`;
             </tr>
           `);
         }
+      };
+
+
+      // ================== V35: TODAY DURATION POPOVER, CHART/TABLE EXPORTS, WORKING DAYS & TODAY'S TASKS ==================
+      state.monthlyWorkingDays = Number(safeStorage.get('crm_monthly_working_days') || 0);
+
+      function getDefaultWorkingDaysElapsed() {
+        const now = new Date();
+        let count = 0;
+        for (let d = 1; d <= now.getDate(); d++) {
+          const dt = new Date(now.getFullYear(), now.getMonth(), d);
+          if (dt.getDay() !== 5) count++; // Exclude Fridays
+        }
+        return Math.max(1, count);
+      }
+
+      function getEffectiveWorkingDays() {
+        const saved = Number(state.monthlyWorkingDays || 0);
+        return saved > 0 ? saved : getDefaultWorkingDaysElapsed();
+      }
+
+      // Override Hero Call Duration column to show TODAY ONLY + Admin click opens floating popover of every agent today
+      const _v35OrigPopulateHero = populateHeroDualStats;
+      populateHeroDualStats = function() {
+        _v35OrigPopulateHero();
+        const isAr = state.lang === 'ar';
+        const scope = effectiveAgentScope();
+        const today = todayStr();
+        const todayRows = (state.durationRows || []).filter(r => String(r.call_date || '').slice(0, 10) === today);
+        const scopedToday = scope ? todayRows.filter(r => r.agent_name === scope) : todayRows;
+        const attempts = scopedToday.reduce((a, r) => a + Number(r.attempts || 0), 0);
+        const effCalls = scopedToday.reduce((a, r) => a + Number(r.effective_calls || 0), 0);
+        const mins = Math.round(scopedToday.reduce((a, r) => a + Number(r.duration_minutes || 0), 0));
+
+        if ($('heroDurColTitle')) $('heroDurColTitle').textContent = isAr ? 'مدة مكالمات اليوم' : "Today's Call Duration";
+        if ($('heroValAttempts')) $('heroValAttempts').textContent = attempts.toLocaleString();
+        if ($('heroValEffective')) $('heroValEffective').textContent = effCalls.toLocaleString();
+        if ($('heroValDuration')) $('heroValDuration').textContent = `${mins.toLocaleString()}m`;
+
+        const durCol = $('heroDurColTitle')?.closest('.hero-dual-col');
+        if (durCol) {
+          durCol.classList.toggle('hero-dur-clickable', isRealAdmin());
+          durCol.title = isRealAdmin() ? (isAr ? 'اضغط لعرض مدة مكالمات اليوم لكل موظف' : "Click to see each agent's today duration") : '';
+        }
+      };
+
+      // Floating Popover for Admin showing every agent's TODAY call duration
+      function openTodayDurPopover(anchorEl) {
+        if (!isRealAdmin()) return;
+        document.getElementById('heroTodayDurPopover')?.remove();
+        const today = todayStr();
+        const todayRows = (state.durationRows || []).filter(r => String(r.call_date || '').slice(0, 10) === today);
+        const agents = [...new Set([...(state.registeredAgents || []), ...todayRows.map(r => r.agent_name).filter(Boolean)])];
+        const map = new Map();
+        todayRows.forEach(r => {
+          const cur = map.get(r.agent_name) || { attempts: 0, eff: 0, mins: 0 };
+          cur.attempts += Number(r.attempts || 0);
+          cur.eff += Number(r.effective_calls || 0);
+          cur.mins += Number(r.duration_minutes || 0);
+          map.set(r.agent_name, cur);
+        });
+        const list = agents.map(a => ({ agent: a, ...(map.get(a) || { attempts: 0, eff: 0, mins: 0 }) }))
+          .sort((a, b) => b.mins - a.mins);
+
+        const pop = document.createElement('div');
+        pop.id = 'heroTodayDurPopover';
+        pop.innerHTML = `
+          <div class="flex items-center justify-between mb-2 pb-2" style="border-bottom:1px solid var(--border);">
+            <div class="text-xs font-extrabold">📞 مكالمات اليوم (${today})</div>
+            <button type="button" id="closeTodayDurPop" class="text-xs font-bold px-2 py-0.5 rounded-lg" style="background:rgba(148,163,184,0.2);">✕</button>
+          </div>
+          <table class="w-full text-[11px]">
+            <thead><tr style="opacity:0.75;"><th class="text-right py-1">الموظف</th><th class="text-center">محاولات</th><th class="text-center">فعّالة</th><th class="text-center">المدة</th></tr></thead>
+            <tbody>
+              ${list.map(r => `<tr class="border-t" style="border-color:rgba(148,163,184,0.18);">
+                <td class="py-1.5 font-bold">${escapeHtml(String(r.agent).replace(/^EGSS-|^EGCC-/i, ''))}</td>
+                <td class="text-center tabular">${r.attempts}</td>
+                <td class="text-center tabular">${r.eff}</td>
+                <td class="text-center tabular font-black ${r.mins >= 150 ? 'text-emerald-600' : 'text-amber-500'}">${Math.round(r.mins)}m</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>`;
+        document.body.appendChild(pop);
+        const rect = anchorEl.getBoundingClientRect();
+        pop.style.top = Math.min(window.innerHeight - pop.offsetHeight - 16, rect.bottom + 8) + 'px';
+        pop.style.left = Math.max(12, Math.min(window.innerWidth - pop.offsetWidth - 12, rect.left)) + 'px';
+        $('closeTodayDurPop')?.addEventListener('click', () => pop.remove());
+        setTimeout(() => {
+          const onDoc = ev => {
+            if (!pop.contains(ev.target) && !anchorEl.contains(ev.target)) { pop.remove(); document.removeEventListener('click', onDoc); }
+          };
+          document.addEventListener('click', onDoc);
+        }, 50);
+      }
+
+      document.addEventListener('click', e => {
+        const col = e.target.closest('.hero-dual-col.hero-dur-clickable');
+        if (col) { e.stopPropagation(); openTodayDurPopover(col); }
+      });
+
+      // Add Admin Screenshot buttons to EVERY Executive Summary chart card + Team Arena Table Export/Snapshot
+      function exportCanvasWithBg(canvas, title) {
+        if (!canvas) return;
+        const dark = isDarkModeActive();
+        const pad = 28;
+        const headerH = 44;
+        const out = document.createElement('canvas');
+        out.width = canvas.width + pad * 2;
+        out.height = canvas.height + headerH + pad * 2;
+        const ctx = out.getContext('2d');
+        ctx.fillStyle = dark ? '#0f172a' : '#ffffff';
+        ctx.fillRect(0, 0, out.width, out.height);
+        ctx.fillStyle = dark ? '#ffffff' : '#0f172a';
+        ctx.font = 'bold 20px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(title || 'Chart', out.width - pad, 36);
+        ctx.drawImage(canvas, pad, headerH + pad / 2);
+        const a = document.createElement('a');
+        a.href = out.toDataURL('image/png', 1.0);
+        a.download = `ss-chart-${todayStr()}.png`;
+        a.click();
+        showToast('✓ تم حفظ صورة الشارت بجودة عالية');
+      }
+
+      async function snapshotElement(el, filename) {
+        if (!el) return;
+        if (typeof html2canvas === 'undefined') { showToast('مكتبة التصوير غير محملة'); return; }
+        const c = await html2canvas(el, { scale: 2, backgroundColor: isDarkModeActive() ? '#0f172a' : '#ffffff' });
+        const a = document.createElement('a');
+        a.href = c.toDataURL('image/png', 1.0);
+        a.download = filename || `ss-table-${todayStr()}.png`;
+        a.click();
+        showToast('✓ تم حفظ صورة الجدول بجودة عالية');
+      }
+
+      function attachV35ExportButtons() {
+        if (!isRealAdmin()) return;
+        // 1) Camera button on each Executive Summary chart card
+        document.querySelectorAll('#execSummarySection .exec-chart-card').forEach(card => {
+          if (card.querySelector('.v35-snap-btn')) return;
+          const canvas = card.querySelector('canvas');
+          const title = card.querySelector('h3')?.textContent?.trim() || 'Chart';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'v35-snap-btn';
+          btn.innerHTML = '📷 صورة';
+          btn.style.cssText = 'position:absolute; top:12px; left:12px; z-index:5;';
+          card.style.position = 'relative';
+          btn.addEventListener('click', () => exportCanvasWithBg(canvas, title));
+          card.appendChild(btn);
+        });
+        // 2) Export/Snapshot buttons on Team Ranking Table header
+        const arenaBadge = $('arenaMyBadge');
+        if (arenaBadge && !document.getElementById('v35ArenaSnapBtn')) {
+          const wrap = document.createElement('div');
+          wrap.className = 'flex items-center gap-2';
+          wrap.innerHTML = `
+            <button type="button" id="v35ArenaSnapBtn" class="v35-snap-btn">📷 صورة الجدول</button>
+            <button type="button" id="v35ArenaCsvBtn" class="v35-snap-btn">⬇ Excel/CSV</button>
+          `;
+          arenaBadge.parentElement?.appendChild(wrap);
+          $('v35ArenaSnapBtn')?.addEventListener('click', () => snapshotElement($('agentTeamArena'), `team-ranking-${todayStr()}.png`));
+          $('v35ArenaCsvBtn')?.addEventListener('click', () => {
+            const ranked = getUnifiedTeamRanking();
+            const hdr = ['Rank', 'Agent', 'Cash Achieved', 'Cash Target', 'Cash %', 'Upgrade %', 'CC %', 'FT %', 'EC %', 'Total Score'];
+            const csv = [hdr.join(','), ...ranked.map((r, i) => [i+1, r.agent_name, r.cash_achieved||0, r.cash_target||0, r.cash_pct||0, r.upgrade_rate||0, r.cc_pct||0, r.ft_pct||0, r.ec_pct||0, r.total_score||0].join(','))].join('\n');
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' }));
+            a.download = `team-ranking-${todayStr()}.csv`;
+            a.click();
+          });
+        }
+      }
+
+      // 3) Working Days Editor in Performance (Duration & Quality) page
+      function injectWorkingDaysEditor() {
+        const perfSec = $('performanceSection');
+        if (!perfSec || document.getElementById('v35WorkDaysBar')) return;
+        const bar = document.createElement('div');
+        bar.id = 'v35WorkDaysBar';
+        bar.className = 'surface rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3';
+        bar.innerHTML = `
+          <div class="text-xs font-bold flex flex-wrap items-center gap-2">
+            <span>📅 السجل اليومي يعرض اليوم فقط (<strong>${todayStr()}</strong>) ويتجدد تلقائياً كل يوم.</span>
+          </div>
+          <div class="flex items-center gap-2 text-xs font-bold">
+            <label for="v35WorkDaysInput">أيام العمل هذا الشهر:</label>
+            <input id="v35WorkDaysInput" type="number" min="1" max="31" value="${getEffectiveWorkingDays()}" class="w-16 text-center rounded-lg px-2 py-1 outline-none" style="background:var(--surface); border:1.5px solid var(--border);">
+            <button type="button" id="v35SaveWorkDaysBtn" class="btn-primary rounded-lg px-3 py-1 text-xs font-bold">حفظ</button>
+          </div>`;
+        const banner = perfSec.querySelector('.inner-page-banner');
+        if (banner) banner.insertAdjacentElement('afterend', bar);
+        $('v35SaveWorkDaysBtn')?.addEventListener('click', async () => {
+          const val = Math.max(1, Math.min(31, Number($('v35WorkDaysInput')?.value || getDefaultWorkingDaysElapsed())));
+          state.monthlyWorkingDays = val;
+          safeStorage.set('crm_monthly_working_days', String(val));
+          if (isRealAdmin() && typeof sbUpsertSetting === 'function') await sbUpsertSetting('monthly_working_days', val);
+          showToast(`✓ تم حفظ أيام العمل (${val} يوم)`);
+          if (typeof renderPerformance === 'function') renderPerformance();
+        });
+      }
+
+      // 4) Today's Tasks View & Live Pulsing Badge Counter
+      function computeTodayTasks() {
+        const scope = effectiveAgentScope();
+        const today = todayStr();
+        const students = scope ? state.students.filter(s => s.agent_name === scope) : state.students;
+        const followups = students.filter(s => {
+          if (!s.next_follow_up) return false;
+          if (s.crm_status === 'Paid' || s.crm_status === 'Not Interested' || s.is_dead_case) return false;
+          return String(s.next_follow_up).slice(0, 10) <= today;
+        }).sort((a, b) => String(a.next_follow_up).localeCompare(String(b.next_follow_up)));
+        const potentials = students.filter(s => s.is_potential && (!s.next_follow_up || String(s.next_follow_up).slice(0, 10) <= today) && s.crm_status !== 'Paid');
+        const refs = (state.referrals || []).filter(r => (!scope || r.agent_name === scope) && (r.status === 'قيد المتابعة' || !r.status));
+        return { followups, potentials, refs, total: followups.length + potentials.length + refs.length };
+      }
+
+      function renderTodayTasks() {
+        const { followups, potentials, refs, total } = computeTodayTasks();
+        const badge = $('navTodayTasksCount');
+        if (badge) {
+          badge.textContent = total;
+          badge.classList.toggle('has-tasks', total > 0);
+        }
+        if ($('todayTasksSummaryPill')) $('todayTasksSummaryPill').textContent = `${total} مهمة`;
+        if ($('ttFuCount')) $('ttFuCount').textContent = followups.length;
+        if ($('ttPotCount')) $('ttPotCount').textContent = potentials.length;
+        if ($('ttRefCount')) $('ttRefCount').textContent = refs.length;
+
+        const renderStudentRows = (arr) => arr.length ? `
+          <table class="arena-table-v31">
+            <thead><tr><th>Student ID</th><th>الموظف</th><th>الحالة</th><th>موعد المتابعة</th><th>آخر ملاحظة</th></tr></thead>
+            <tbody>${arr.map(s => `<tr>
+              <td class="text-center font-bold tabular"><a href="https://lp.51talkjr.com/#/user-profile?labelName=${encodeURIComponent(s.student_id)}&uid=${encodeURIComponent(s.student_id)}&fill=0" target="_blank" class="text-blue-600 underline">${escapeHtml(s.student_id)}</a></td>
+              <td class="text-center">${escapeHtml(String(s.agent_name || '').replace(/^EGSS-|^EGCC-/i, ''))}</td>
+              <td class="text-center">${escapeHtml(s.crm_status || 'بدون حالة')}</td>
+              <td class="text-center tabular">${escapeHtml(s.next_follow_up || 'اليوم')} ${escapeHtml(s.follow_up_time || '')}</td>
+              <td class="text-right text-[11px]">${escapeHtml(s.last_note || '—')}</td>
+            </tr>`).join('')}</tbody>
+          </table>` : `<div class="text-xs py-3 text-center" style="color:var(--text-muted);">لا توجد مهام في هذا القسم حالياً ✓</div>`;
+
+        if ($('ttFuList')) $('ttFuList').innerHTML = renderStudentRows(followups);
+        if ($('ttPotList')) $('ttPotList').innerHTML = renderStudentRows(potentials);
+        if ($('ttRefList')) {
+          $('ttRefList').innerHTML = refs.length ? `
+            <table class="arena-table-v31">
+              <thead><tr><th>رقم الليد</th><th>الاسم</th><th>النوع</th><th>الموظف</th><th>التاريخ</th><th>ملاحظات</th></tr></thead>
+              <tbody>${refs.map(r => `<tr>
+                <td class="text-center tabular font-bold">${escapeHtml(r.lead_id || '—')}</td>
+                <td class="text-center">${escapeHtml(r.student_name || '—')}</td>
+                <td class="text-center">${escapeHtml(r.ref_type || '—')}</td>
+                <td class="text-center">${escapeHtml(String(r.agent_name || '').replace(/^EGSS-|^EGCC-/i, ''))}</td>
+                <td class="text-center tabular">${escapeHtml(r.ref_date || '—')}</td>
+                <td class="text-right text-[11px]">${escapeHtml(r.notes || '—')}</td>
+              </tr>`).join('')}</tbody>
+            </table>` : `<div class="text-xs py-3 text-center" style="color:var(--text-muted);">لا توجد إحالات قيد المتابعة ✓</div>`;
+        }
+      }
+
+      const _v35RenderAll = renderAll;
+      renderAll = function() {
+        _v35RenderAll();
+        const ttSec = $('todayTasksSection');
+        if (ttSec) ttSec.classList.toggle('hidden', state.view !== 'todayTasks');
+        renderTodayTasks();
+        injectWorkingDaysEditor();
+        attachV35ExportButtons();
+        if ($('navTodayTasksLbl')) $('navTodayTasksLbl').textContent = state.lang === 'ar' ? 'مهام اليوم' : "Today's Tasks";
       };
 
       applyTheme();
