@@ -1761,6 +1761,74 @@ html[data-theme="dark"] .arena-table-v31 td {
   transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
+  
+/* ==================== V33: MATHEMATICAL HERO CENTERING (1fr auto 1fr) & PERMISSIONS UI ==================== */
+@media (min-width: 1120px) {
+  .hero-layout-v31 {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+    align-items: stretch !important;
+    gap: 18px !important;
+  }
+  .hero-main-v28 {
+    justify-self: stretch !important;
+    min-width: 0 !important;
+  }
+  .hero-dual-glass {
+    justify-self: center !important;
+  }
+  .hero-top3-sidebar {
+    justify-self: end !important;
+    width: 268px !important;
+  }
+}
+.hero-perm-btn-v33 {
+  padding: 8px 13px !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  border-radius: 12px !important;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.92), rgba(234, 88, 12, 0.92)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.34) !important;
+  transition: transform 0.22s ease, box-shadow 0.22s ease !important;
+}
+.hero-perm-btn-v33:hover {
+  transform: translateY(-2px) scale(1.03) !important;
+  box-shadow: 0 10px 24px rgba(245, 158, 11, 0.48) !important;
+}
+.role-pill-owner {
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  color: #fff;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.role-pill-admin {
+  background: rgba(37, 99, 235, 0.14);
+  color: #2563eb;
+  border: 1px solid rgba(37, 99, 235, 0.3);
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 11px;
+}
+.role-pill-agent {
+  background: rgba(100, 116, 139, 0.14);
+  color: #475569;
+  border: 1px solid rgba(100, 116, 139, 0.25);
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 11px;
+}
+html[data-theme="dark"] .role-pill-admin { color: #60a5fa; border-color: rgba(96,165,250,0.35); background: rgba(59,130,246,0.2); }
+html[data-theme="dark"] .role-pill-agent { color: #cbd5e1; border-color: rgba(203,213,225,0.25); background: rgba(148,163,184,0.16); }
+
   </style>
 </head>
 <body>
@@ -1967,6 +2035,10 @@ html[data-theme="dark"] .arena-table-v31 td {
                   <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
                   <span id="heroExecBtnLabel">الملخص التنفيذي</span>
                 </button>
+                <button type="button" id="heroPermissionsBtn" data-nav="permissions" class="hidden hero-perm-btn-v33 flex items-center gap-1.5">
+                  <i data-lucide="shield-check" class="w-4 h-4"></i>
+                  <span id="heroPermBtnLabel">إدارة الصلاحيات</span>
+                </button>
               </div>
             </div>
 
@@ -2026,7 +2098,7 @@ html[data-theme="dark"] .arena-table-v31 td {
               </div>
               <div id="leaderboardGrid" class="hero-top3-list"></div>
               <div id="heroWeightLegend" class="text-[9.5px] text-white/70 text-center pt-0.5 leading-tight">
-                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v32</span>
+                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v33</span>
               </div>
             </aside>
           </div>
@@ -2253,6 +2325,54 @@ html[data-theme="dark"] .arena-table-v31 td {
               <div class="relative h-72"><canvas id="execStageChart"></canvas></div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- ================= V33: ROLES & PERMISSIONS MANAGEMENT (OWNER ONLY) ================= -->
+      <section id="permissionsSection" class="hidden space-y-5 view-animate">
+        <div class="inner-page-banner flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button type="button" data-back-btn="1" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              <span data-i18n="backPrev">رجوع</span>
+            </button>
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2">
+                <i data-lucide="shield-check" class="w-5 h-5 text-amber-500"></i>
+                <span id="permPageTitle">إدارة الصلاحيات والأدوار (المالك فقط)</span>
+              </h2>
+              <p class="text-xs" id="permPageSub" style="color: var(--text-muted);">حساب المالك (Owner) محمي بالكامل ولا يمكن لأي أدمن تعديله أو إيقافه. يمكنك ترقية الموظفين لأدمن وتخصيص صلاحياتهم الفرعية.</p>
+            </div>
+          </div>
+          <button type="button" id="refreshPermsBtn" class="btn-secondary rounded-xl px-3.5 py-2 text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>تحديث القائمة</span>
+          </button>
+        </div>
+
+        <div class="surface rounded-2xl p-4 sm:p-5 overflow-x-auto">
+          <table class="arena-table-v31">
+            <thead>
+              <tr>
+                <th style="text-align:right;">الاسم الكامل</th>
+                <th style="text-align:right;">الإيميل</th>
+                <th>كود الموظف (Agent Name)</th>
+                <th>الدور الحالي</th>
+                <th>الحالة</th>
+                <th>صلاحيات الأدمن الفرعية</th>
+                <th>تغيير الدور</th>
+              </tr>
+            </thead>
+            <tbody id="permissionsTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="surface rounded-2xl p-4 sm:p-5 space-y-2">
+          <h3 class="text-sm font-extrabold flex items-center gap-2">
+            <i data-lucide="history" class="w-4 h-4 text-blue-500"></i>
+            <span>سجل تغييرات الصلاحيات (Audit Log)</span>
+          </h3>
+          <div id="permAuditLogList" class="text-xs space-y-1.5 max-h-56 overflow-y-auto"></div>
         </div>
       </section>
 
@@ -10713,8 +10833,8 @@ alter table public.students add column if not exists interest_rank text;`;
         const leg = $('heroWeightLegend');
         if (leg) {
           leg.innerHTML = isAr
-            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v32</span>'
-            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v32</span>';
+            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v33</span>'
+            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v33</span>';
         }
         const execOpt0 = $('execSummaryAgentFilter')?.options?.[0];
         if (execOpt0) execOpt0.textContent = isAr ? 'كل الفريق (All Team)' : 'All Team';
@@ -11016,6 +11136,195 @@ alter table public.students add column if not exists interest_rank text;`;
           if (state.view === 'execSummary') renderExecutiveSummary();
         }, 60);
       });
+
+
+      // ================== V33: OWNER > ADMIN > AGENT PERMISSIONS, SUB-PERMS, AUDIT LOG & DEBOUNCED ICONS ==================
+      function isOwner() {
+        return String(state.profile?.role || '').toLowerCase() === 'owner';
+      }
+
+      // Upgrade isRealAdmin() so BOTH 'owner' AND 'admin' hold admin powers seamlessly
+      isRealAdmin = function() {
+        const r = String(state.profile?.role || '').toLowerCase();
+        return r === 'owner' || r === 'admin';
+      };
+
+      state.allProfiles = [];
+      state.adminSubPerms = safeStorage.getJson('crm_admin_sub_perms', {});
+      state.rolesAuditLog = safeStorage.getJson('crm_roles_audit_log', []);
+
+      function canAdminDo(actionKey) {
+        if (isOwner()) return true;
+        if (String(state.profile?.role || '').toLowerCase() !== 'admin') return false;
+        const email = String(state.profile?.email || '').toLowerCase();
+        const perms = state.adminSubPerms?.[email];
+        if (!perms) return true; // default allow if owner hasn't restricted yet
+        return perms[actionKey] !== false;
+      }
+
+      // Debounced lucide icon refresh for smooth performance over time
+      let _v33IconTimer = null;
+      const _v33OrigCreateIcons = (typeof lucide !== 'undefined' && lucide.createIcons) ? lucide.createIcons.bind(lucide) : null;
+      if (_v33OrigCreateIcons) {
+        lucide.createIcons = function(opts) {
+          clearTimeout(_v33IconTimer);
+          _v33IconTimer = setTimeout(() => {
+            try { _v33OrigCreateIcons(opts); } catch (e) {}
+          }, 40);
+        };
+      }
+
+      async function loadPermissionsData() {
+        if (!isOwner()) return;
+        try {
+          const [profRes, subRes, logRes] = await Promise.all([
+            sb.from('profiles').select('id, email, full_name, agent_name, role').order('role', { ascending: true }),
+            sb.from('app_settings').select('value').eq('key', 'admin_sub_perms').maybeSingle(),
+            sb.from('app_settings').select('value').eq('key', 'roles_audit_log').maybeSingle()
+          ]);
+          if (!profRes.error && Array.isArray(profRes.data)) state.allProfiles = profRes.data;
+          if (!subRes.error && subRes.data?.value && typeof subRes.data.value === 'object') {
+            state.adminSubPerms = subRes.data.value;
+            safeStorage.set('crm_admin_sub_perms', JSON.stringify(state.adminSubPerms));
+          }
+          if (!logRes.error && Array.isArray(logRes.data?.value)) {
+            state.rolesAuditLog = logRes.data.value;
+            safeStorage.set('crm_roles_audit_log', JSON.stringify(state.rolesAuditLog));
+          }
+        } catch (e) {
+          console.warn('loadPermissionsData error:', e);
+        }
+        renderPermissionsTable();
+      }
+
+      async function appendRolesAudit(msg) {
+        const now = new Date();
+        const ts = `${todayStr()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const entry = { ts, by: state.profile?.email || 'owner', msg };
+        state.rolesAuditLog = [entry, ...(state.rolesAuditLog || [])].slice(0, 40);
+        safeStorage.set('crm_roles_audit_log', JSON.stringify(state.rolesAuditLog));
+        if (typeof sbUpsertSetting === 'function') await sbUpsertSetting('roles_audit_log', state.rolesAuditLog);
+      }
+
+      function renderPermissionsTable() {
+        const tbody = $('permissionsTableBody');
+        const logEl = $('permAuditLogList');
+        if (!tbody) return;
+        const rows = state.allProfiles || [];
+        tbody.innerHTML = rows.length ? rows.map(u => {
+          const email = String(u.email || '').toLowerCase();
+          const role = String(u.role || 'agent').toLowerCase();
+          const isRowOwner = role === 'owner';
+          const sp = state.adminSubPerms?.[email] || { import: true, cash: true, prices: true };
+          const isInactive = sp.active === false;
+          const badge = isRowOwner
+            ? `<span class="role-pill-owner">👑 المالك (محمي)</span>`
+            : (role === 'admin' ? `<span class="role-pill-admin">أدمن</span>` : `<span class="role-pill-agent">موظف</span>`);
+          const statusBadge = isRowOwner
+            ? `<span class="badge badge-green">نشط دائم</span>`
+            : `<button type="button" data-perm-toggle-active="${escapeHtml(email)}" class="badge ${isInactive ? 'badge-red' : 'badge-green'} cursor-pointer">${isInactive ? 'موقوف' : 'نشط'}</button>`;
+          const subCols = isRowOwner
+            ? `<span class="text-[11px]" style="color:var(--text-muted);">صلاحيات كاملة ثابتة</span>`
+            : (role === 'admin'
+              ? `<div class="flex flex-wrap items-center justify-center gap-2 text-[11px]">
+                   <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" data-subperm="import" data-email="${escapeHtml(email)}" ${sp.import !== false ? 'checked' : ''}>رفع شيتات</label>
+                   <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" data-subperm="cash" data-email="${escapeHtml(email)}" ${sp.cash !== false ? 'checked' : ''}>الكاش</label>
+                   <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" data-subperm="prices" data-email="${escapeHtml(email)}" ${sp.prices !== false ? 'checked' : ''}>الأسعار</label>
+                 </div>`
+              : `<span class="text-[11px]" style="color:var(--text-muted);">—</span>`);
+          const actionCell = isRowOwner
+            ? `<span class="text-[11px] font-bold" style="color:var(--amber);">🔒 محمي من التعديل</span>`
+            : `<select data-perm-role="${escapeHtml(u.id)}" data-email="${escapeHtml(email)}" class="rounded-lg px-2 py-1 text-xs font-bold outline-none cursor-pointer" style="background:var(--surface); border:1px solid var(--border); color:var(--text-primary);">
+                 <option value="agent" ${role === 'agent' ? 'selected' : ''}>موظف (Agent)</option>
+                 <option value="admin" ${role === 'admin' ? 'selected' : ''}>أدمن (Admin)</option>
+               </select>`;
+          return `
+            <tr>
+              <td style="text-align:right; font-weight:700;">${escapeHtml(u.full_name || '—')}</td>
+              <td style="text-align:right;" class="tabular">${escapeHtml(email)}</td>
+              <td style="text-align:center;" class="tabular">${escapeHtml(u.agent_name || '—')}</td>
+              <td style="text-align:center;">${badge}</td>
+              <td style="text-align:center;">${statusBadge}</td>
+              <td style="text-align:center;">${subCols}</td>
+              <td style="text-align:center;">${actionCell}</td>
+            </tr>`;
+        }).join('') : `<tr><td colspan="7" class="py-6 text-center text-xs" style="color:var(--text-muted);">لا توجد حسابات ظاهرة — تأكد من تنفيذ كود SQL الخاص بالمالك (Owner).</td></tr>`;
+
+        if (logEl) {
+          const logs = state.rolesAuditLog || [];
+          logEl.innerHTML = logs.length ? logs.map(l => `
+            <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg" style="background:rgba(37,99,235,0.06);">
+              <span>${escapeHtml(l.msg)}</span>
+              <span class="tabular shrink-0" style="color:var(--text-muted);">${escapeHtml(l.ts)} · ${escapeHtml(l.by)}</span>
+            </div>`).join('') : `<div style="color:var(--text-muted);">لا توجد تغييرات مسجلة بعد.</div>`;
+        }
+      }
+
+      // Change role handler (Owner only)
+      $('permissionsTableBody')?.addEventListener('change', async e => {
+        if (!isOwner()) return;
+        const sel = e.target.closest('select[data-perm-role]');
+        if (sel) {
+          const uid = sel.dataset.permRole;
+          const email = sel.dataset.email;
+          const nextRole = sel.value === 'admin' ? 'admin' : 'agent';
+          const { error } = await sb.from('profiles').update({ role: nextRole }).eq('id', uid).neq('role', 'owner');
+          if (error) { showToast(`❌ ${error.message}`); renderPermissionsTable(); return; }
+          await appendRolesAudit(`تغيير صلاحية ${email} إلى ${nextRole === 'admin' ? 'أدمن' : 'موظف'}`);
+          showToast(`✓ تم تحديث صلاحية ${email}`);
+          await loadPermissionsData();
+          return;
+        }
+        const cb = e.target.closest('input[data-subperm]');
+        if (cb) {
+          const email = cb.dataset.email;
+          const key = cb.dataset.subperm;
+          state.adminSubPerms[email] = { ...(state.adminSubPerms[email] || { import: true, cash: true, prices: true, active: true }), [key]: cb.checked };
+          safeStorage.set('crm_admin_sub_perms', JSON.stringify(state.adminSubPerms));
+          if (typeof sbUpsertSetting === 'function') await sbUpsertSetting('admin_sub_perms', state.adminSubPerms);
+          await appendRolesAudit(`تعديل صلاحية (${key}) للحساب ${email} -> ${cb.checked ? 'مسموح' : 'مقفل'}`);
+          showToast('✓ تم حفظ الصلاحية الفرعية');
+        }
+      });
+
+      // Toggle Active/Inactive handler (Owner only)
+      $('permissionsTableBody')?.addEventListener('click', async e => {
+        if (!isOwner()) return;
+        const btn = e.target.closest('[data-perm-toggle-active]');
+        if (!btn) return;
+        const email = btn.dataset.permToggleActive;
+        const cur = state.adminSubPerms?.[email] || { import: true, cash: true, prices: true, active: true };
+        const nextActive = cur.active === false;
+        state.adminSubPerms[email] = { ...cur, active: nextActive };
+        safeStorage.set('crm_admin_sub_perms', JSON.stringify(state.adminSubPerms));
+        if (typeof sbUpsertSetting === 'function') await sbUpsertSetting('admin_sub_perms', state.adminSubPerms);
+        await appendRolesAudit(`${nextActive ? 'تفعيل' : 'إيقاف'} الحساب ${email}`);
+        showToast(nextActive ? `✓ تم تفعيل ${email}` : `تم إيقاف ${email} مؤقتاً`);
+        renderPermissionsTable();
+      });
+
+      $('refreshPermsBtn')?.addEventListener('click', () => loadPermissionsData());
+
+      // Hook permissions view + button visibility + sub-permission enforcement into renderAll
+      const _v33RenderAll = renderAll;
+      renderAll = function() {
+        _v33RenderAll();
+        const ownerFlag = isOwner();
+        $('heroPermissionsBtn')?.classList.toggle('hidden', !ownerFlag);
+        const permSec = $('permissionsSection');
+        if (permSec) permSec.classList.toggle('hidden', state.view !== 'permissions' || !ownerFlag);
+        if (state.view === 'permissions' && ownerFlag && !(state.allProfiles || []).length) {
+          loadPermissionsData();
+        }
+        // Enforce sub-permissions for non-owner admins
+        if (!ownerFlag && isRealAdmin()) {
+          if (!canAdminDo('import')) $('openImportBtn')?.classList.add('hidden');
+        }
+        const permLbl = $('heroPermBtnLabel');
+        if (permLbl) permLbl.textContent = state.lang === 'ar' ? 'إدارة الصلاحيات' : 'Permissions';
+        const permTitle = $('permPageTitle');
+        if (permTitle) permTitle.textContent = state.lang === 'ar' ? 'إدارة الصلاحيات والأدوار (المالك فقط)' : 'Roles & Permissions (Owner Only)';
+      };
 
       applyTheme();
       applyLang();
