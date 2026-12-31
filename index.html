@@ -1988,6 +1988,57 @@ html[data-theme="dark"] #heroTodayDurPopover {
   color: #fff;
 }
 
+  
+/* ==================== V36: DEAD-CENTER TODAY TASKS, STRONGER PULSE, CASH POPOVER & ARENA SPACING ==================== */
+@keyframes v36PulseStrong {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.9), 0 0 0 0 rgba(244, 63, 94, 0.8); }
+  50% { transform: scale(1.20); box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.35), 0 0 0 9px rgba(244, 63, 94, 0); }
+}
+.tasks-pulse-badge.has-tasks {
+  animation: v36PulseStrong 1.25s ease-in-out infinite !important;
+}
+#navTodayTasks {
+  margin-inline: 0 !important;
+}
+#agentTeamArena {
+  margin-top: 40px !important;
+}
+.tt-section-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.tt-section-link-btn:hover {
+  background: rgba(37, 99, 235, 0.08);
+  border-color: rgba(37, 99, 235, 0.22);
+  transform: translateX(-3px);
+}
+#heroCashPopover {
+  position: fixed;
+  z-index: 9999;
+  min-width: 330px;
+  max-width: 440px;
+  border-radius: 18px;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(148, 163, 184, 0.38);
+  box-shadow: 0 22px 52px rgba(15, 23, 42, 0.28);
+  backdrop-filter: blur(22px);
+  color: #0f172a;
+}
+html[data-theme="dark"] #heroCashPopover {
+  background: rgba(15, 23, 42, 0.96);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #f8fafc;
+}
+
   </style>
 </head>
 <body>
@@ -2106,16 +2157,17 @@ html[data-theme="dark"] #heroTodayDurPopover {
           </nav>
         </div>
 
+        <div class="flex-1 flex items-center justify-center px-2"><button type="button" data-nav="todayTasks" id="navTodayTasks" class="nav-today-tasks-btn whitespace-nowrap flex items-center gap-1.5 text-xs shrink-0">
+            <i data-lucide="list-checks" class="w-4 h-4"></i>
+            <span id="navTodayTasksLbl">مهام اليوم</span>
+            <span id="navTodayTasksCount" class="tasks-pulse-badge tabular">0</span>
+          </button></div>
         <div class="flex items-center gap-2 shrink-0">
           <button id="openImportBtn" type="button" class="btn-secondary hidden rounded-lg px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1.5">
             <i data-lucide="upload" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
             <span class="hidden sm:inline" data-i18n="importBtn">رفع ملفات</span>
           </button>
-          <button type="button" data-nav="todayTasks" id="navTodayTasks" class="nav-today-tasks-btn whitespace-nowrap flex items-center gap-1.5 text-xs shrink-0">
-            <i data-lucide="list-checks" class="w-4 h-4"></i>
-            <span id="navTodayTasksLbl">مهام اليوم</span>
-            <span id="navTodayTasksCount" class="tasks-pulse-badge tabular">0</span>
-          </button>
+          
           <button type="button" data-nav="prices" id="navPrices" class="rounded-lg px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 transition hover:brightness-110 shadow-sm" style="background: linear-gradient(135deg, #7c3aed, #4f46e5); color:#fff; border:1px solid rgba(255,255,255,0.2);">
             <i data-lucide="tag" class="w-3.5 h-3.5"></i>
             <span data-i18n="navPrices">الأسعار</span>
@@ -2262,7 +2314,7 @@ html[data-theme="dark"] #heroTodayDurPopover {
               </div>
               <div id="leaderboardGrid" class="hero-top3-list"></div>
               <div id="heroWeightLegend" class="text-[9.5px] text-white/70 text-center pt-0.5 leading-tight">
-                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v35</span>
+                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v36</span>
               </div>
             </aside>
           </div>
@@ -2564,7 +2616,7 @@ html[data-theme="dark"] #heroTodayDurPopover {
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-extrabold flex items-center gap-2 text-rose-600">
               <i data-lucide="calendar-clock" class="w-4 h-4"></i>
-              <span id="ttFuHeading">متابعات متأخرة ومطلوبة اليوم</span>
+              <button type="button" data-nav="followups" class="tt-section-link-btn text-rose-600"><span id="ttFuHeading">متابعات متأخرة ومطلوبة اليوم</span><span class="text-[11px] opacity-75">← فتح الصفحة</span></button>
             </h3>
             <span id="ttFuCount" class="badge badge-red tabular">0</span>
           </div>
@@ -2576,7 +2628,7 @@ html[data-theme="dark"] #heroTodayDurPopover {
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-extrabold flex items-center gap-2 text-amber-600">
               <i data-lucide="star" class="w-4 h-4"></i>
-              <span id="ttPotHeading">عملاء محتملين موعدهم اليوم</span>
+              <button type="button" data-nav="potential" class="tt-section-link-btn text-amber-600"><span id="ttPotHeading">عملاء محتملين موعدهم اليوم</span><span class="text-[11px] opacity-75">← فتح الصفحة</span></button>
             </h3>
             <span id="ttPotCount" class="badge badge-amber tabular">0</span>
           </div>
@@ -2588,7 +2640,7 @@ html[data-theme="dark"] #heroTodayDurPopover {
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-extrabold flex items-center gap-2 text-blue-600">
               <i data-lucide="user-plus" class="w-4 h-4"></i>
-              <span id="ttRefHeading">إحالات قيد المتابعة (Referrals)</span>
+              <button type="button" data-nav="referral" class="tt-section-link-btn text-blue-600"><span id="ttRefHeading">إحالات قيد المتابعة (Referrals)</span><span class="text-[11px] opacity-75">← فتح الصفحة</span></button>
             </h3>
             <span id="ttRefCount" class="badge badge-blue tabular">0</span>
           </div>
@@ -11053,8 +11105,8 @@ alter table public.students add column if not exists interest_rank text;`;
         const leg = $('heroWeightLegend');
         if (leg) {
           leg.innerHTML = isAr
-            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v35</span>'
-            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v35</span>';
+            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v36</span>'
+            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v36</span>';
         }
         const execOpt0 = $('execSummaryAgentFilter')?.options?.[0];
         if (execOpt0) execOpt0.textContent = isAr ? 'كل الفريق (All Team)' : 'All Team';
@@ -11899,6 +11951,61 @@ alter table public.students add column if not exists interest_rank text;`;
         attachV35ExportButtons();
         if ($('navTodayTasksLbl')) $('navTodayTasksLbl').textContent = state.lang === 'ar' ? 'مهام اليوم' : "Today's Tasks";
       };
+
+
+      // ================== V36: HERO CASH POPOVER FOR ADMIN/OWNER ==================
+      const _v36OrigPopulateHero = populateHeroDualStats;
+      populateHeroDualStats = function() {
+        _v36OrigPopulateHero();
+        const cashCol = $('heroCashColTitle')?.closest('.hero-dual-col');
+        if (cashCol) {
+          cashCol.classList.toggle('hero-dur-clickable', isRealAdmin());
+          cashCol.dataset.v36CashCol = '1';
+          cashCol.title = isRealAdmin() ? (state.lang === 'ar' ? 'اضغط لعرض تفاصيل الكاش لكل موظف' : 'Click to see Cash details per agent') : '';
+        }
+      };
+
+      function openHeroCashPopover(anchorEl) {
+        if (!isRealAdmin()) return;
+        document.getElementById('heroTodayDurPopover')?.remove();
+        document.getElementById('heroCashPopover')?.remove();
+        const ranked = getUnifiedTeamRanking().slice().sort((a, b) => Number(b.cash_pct || 0) - Number(a.cash_pct || 0));
+        const pop = document.createElement('div');
+        pop.id = 'heroCashPopover';
+        pop.innerHTML = `
+          <div class="flex items-center justify-between mb-2 pb-2" style="border-bottom:1px solid var(--border);">
+            <div class="text-xs font-extrabold">💰 تفاصيل تحقيق الكاش للفريق</div>
+            <button type="button" id="closeHeroCashPop" class="text-xs font-bold px-2 py-0.5 rounded-lg" style="background:rgba(148,163,184,0.2);">✕</button>
+          </div>
+          <table class="w-full text-[11px]">
+            <thead><tr style="opacity:0.75;"><th class="text-right py-1">الموظف</th><th class="text-center">التارجت</th><th class="text-center">المحقق</th><th class="text-center">النسبة</th><th class="text-center">ترقية</th></tr></thead>
+            <tbody>
+              ${ranked.map(r => `<tr class="border-t" style="border-color:rgba(148,163,184,0.18);">
+                <td class="py-1.5 font-bold">${escapeHtml(String(r.agent_name).replace(/^EGSS-|^EGCC-/i, ''))}</td>
+                <td class="text-center tabular">${Number(r.cash_target || 0).toLocaleString()}</td>
+                <td class="text-center tabular font-bold text-emerald-600">${Number(r.cash_achieved || 0).toLocaleString()}</td>
+                <td class="text-center tabular font-black ${Number(r.cash_pct) >= 100 ? 'text-emerald-600' : (Number(r.cash_pct) >= 60 ? 'text-blue-600' : 'text-amber-500')}">${Number(r.cash_pct || 0)}%</td>
+                <td class="text-center tabular">${Number(r.upgrade_rate || 0)}%</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>`;
+        document.body.appendChild(pop);
+        const rect = anchorEl.getBoundingClientRect();
+        pop.style.top = Math.min(window.innerHeight - pop.offsetHeight - 16, rect.bottom + 8) + 'px';
+        pop.style.left = Math.max(12, Math.min(window.innerWidth - pop.offsetWidth - 12, rect.left)) + 'px';
+        $('closeHeroCashPop')?.addEventListener('click', () => pop.remove());
+        setTimeout(() => {
+          const onDoc = ev => {
+            if (!pop.contains(ev.target) && !anchorEl.contains(ev.target)) { pop.remove(); document.removeEventListener('click', onDoc); }
+          };
+          document.addEventListener('click', onDoc);
+        }, 50);
+      }
+
+      document.addEventListener('click', e => {
+        const col = e.target.closest('.hero-dual-col[data-v36-cash-col="1"].hero-dur-clickable');
+        if (col) { e.stopPropagation(); openHeroCashPopover(col); }
+      });
 
       applyTheme();
       applyLang();
