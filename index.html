@@ -1050,7 +1050,240 @@
       }
       html[data-theme="dark"] .crm-table tbody td { color: #e2e8f0; border-color: rgba(148, 163, 184, 0.14); }
       html[data-theme="dark"] #colFilterPopover { background: #0f172a !important; color: #f1f5f9 !important; }
-    </style>
+    
+/* ==================== V28: APPLE GLASSMORPHISM, HERO LEFT SIDEBAR & ANIMATIONS ==================== */
+@keyframes v28FadeUp {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes v28SlideInLeft {
+  from { opacity: 0; transform: translateX(-18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes v28PulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.25); }
+  50% { box-shadow: 0 0 18px 2px rgba(251, 191, 36, 0.35); }
+}
+@keyframes v28Shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.view-animate:not(.hidden) {
+  animation: v28FadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Apple Glass Surfaces */
+.surface, .kpi-focus-panel, .ring-card, .glass-card-v28 {
+  backdrop-filter: blur(22px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(175%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.62) !important;
+  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease !important;
+}
+html[data-theme="dark"] .surface,
+html[data-theme="dark"] .kpi-focus-panel,
+html[data-theme="dark"] .ring-card,
+html[data-theme="dark"] .glass-card-v28 {
+  background: rgba(15, 23, 42, 0.62) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+}
+.ring-card:hover, .exec-chart-card:hover {
+  transform: translateY(-4px) scale(1.012) !important;
+  box-shadow: 0 18px 40px rgba(37, 99, 235, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+}
+.ring-card:active, .nav-item:active, button:active {
+  transform: scale(0.97) !important;
+}
+
+/* Squircle Glass Icon Badges */
+.nav-item svg, .ring-card svg {
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-item:hover svg {
+  transform: scale(1.12) rotate(-3deg);
+}
+.nav-item {
+  border-radius: 12px !important;
+  transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.nav-item.active {
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.2) !important;
+}
+
+/* Glass Hero Banner Reorg */
+.hero-banner-v18 {
+  background: linear-gradient(128deg, #0b1224 0%, #172554 32%, #1d4ed8 72%, #4338ca 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: 0 18px 46px rgba(15, 23, 42, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+  border-radius: 24px !important;
+  padding: 18px 22px !important;
+}
+.hero-layout-v28 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  align-items: stretch;
+}
+@media (min-width: 1024px) {
+  .hero-layout-v28 {
+    grid-template-columns: minmax(0, 1fr) 268px;
+    gap: 20px;
+  }
+}
+.hero-main-v28 {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 0;
+}
+.hero-top-row-v28 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.hero-controls-v28 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Vertical Left Sidebar for Top 3 Agents inside Blue Hero */
+.hero-top3-sidebar {
+  background: rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  border-radius: 18px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 8px 24px rgba(0, 0, 0, 0.18);
+  position: relative;
+  z-index: 2;
+}
+.hero-top3-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+.hero-top3-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.top3-v-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 13px;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  animation: v28SlideInLeft 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.24s ease, border-color 0.24s ease;
+}
+.top3-v-card:nth-child(1) {
+  animation-delay: 0.06s;
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.28), rgba(255, 255, 255, 0.10));
+  border-color: rgba(253, 224, 71, 0.48);
+  animation-name: v28SlideInLeft, v28PulseGlow;
+  animation-duration: 0.45s, 3.2s;
+  animation-iteration-count: 1, infinite;
+}
+.top3-v-card:nth-child(2) {
+  animation-delay: 0.15s;
+  background: linear-gradient(135deg, rgba(226, 232, 240, 0.24), rgba(255, 255, 255, 0.08));
+  border-color: rgba(226, 232, 240, 0.40);
+}
+.top3-v-card:nth-child(3) {
+  animation-delay: 0.24s;
+  background: linear-gradient(135deg, rgba(251, 146, 60, 0.24), rgba(255, 255, 255, 0.08));
+  border-color: rgba(253, 186, 116, 0.38);
+}
+.top3-v-card:hover {
+  transform: translateX(4px) scale(1.02);
+  background: rgba(255, 255, 255, 0.20);
+}
+.top3-v-bar-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+.top3-v-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #fde047, #38bdf8, #34d399);
+  background-size: 200% 100%;
+  animation: v28Shimmer 3.5s linear infinite;
+  transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Executive Summary Page */
+.exec-kpi-card {
+  border-radius: 18px;
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+  backdrop-filter: blur(18px);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+html[data-theme="dark"] .exec-kpi-card {
+  background: rgba(15, 23, 42, 0.64);
+  border-color: rgba(255, 255, 255, 0.10);
+}
+.exec-kpi-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(37, 99, 235, 0.12); }
+.exec-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+.exec-section-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.16), rgba(79, 70, 229, 0.16));
+  color: #2563eb;
+}
+html[data-theme="dark"] .exec-section-icon {
+  color: #60a5fa;
+  background: rgba(59, 130, 246, 0.18);
+}
+.exec-chart-card {
+  border-radius: 20px;
+  padding: 16px 18px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.68);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+  backdrop-filter: blur(20px);
+}
+html[data-theme="dark"] .exec-chart-card {
+  background: rgba(15, 23, 42, 0.62);
+  border-color: rgba(255, 255, 255, 0.10);
+}
+
+  </style>
 </head>
 <body>
 
@@ -1130,6 +1363,10 @@
             <button type="button" data-nav="home" id="navHome" class="nav-item active px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
               <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
               <span data-i18n="navHome">الرئيسية</span>
+            </button>
+            <button type="button" data-nav="execSummary" id="navExecSummary" class="nav-item hidden px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5" style="background: linear-gradient(135deg, rgba(79,70,229,0.12), rgba(37,99,235,0.12)); color: var(--accent);">
+              <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+              <span data-i18n="navExecSummary">الملخص التنفيذي</span>
             </button>
             <button type="button" data-nav="leads" id="navLeads" class="nav-item px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
               <i data-lucide="users" class="w-4 h-4"></i>
@@ -1226,49 +1463,61 @@
       <!-- ================= CLEAN VISUAL HOME VIEW ================= -->
       <section id="homeSection" class="space-y-5 view-animate">
         <!-- Hero Banner with Rotating Motivational Quote & Import Log Pill -->
-        <div class="rounded-2xl p-6 text-white relative hero-banner-v18 shadow-md" style="background: linear-gradient(125deg, #0f172a 0%, #1d4ed8 55%, #4f46e5 100%);">
+        <div class="rounded-2xl text-white relative hero-banner-v18 shadow-md">
           <div class="hero-bg-clip">
-            <div class="absolute -left-10 -top-10 w-48 h-48 rounded-full opacity-15 bg-white"></div>
-            <div class="absolute left-28 -bottom-20 w-56 h-56 rounded-full opacity-10 bg-white"></div>
+            <div class="absolute -left-12 -top-12 w-52 h-52 rounded-full opacity-15 bg-white"></div>
+            <div class="absolute left-40 -bottom-24 w-64 h-64 rounded-full opacity-10 bg-white"></div>
+            <div class="absolute right-16 -top-16 w-40 h-40 rounded-full opacity-10 bg-sky-300"></div>
           </div>
-          <div class="relative flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
-            <div class="lg:max-w-md shrink-0">
-              <div class="flex flex-wrap items-center gap-2 mb-2">
-                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full" style="background: rgba(255,255,255,0.16);" id="welcomeSubtitle">SS Tasks Manager</span>
-                <span id="importLogPill" class="hidden text-[11px] font-medium px-2.5 py-0.5 rounded-full flex items-center gap-1" style="background: rgba(16,185,129,0.24); border: 1px solid rgba(255,255,255,0.2);"></span>
-                <button type="button" id="heroDepositsPill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 cursor-pointer transition hover:opacity-90" style="background: rgba(245,158,11,0.32); border: 1px solid rgba(255,255,255,0.28); color:#fff;"></button>
+          <div class="relative hero-layout-v28">
+            <!-- Right / Main Area (in RTL) -->
+            <div class="hero-main-v28">
+              <div class="hero-top-row-v28">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                    <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full" style="background: rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.18);" id="welcomeSubtitle">SS Tasks Manager</span>
+                    <span id="importLogPill" class="hidden text-[11px] font-medium px-2.5 py-0.5 rounded-full flex items-center gap-1" style="background: rgba(16,185,129,0.24); border: 1px solid rgba(255,255,255,0.22);"></span>
+                    <button type="button" id="heroDepositsPill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 cursor-pointer transition hover:opacity-90" style="background: rgba(245,158,11,0.34); border: 1px solid rgba(255,255,255,0.28); color:#fff;"></button>
+                  </div>
+                  <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight" id="welcomeTitle">أهلاً</h1>
+                  <p class="text-xs sm:text-sm opacity-95 mt-1.5 font-medium" id="motivationalQuote"></p>
+                </div>
+                <div id="heroDurationStrip" class="hero-center-slot hidden"></div>
               </div>
-              <h1 class="text-xl sm:text-2xl font-extrabold" id="welcomeTitle">أهلاً</h1>
-              <p class="text-sm opacity-95 mt-1.5 font-medium" id="motivationalQuote"></p>
+              <div class="hero-controls-v28 pt-2" style="border-top: 1px solid rgba(255,255,255,0.14);">
+                <select id="execAgentFilter" class="hidden rounded-xl px-3 py-1.5 text-xs font-semibold outline-none cursor-pointer" style="background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.26); color:#fff;">
+                  <option value="" style="color:#0f172a;">كل الفريق (All Team)</option>
+                </select>
+                <button id="refreshDataBtn" type="button" class="rounded-xl px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 transition hover:opacity-90" style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.24); color:#fff;">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                  <span data-i18n="refresh">تحديث</span>
+                </button>
+                <button id="heroQuickFollowups" type="button" class="rounded-xl px-3.5 py-1.5 text-xs font-bold flex items-center gap-1.5 bg-white text-blue-700 hover:bg-blue-50 shadow-sm transition">
+                  <i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i>
+                  <span data-i18n="openFollowups">فتح المتابعات</span>
+                </button>
+                <button type="button" id="heroExecSummaryBtn" data-nav="execSummary" class="hidden rounded-xl px-3.5 py-1.5 text-xs font-bold flex items-center gap-1.5 transition hover:opacity-95" style="background: linear-gradient(135deg, rgba(16,185,129,0.9), rgba(6,182,212,0.9)); border: 1px solid rgba(255,255,255,0.32); color:#fff; box-shadow: 0 4px 14px rgba(16,185,129,0.3);">
+                  <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
+                  <span>الملخص التنفيذي</span>
+                </button>
+              </div>
             </div>
-            <!-- V18: Centered Symmetrical Call Duration Slot -->
-            <div id="heroDurationStrip" class="hero-center-slot hidden"></div>
-            <div class="flex flex-wrap items-center justify-center lg:justify-end gap-2 shrink-0">
-              <select id="execAgentFilter" class="hidden rounded-xl px-3 py-2 text-xs font-semibold outline-none cursor-pointer" style="background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3); color:#fff;">
-                <option value="" style="color:#0f172a;">كل الفريق (All Team)</option>
-              </select>
-              <button id="refreshDataBtn" type="button" class="rounded-xl px-3.5 py-2 text-xs font-semibold flex items-center gap-1.5 transition hover:opacity-90" style="background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); color:#fff;">
-                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                <span data-i18n="refresh">تحديث</span>
-              </button>
-              <button id="heroQuickFollowups" type="button" class="rounded-xl px-4 py-2 text-xs font-bold flex items-center gap-1.5 bg-white text-blue-700 hover:bg-blue-50 shadow-sm transition">
-                <i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i>
-                <span data-i18n="openFollowups">فتح المتابعات</span>
-              </button>
-            </div>
-          </div>
-          <!-- Sleek Compact Top Agents Podium Ribbon -->
-          <div id="leaderboardBlock" class="relative mt-4 pt-3 flex flex-wrap items-center justify-between gap-2" style="border-top: 1px solid rgba(255,255,255,0.16);">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-[11px] font-extrabold uppercase tracking-wide flex items-center gap-1 text-amber-200">
-                <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
-                <span data-i18n="leaderboardTitle">Top Agents</span>
-              </span>
-              <div id="leaderboardGrid" class="podium-ribbon"></div>
-            </div>
-            <button type="button" data-nav="performance" class="text-[11px] font-bold text-white/90 hover:text-white underline flex items-center gap-1">
-              <span data-i18n="viewAllPerf">المدة والجودة</span>
-            </button>
+            <!-- Left Vertical Sidebar: Top 3 Agents -->
+            <aside id="leaderboardBlock" class="hero-top3-sidebar">
+              <div class="hero-top3-header">
+                <span class="text-[11px] font-extrabold tracking-wide flex items-center gap-1.5 text-amber-200">
+                  <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
+                  <span data-i18n="leaderboardTitle">أعلى 3 إيجنتس</span>
+                </span>
+                <button type="button" data-nav="performance" class="text-[10px] font-bold text-white/85 hover:text-white underline whitespace-nowrap">
+                  <span data-i18n="viewAllPerf">التفاصيل</span>
+                </button>
+              </div>
+              <div id="leaderboardGrid" class="hero-top3-list"></div>
+              <div class="text-[9.5px] text-white/65 text-center pt-0.5 leading-tight">
+                Cash 30% · CC 25% · FT 25% · EC 20% <span style="opacity:.55;">· v29</span>
+              </div>
+            </aside>
           </div>
         </div>
 
@@ -1343,6 +1592,116 @@
           </div>
         </div>
 
+        </div>
+      </section>
+
+      <!-- ================= EXECUTIVE SUMMARY VIEW (الملخص التنفيذي - Admin Only) ================= -->
+      <section id="execSummarySection" class="hidden space-y-5 view-animate">
+        <div class="inner-page-banner flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button type="button" data-back-btn="1" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              <span data-i18n="backPrev">رجوع</span>
+            </button>
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2">
+                <i data-lucide="bar-chart-3" class="w-5 h-5 text-blue-600"></i>
+                <span>الملخص التنفيذي لأداء الفريق</span>
+              </h2>
+              <p class="text-xs" style="color: var(--text-muted);">لوحة تحليلات شاملة ومقسمة: الكاش، الاحتفاظ بالطلاب، جودة المكالمات، وتوزيع الحالات</p>
+            </div>
+          </div>
+          <button type="button" id="execRefreshChartsBtn" class="btn-secondary rounded-xl px-3.5 py-2 text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>تحديث الرسوم</span>
+          </button>
+        </div>
+
+        <!-- 1. Executive KPI Strip -->
+        <div id="execKpiStrip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+
+        <!-- 2. Revenue & Cash -->
+        <div>
+          <div class="exec-section-title">
+            <span class="exec-section-icon"><i data-lucide="banknote" class="w-4 h-4"></i></span>
+            <span>الإيرادات وتحقيق الكاش (Cash & Upgrade Rate)</span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="exec-chart-card lg:col-span-7">
+              <h3 class="text-xs font-extrabold mb-3" style="color:var(--text-secondary);">الكاش المحقق مقابل التارجت لكل إيجنت</h3>
+              <div class="relative h-64"><canvas id="execCashChart"></canvas></div>
+            </div>
+            <div class="exec-chart-card lg:col-span-5">
+              <h3 class="text-xs font-extrabold mb-3" style="color:var(--text-secondary);">نسبة التحقيق (Cash %) و Upgrade Rate %</h3>
+              <div class="relative h-64"><canvas id="execUpgradeChart"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Retention & Student Quality -->
+        <div>
+          <div class="exec-section-title">
+            <span class="exec-section-icon"><i data-lucide="target" class="w-4 h-4"></i></span>
+            <span>الاستهلاك وتثبيت المدرسين (Class Consumption & Fixed Teacher)</span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="exec-chart-card">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-xs font-extrabold" style="color:var(--text-secondary);">Class Consumption % لكل إيجنت</h3>
+                <span class="badge badge-blue tabular">تارجت 65%</span>
+              </div>
+              <div class="relative h-64"><canvas id="execCcChart"></canvas></div>
+            </div>
+            <div class="exec-chart-card">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-xs font-extrabold" style="color:var(--text-secondary);">Fixed Teacher % لكل إيجنت</h3>
+                <span class="badge badge-green tabular">تارجت 80%</span>
+              </div>
+              <div class="relative h-64"><canvas id="execFtChart"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Engagement & Call Activity -->
+        <div>
+          <div class="exec-section-title">
+            <span class="exec-section-icon"><i data-lucide="phone-call" class="w-4 h-4"></i></span>
+            <span>النشاط الهاتفي و English Club</span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="exec-chart-card">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-xs font-extrabold" style="color:var(--text-secondary);">إجمالي مدة المكالمات (دقيقة) لكل إيجنت</h3>
+                <span class="badge badge-amber tabular">هدف 150m/يوم</span>
+              </div>
+              <div class="relative h-64"><canvas id="execDurChart"></canvas></div>
+            </div>
+            <div class="exec-chart-card">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-xs font-extrabold" style="color:var(--text-secondary);">English Club % لكل إيجنت</h3>
+                <span class="badge badge-blue tabular">تارجت 40%</span>
+              </div>
+              <div class="relative h-64"><canvas id="execEcChart"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Pipeline & Status Distribution -->
+        <div>
+          <div class="exec-section-title">
+            <span class="exec-section-icon"><i data-lucide="pie-chart" class="w-4 h-4"></i></span>
+            <span>توزيع الحالات والفئات على مستوى الفريق</span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="exec-chart-card lg:col-span-7">
+              <h3 class="text-xs font-extrabold mb-3" style="color:var(--text-secondary);">توزيع حالات المتابعة (جميع الحالات مرتبة)</h3>
+              <div class="relative h-72"><canvas id="execStatusChart"></canvas></div>
+            </div>
+            <div class="exec-chart-card lg:col-span-5">
+              <h3 class="text-xs font-extrabold mb-3" style="color:var(--text-secondary);">توزيع فئات الطلاب (M0 / M1 / M2 / M3+ / Expiring / Expired)</h3>
+              <div class="relative h-72"><canvas id="execStageChart"></canvas></div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -3868,8 +4227,8 @@ alter table public.students add column if not exists interest_rank text;`;
 
         // Status breakdown counts
         const statusKeys = ['Paid', 'Follow up needed', 'All Good', 'No Answer', 'Not Interested', 'Wrong Number', 'Unreachable', '__none__'];
-        const statusLabels = ['Paid', 'Follow up', 'No Answer', 'Not Int.', 'Wrong #', 'Unreach.', t('statusNone')];
-        const statusColors = ['#10b981', '#f59e0b', '#3b82f6', '#e11d48', '#b91c1c', '#64748b', isDark ? '#475569' : '#94a3b8'];
+        const statusLabels = ['Paid', 'Follow up', 'All Good', 'No Answer', 'Not Int.', 'Wrong #', 'Unreach.', t('statusNone')];
+        const statusColors = ['#10b981', '#f59e0b', '#14b8a6', '#3b82f6', '#e11d48', '#b91c1c', '#64748b', isDark ? '#475569' : '#94a3b8'];
         const statusCounts = { 'Paid': 0, 'Follow up needed': 0, 'No Answer': 0, 'Not Interested': 0, 'All Good': 0, 'Wrong Number': 0, 'Unreachable': 0, '__none__': 0 };
         list.forEach(s => {
           const st = s.crm_status || '__none__';
@@ -3986,13 +4345,13 @@ alter table public.students add column if not exists interest_rank text;`;
             datasets: [{
               data: statusVals,
               backgroundColor: statusColors,
-              borderRadius: 7, maxBarThickness: 38
+              borderRadius: 7, maxBarThickness: 22
             }]
           },
-          plugins: [barLabelPlugin('')],
           options: {
+            indexAxis: 'y',
             responsive: true, maintainAspectRatio: false,
-            layout: { padding: { top: 22 } },
+            layout: { padding: { right: 12, left: 6, top: 4, bottom: 4 } },
             onHover: (e, el) => { e.native.target.style.cursor = el.length ? 'pointer' : 'default'; },
             onClick: (_e, el) => {
               if (!el.length) return;
@@ -8955,6 +9314,396 @@ alter table public.students add column if not exists interest_rank text;`;
       }
       setTimeout(pickRandomWisdomQuote, 250);
       $('navHome')?.addEventListener('click', () => setTimeout(pickRandomWisdomQuote, 80));
+
+
+      // ================== V28: SHEET SYNC FIX, CALL ATTEMPTS SORT, TOP 3 WEIGHTS (CASH 35%), HERO SIDEBAR & EXEC SUMMARY ==================
+      // 1) Harden getStudentAttempts so numeric sorting is always exact
+      getStudentAttempts = function(s) {
+        if (!s) return 0;
+        const direct = Number(s.call_attempts);
+        if (s.call_attempts !== null && s.call_attempts !== undefined && s.call_attempts !== '' && Number.isFinite(direct)) {
+          return direct;
+        }
+        const local = Number(state.attemptsLocal?.[s.student_id] ?? state.attemptsLocal?.[String(s.student_id)] ?? 0);
+        return Number.isFinite(local) ? local : 0;
+      };
+
+      // Default descending on first click for numeric columns like call_attempts
+      document.querySelectorAll('#leadsTable th.sortable').forEach(th => {
+        if (th.dataset.sort === 'call_attempts') {
+          const clone = th.cloneNode(true);
+          th.parentNode.replaceChild(clone, th);
+          clone.addEventListener('click', () => {
+            if (state.sortCol === 'call_attempts') state.sortDir = state.sortDir === 'desc' ? 'asc' : 'desc';
+            else { state.sortCol = 'call_attempts'; state.sortDir = 'desc'; }
+            state.page = 1;
+            updateSortHeaders('#leadsTable', state.sortCol, state.sortDir, 'data-sort');
+            renderLeadsTable();
+          });
+        }
+      });
+
+      // 2) Reliable Cloud Sync Helper (reports exact Supabase errors + clears stale KPI rows on sheet replace)
+      async function v28UpsertBatchesStrict(table, rows, onConflict) {
+        if (!rows || !rows.length) return { ok: true, count: 0 };
+        for (let i = 0; i < rows.length; i += 200) {
+          const chunk = rows.slice(i, i + 200);
+          const { error } = await sb.from(table).upsert(chunk, onConflict ? { onConflict } : undefined);
+          if (error) {
+            console.error(`Supabase upsert ${table} FAILED:`, error);
+            return { ok: false, error: `${table}: ${error.message}` };
+          }
+        }
+        return { ok: true, count: rows.length };
+      }
+
+      async function v28ReplaceKpiTable(table, rows) {
+        // Delete stale rows that are no longer in the uploaded sheet
+        const newIds = new Set(rows.map(r => String(r.student_id || '')).filter(Boolean));
+        try {
+          const { data: existing, error: selErr } = await sb.from(table).select('student_id').limit(5000);
+          if (!selErr && Array.isArray(existing)) {
+            const staleIds = existing.map(r => String(r.student_id)).filter(id => id && !newIds.has(id));
+            for (let i = 0; i < staleIds.length; i += 150) {
+              const batchIds = staleIds.slice(i, i + 150);
+              await sb.from(table).delete().in('student_id', batchIds);
+            }
+          }
+        } catch (e) {
+          console.warn(`Could not prune stale rows for ${table}:`, e);
+        }
+        return await v28UpsertBatchesStrict(table, rows, 'student_id');
+      }
+
+      // Override runImport: guaranteed fresh cloud update + clear error reporting + log + reloadSharedCloudData
+      runImport = async function() {
+        const queue = (state.importQueue || []).filter(q => q.rows.length > 0 && q.kind !== 'unknown');
+        if (!queue.length) {
+          showToast('لا توجد بيانات صالحة للاستيراد');
+          return;
+        }
+        $('confirmImportBtn').disabled = true;
+        $('importProgressWrap').classList.remove('hidden');
+        const summary = [];
+        const errors = [];
+        try {
+          for (let qi = 0; qi < queue.length; qi++) {
+            const item = queue[qi];
+            const pct = Math.round(((qi + 1) / queue.length) * 100);
+            $('importProgressLabel').textContent = `${item.label} (${item.rows.length})`;
+            $('importProgressPct').textContent = `${pct}%`;
+            $('importProgressBar').style.width = `${pct}%`;
+
+            if (item.kind === 'students') {
+              const prevMap = new Map(state.students.map(s => [String(s.student_id), s.agent_name]));
+              const nowIso = new Date().toISOString();
+              const newMap = new Map(item.rows.map(r => [String(r.student_id), r.agent_name]));
+              const moves = [];
+              item.rows.forEach(r => {
+                const sid = String(r.student_id);
+                if (!prevMap.has(sid)) moves.push({ moved_at: nowIso, student_id: sid, agent_name: r.agent_name, movement_type: 'new', details: 'New lead imported' });
+                else if (prevMap.get(sid) !== r.agent_name) {
+                  moves.push({ moved_at: nowIso, student_id: sid, agent_name: r.agent_name, movement_type: 'added', details: `From ${prevMap.get(sid)}` });
+                  moves.push({ moved_at: nowIso, student_id: sid, agent_name: prevMap.get(sid), movement_type: 'removed', details: `Moved to ${r.agent_name}` });
+                }
+              });
+              prevMap.forEach((ag, sid) => {
+                if (!newMap.has(sid)) moves.push({ moved_at: nowIso, student_id: sid, agent_name: ag, movement_type: 'removed', details: 'Not in latest sheet' });
+              });
+              if (moves.length) {
+                state.allocRows = [...moves, ...state.allocRows].slice(0, 2000);
+                safeStorage.set('crm_lead_movements', JSON.stringify(state.allocRows));
+                const mvRes = await v28UpsertBatchesStrict('lead_movements', moves.slice(0, 600));
+                if (!mvRes.ok) errors.push(mvRes.error);
+              }
+              const stRes = await v28UpsertBatchesStrict('students', item.rows, 'student_id');
+              if (!stRes.ok) throw new Error(stRes.error);
+              summary.push(`Students: ${item.rows.length}`);
+            } else if (item.kind === 'cc') {
+              const res = await v28ReplaceKpiTable('kpi_class_consumption', item.rows);
+              if (!res.ok) errors.push(res.error);
+              state.ccRows = item.rows;
+              safeStorage.set('crm_kpi_cc', JSON.stringify(item.rows));
+              summary.push(`CC: ${item.rows.length}`);
+            } else if (item.kind === 'ft') {
+              const res = await v28ReplaceKpiTable('kpi_fixed_teacher', item.rows);
+              if (!res.ok) errors.push(res.error);
+              state.ftRows = item.rows;
+              safeStorage.set('crm_kpi_ft', JSON.stringify(item.rows));
+              summary.push(`FT: ${item.rows.length}`);
+            } else if (item.kind === 'ec') {
+              const res = await v28ReplaceKpiTable('kpi_english_club', item.rows);
+              if (!res.ok) errors.push(res.error);
+              state.ecRows = item.rows;
+              safeStorage.set('crm_kpi_ec', JSON.stringify(item.rows));
+              summary.push(`EC: ${item.rows.length}`);
+            } else if (item.kind === 'duration') {
+              const map = new Map(state.durationRows.map(r => [`${r.agent_name}|${r.call_date}`, r]));
+              item.rows.forEach(r => map.set(`${r.agent_name}|${r.call_date}`, r));
+              state.durationRows = [...map.values()];
+              safeStorage.set('crm_call_durations', JSON.stringify(state.durationRows));
+              const res = await v28UpsertBatchesStrict('call_durations', item.rows, 'agent_name,call_date');
+              if (!res.ok) errors.push(res.error);
+              summary.push(`Duration: ${item.rows.length}`);
+            }
+          }
+
+          // Update sync timestamps & import log
+          const now = new Date();
+          const stamp = `${todayStr()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+          const totalRows = queue.reduce((acc, q) => acc + q.rows.length, 0);
+          state.importLogs = [{
+            date: stamp,
+            file: queue.map(q => q.label).join(', ').slice(0, 60),
+            rows: totalRows,
+            agents: new Set(state.students.map(s => s.agent_name).filter(Boolean)).size,
+            by: state.profile?.full_name || state.profile?.email || 'Admin'
+          }, ...(state.importLogs || [])].slice(0, 15);
+          safeStorage.set('crm_import_logs', JSON.stringify(state.importLogs));
+
+          if (typeof recordSyncMeta === 'function') {
+            await recordSyncMeta('data');
+            if (queue.some(q => q.kind === 'duration')) await recordSyncMeta('duration');
+          }
+
+          // Reload FRESH data from Supabase (students + KPI tables + durations!)
+          await loadStudents();
+          if (typeof loadSharedCloudData === 'function') await loadSharedCloudData();
+          await syncLeaderboardToCloud();
+          renderAll();
+
+          if (errors.length) {
+            showToast(`⚠️ خطأ في مزامنة بعض الجداول: ${errors[0]}`);
+          } else {
+            showToast(`✓ تم تحديث ومزامنة البيانات فعلياً (${summary.join(' · ')})`);
+            $('importModal').classList.remove('open');
+            state.importQueue = [];
+          }
+        } catch (err) {
+          showToast(`❌ فشل التحديث: ${err.message || err}`);
+        } finally {
+          $('confirmImportBtn').disabled = false;
+        }
+      };
+
+      // 3) Updated Top 3 Weighted Score: Cash 35% (Highest!), CC 25%, FT 20%, EC 10%, Paid 10% (Contact/Coverage REMOVED)
+      function getAgentCashPct(agent) {
+        const row = (state.cashRows || []).find(r => r.agent_name === agent);
+        if (!row) return 0;
+        const tgt = Number(row.target || 0);
+        const ach = Number(row.achieved || 0);
+        return tgt > 0 ? Math.min(150, Math.round((ach / tgt) * 100)) : 0;
+      }
+
+      computeWeightedScore = function(agent) {
+        const scStudents = state.students.filter(s => s.agent_name === agent);
+        const k = computeKpis(scStudents);
+        const ccList = state.ccRows.filter(r => r.agent_name === agent);
+        const ftList = state.ftRows.filter(r => r.agent_name === agent);
+        const ecList = state.ecRows.filter(r => r.agent_name === agent);
+        const thr = getCurrentCcThreshold();
+        const ccPct = ccList.length ? Math.round((ccList.filter(r => Number(r.end_classes_num) >= thr).length / ccList.length) * 100) : k.consPct;
+        const ftPct = ftList.length ? Math.round((ftList.filter(r => Number(r.is_fixed) === 1).length / ftList.length) * 100) : k.ftPct;
+        const ecPct = ecList.length ? Math.round((ecList.filter(r => Number(r.completed_classes) >= 1).length / ecList.length) * 100) : k.ecPct;
+        const cashPctRaw = getAgentCashPct(agent);
+        const cashPctScore = Math.min(100, cashPctRaw);
+        const paidScore = Math.min(100, k.paid * 15);
+        // New V29 Formula: Cash 30% + CC 25% + FT 25% + EC 20% = 100% (No Contact/Coverage, No Paid)
+        const totalScore = Math.round(cashPctScore * 0.30 + ccPct * 0.25 + ftPct * 0.25 + ecPct * 0.20);
+        return { agent, cashPct: cashPctRaw, ccPct, ftPct, ecPct, paid: k.paid, totalScore, totalStudents: k.total };
+      };
+
+      // Sleek Vertical Left Sidebar Top 3 Cards inside Blue Hero Banner
+      renderLeaderboard = function() {
+        const agents = [...new Set([...(state.registeredAgents || []), ...state.students.map(s => s.agent_name).filter(Boolean)])];
+        const ranked = agents.map(a => computeWeightedScore(a)).sort((a, b) => b.totalScore - a.totalScore);
+        const top3 = ranked.slice(0, 3);
+        const medals = ['🥇', '🥈', '🥉'];
+        const maxScore = Math.max(100, ...(top3.map(r => r.totalScore)));
+        const grid = $('leaderboardGrid');
+        if (!grid) return;
+        grid.innerHTML = top3.length ? top3.map((r, i) => {
+          const cleanName = escapeHtml(String(r.agent || '').replace(/^EGSS-|^EGCC-/i, ''));
+          const barW = Math.max(12, Math.min(100, Math.round((r.totalScore / maxScore) * 100)));
+          return `
+            <div class="top3-v-card" title="Cash ${r.cashPct}% · CC ${r.ccPct}% · FT ${r.ftPct}% · EC ${r.ecPct}%">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="text-sm leading-none">${medals[i]}</span>
+                  <span class="text-xs font-extrabold text-white truncate">${cleanName}</span>
+                </div>
+                <span class="text-[11px] font-black tabular px-1.5 py-0.5 rounded-md" style="background:rgba(255,255,255,0.2); color:#fef08a;">${r.totalScore}</span>
+              </div>
+              <div class="top3-v-bar-track"><div class="top3-v-bar-fill" style="width:${barW}%;"></div></div>
+              <div class="flex items-center justify-between text-[9.5px] text-white/80 tabular">
+                <span>Cash ${r.cashPct}%</span>
+                <span>CC ${r.ccPct}%</span>
+                <span>FT ${r.ftPct}%</span>
+              </div>
+            </div>
+          `;
+        }).join('') : `<div class="text-xs text-white/70 text-center py-3">لا توجد بيانات بعد</div>`;
+      };
+
+      // 4) Dedicated Executive Summary Page Rendering (Admin Only)
+      const execCharts = {};
+      function destroyExecChart(key) {
+        if (execCharts[key]) { execCharts[key].destroy(); delete execCharts[key]; }
+      }
+
+      function renderExecutiveSummary() {
+        if (!isRealAdmin()) return;
+        const isDark = state.theme === 'dark';
+        const axisColor = isDark ? '#94a3b8' : '#475569';
+        const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.06)';
+        const agents = [...new Set([...(state.registeredAgents || []), ...state.students.map(s => s.agent_name).filter(Boolean)])].sort();
+        const shortNames = agents.map(a => a.replace(/^EGSS-|^EGCC-/i, ''));
+
+        const cashSummary = typeof computeCashSummary === 'function' ? computeCashSummary() : { rows: [], totalTarget: 0, totalAchieved: 0, totalPct: 0 };
+        const thr = getCurrentCcThreshold();
+        const ccTotalPct = state.ccRows.length ? Math.round((state.ccRows.filter(r => Number(r.end_classes_num) >= thr).length / state.ccRows.length) * 100) : 0;
+        const ftTotalPct = state.ftRows.length ? Math.round((state.ftRows.filter(r => Number(r.is_fixed) === 1).length / state.ftRows.length) * 100) : 0;
+        const ecTotalPct = state.ecRows.length ? Math.round((state.ecRows.filter(r => Number(r.completed_classes) >= 1).length / state.ecRows.length) * 100) : 0;
+        const totalDurMtd = (state.durationMtdRows || []).reduce((a, r) => a + Number(r.duration_minutes || 0), 0);
+        const totalPaid = state.students.filter(s => s.crm_status === 'Paid').length;
+
+        const strip = $('execKpiStrip');
+        if (strip) {
+          strip.innerHTML = `
+            <div class="exec-kpi-card"><div class="text-[11px] font-semibold" style="color:var(--text-muted);">تحقيق الكاش</div><div class="text-xl font-black text-emerald-600 tabular mt-0.5">${cashSummary.totalPct}%</div><div class="text-[10px] tabular" style="color:var(--text-muted);">${cashSummary.totalAchieved.toLocaleString()} / ${cashSummary.totalTarget.toLocaleString()}</div></div>
+            <div class="exec-kpi-card"><div class="text-[11px] font-semibold" style="color:var(--text-muted);">Class Consumption</div><div class="text-xl font-black text-blue-600 tabular mt-0.5">${ccTotalPct}%</div><div class="text-[10px]" style="color:var(--text-muted);">تارجت 65%</div></div>
+            <div class="exec-kpi-card"><div class="text-[11px] font-semibold" style="color:var(--text-muted);">Fixed Teacher</div><div class="text-xl font-black text-indigo-600 tabular mt-0.5">${ftTotalPct}%</div><div class="text-[10px]" style="color:var(--text-muted);">تارجت 80%</div></div>
+            <div class="exec-kpi-card"><div class="text-[11px] font-semibold" style="color:var(--text-muted);">English Club</div><div class="text-xl font-black text-rose-500 tabular mt-0.5">${ecTotalPct}%</div><div class="text-[10px]" style="color:var(--text-muted);">تارجت 40%</div></div>
+            <div class="exec-kpi-card"><div class="text-[11px] font-semibold" style="color:var(--text-muted);">مدة المكالمات MTD</div><div class="text-xl font-black text-amber-500 tabular mt-0.5">${Math.round(totalDurMtd).toLocaleString()}m</div><div class="text-[10px]" style="color:var(--text-muted);">هدف 150m/يوم</div></div>
+            <div class="exec-kpi-card"><div class="text-[11px] font-semibold" style="color:var(--text-muted);">حالات Paid</div><div class="text-xl font-black text-teal-600 tabular mt-0.5">${totalPaid}</div><div class="text-[10px]" style="color:var(--text-muted);">من ${state.students.length} طالب</div></div>
+          `;
+        }
+
+        if (typeof Chart === 'undefined') return;
+        const cashMap = new Map((state.cashRows || []).map(r => [r.agent_name, r]));
+        const cashAchieved = agents.map(a => Number(cashMap.get(a)?.achieved || 0));
+        const cashTarget = agents.map(a => Number(cashMap.get(a)?.target || 0));
+        const cashPctArr = agents.map(a => getAgentCashPct(a));
+        const upgArr = agents.map(a => Number(cashMap.get(a)?.upgrade_rate || 0));
+
+        destroyExecChart('cash');
+        execCharts.cash = new Chart($('execCashChart'), {
+          type: 'bar',
+          data: {
+            labels: shortNames,
+            datasets: [
+              { label: 'الكاش المحقق', data: cashAchieved, backgroundColor: '#10b981', borderRadius: 7, maxBarThickness: 28 },
+              { label: 'التارجت', data: cashTarget, backgroundColor: isDark ? 'rgba(148,163,184,0.35)' : 'rgba(100,116,139,0.28)', borderRadius: 7, maxBarThickness: 28 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: axisColor, font: { size: 11 } } } }, scales: { y: { beginAtZero: true, ticks: { color: axisColor }, grid: { color: gridColor } }, x: { ticks: { color: axisColor, font: { weight: '600' } }, grid: { display: false } } } }
+        });
+
+        destroyExecChart('upg');
+        execCharts.upg = new Chart($('execUpgradeChart'), {
+          type: 'bar',
+          data: {
+            labels: shortNames,
+            datasets: [
+              { label: 'Cash %', data: cashPctArr, backgroundColor: '#2563eb', borderRadius: 7, maxBarThickness: 24 },
+              { label: 'Upgrade %', data: upgArr, backgroundColor: '#8b5cf6', borderRadius: 7, maxBarThickness: 24 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: axisColor, font: { size: 11 } } } }, scales: { y: { beginAtZero: true, ticks: { color: axisColor, callback: v => v + '%' }, grid: { color: gridColor } }, x: { ticks: { color: axisColor, font: { weight: '600' } }, grid: { display: false } } } }
+        });
+
+        const ccArr = agents.map(a => {
+          const rows = state.ccRows.filter(r => r.agent_name === a);
+          return rows.length ? Math.round((rows.filter(r => Number(r.end_classes_num) >= thr).length / rows.length) * 100) : 0;
+        });
+        destroyExecChart('cc');
+        execCharts.cc = new Chart($('execCcChart'), {
+          type: 'bar',
+          data: { labels: shortNames, datasets: [{ label: 'CC %', data: ccArr, backgroundColor: ccArr.map(v => v >= 65 ? '#10b981' : '#f59e0b'), borderRadius: 7, maxBarThickness: 32 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100, ticks: { color: axisColor, callback: v => v + '%' }, grid: { color: gridColor } }, x: { ticks: { color: axisColor, font: { weight: '600' } }, grid: { display: false } } } }
+        });
+
+        const ftArr = agents.map(a => {
+          const rows = state.ftRows.filter(r => r.agent_name === a);
+          return rows.length ? Math.round((rows.filter(r => Number(r.is_fixed) === 1).length / rows.length) * 100) : 0;
+        });
+        destroyExecChart('ft');
+        execCharts.ft = new Chart($('execFtChart'), {
+          type: 'bar',
+          data: { labels: shortNames, datasets: [{ label: 'FT %', data: ftArr, backgroundColor: ftArr.map(v => v >= 80 ? '#4f46e5' : '#fb7185'), borderRadius: 7, maxBarThickness: 32 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100, ticks: { color: axisColor, callback: v => v + '%' }, grid: { color: gridColor } }, x: { ticks: { color: axisColor, font: { weight: '600' } }, grid: { display: false } } } }
+        });
+
+        const durMap = new Map((state.durationMtdRows || []).map(r => [r.agent_name, Number(r.duration_minutes || 0)]));
+        const durArr = agents.map(a => Math.round(durMap.get(a) || 0));
+        destroyExecChart('dur');
+        execCharts.dur = new Chart($('execDurChart'), {
+          type: 'bar',
+          data: { labels: shortNames, datasets: [{ label: 'Minutes MTD', data: durArr, backgroundColor: '#f59e0b', borderRadius: 7, maxBarThickness: 32 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { color: axisColor, callback: v => v + 'm' }, grid: { color: gridColor } }, x: { ticks: { color: axisColor, font: { weight: '600' } }, grid: { display: false } } } }
+        });
+
+        const ecArr = agents.map(a => {
+          const rows = state.ecRows.filter(r => r.agent_name === a);
+          return rows.length ? Math.round((rows.filter(r => Number(r.completed_classes) >= 1).length / rows.length) * 100) : 0;
+        });
+        destroyExecChart('ec');
+        execCharts.ec = new Chart($('execEcChart'), {
+          type: 'bar',
+          data: { labels: shortNames, datasets: [{ label: 'EC %', data: ecArr, backgroundColor: ecArr.map(v => v >= 40 ? '#0ea5e9' : '#e11d48'), borderRadius: 7, maxBarThickness: 32 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100, ticks: { color: axisColor, callback: v => v + '%' }, grid: { color: gridColor } }, x: { ticks: { color: axisColor, font: { weight: '600' } }, grid: { display: false } } } }
+        });
+
+        const statusKeys = ['Paid', 'Follow up needed', 'All Good', 'No Answer', 'Not Interested', 'Wrong Number', 'Unreachable', '__none__'];
+        const statusLabels = ['Paid', 'Follow up', 'All Good', 'No Answer', 'Not Int.', 'Wrong #', 'Unreach.', 'بدون حالة'];
+        const statusColors = ['#10b981', '#f59e0b', '#14b8a6', '#3b82f6', '#e11d48', '#b91c1c', '#64748b', isDark ? '#475569' : '#94a3b8'];
+        const sCounts = Object.fromEntries(statusKeys.map(k => [k, 0]));
+        state.students.forEach(s => { const k = s.crm_status || '__none__'; sCounts[k] = (sCounts[k] || 0) + 1; });
+        destroyExecChart('status');
+        execCharts.status = new Chart($('execStatusChart'), {
+          type: 'bar',
+          data: { labels: statusLabels, datasets: [{ data: statusKeys.map(k => sCounts[k] || 0), backgroundColor: statusColors, borderRadius: 7, maxBarThickness: 22 }] },
+          options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { color: axisColor, precision: 0 }, grid: { color: gridColor } }, y: { ticks: { color: axisColor, font: { size: 11, weight: '600' }, autoSkip: false }, grid: { display: false } } } }
+        });
+
+        const catKeys = ['M0', 'M1', 'M2', 'M3+', 'Expiring', 'Expired'];
+        const catCounts = catKeys.map(k => state.students.filter(s => getCategory(s) === k).length);
+        destroyExecChart('stage');
+        execCharts.stage = new Chart($('execStageChart'), {
+          type: 'doughnut',
+          data: { labels: catKeys, datasets: [{ data: catCounts, backgroundColor: ['#0891b2', '#3b82f6', '#4f46e5', '#10b981', '#f59e0b', '#e11d48'], borderWidth: 0 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: axisColor, font: { size: 11, weight: '600' } } } } }
+        });
+      }
+
+      // Hook execSummary view into renderAll + hide bottom charts on Home for Admin
+      const _v28RenderAll = renderAll;
+      renderAll = function() {
+        _v28RenderAll();
+        const isAdm = isRealAdmin();
+        $('navExecSummary')?.classList.toggle('hidden', !isAdm);
+        $('heroExecSummaryBtn')?.classList.toggle('hidden', !isAdm);
+        const execSec = $('execSummarySection');
+        if (execSec) execSec.classList.toggle('hidden', state.view !== 'execSummary');
+
+        // For Admin on Home, hide bottom charts section (moved cleanly to Executive Summary!)
+        const homeOverview = $('homeChartsGrid')?.closest('.surface') || $('homeChartsToggleBtn')?.parentElement;
+        if (isAdm) {
+          document.querySelectorAll('#homeSection canvas').forEach(c => {
+            const panel = c.closest('.surface.rounded-2xl');
+            if (panel) panel.style.display = 'none';
+          });
+        }
+        if (state.view === 'execSummary') {
+          renderExecutiveSummary();
+        }
+        if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+      };
+
+      $('execRefreshChartsBtn')?.addEventListener('click', () => {
+        renderExecutiveSummary();
+        showToast('تم تحديث الرسوم التنفيذية ✓');
+      });
 
       applyTheme();
       applyLang();
