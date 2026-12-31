@@ -2039,6 +2039,53 @@ html[data-theme="dark"] #heroCashPopover {
   color: #f8fafc;
 }
 
+  
+/* ==================== V37: ARENA EXTRA SPACING & CENTERED TOGGLE BUTTON ==================== */
+#v37ArenaToggleWrap {
+  margin-top: 56px;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+#v37ArenaToggleWrap::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.35), transparent);
+  z-index: 0;
+}
+#toggleArenaBtn {
+  position: relative;
+  z-index: 1;
+  padding: 7px 18px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  background: var(--surface);
+  border: 1.5px solid rgba(37, 99, 235, 0.32);
+  color: var(--accent);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.22s ease;
+}
+#toggleArenaBtn:hover {
+  background: var(--accent);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.26);
+}
+#agentTeamArena {
+  margin-top: 8px !important;
+}
+
   </style>
 </head>
 <body>
@@ -2314,7 +2361,7 @@ html[data-theme="dark"] #heroCashPopover {
               </div>
               <div id="leaderboardGrid" class="hero-top3-list"></div>
               <div id="heroWeightLegend" class="text-[9.5px] text-white/70 text-center pt-0.5 leading-tight">
-                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v36</span>
+                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v38</span>
               </div>
             </aside>
           </div>
@@ -2356,6 +2403,11 @@ html[data-theme="dark"] #heroCashPopover {
 
         
         <!-- ================= V30: AGENT TEAM KPIs ARENA (Replaces Charts for Agents) ================= -->
+        <div id="v37ArenaToggleWrap" class="hidden">
+          <button type="button" id="toggleArenaBtn">
+            <span id="toggleArenaBtnText">إخفاء جدول ترتيب الفريق ▲</span>
+          </button>
+        </div>
         <section id="agentTeamArena" class="hidden arena-wrap space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
@@ -4709,7 +4761,7 @@ alter table public.students add column if not exists interest_rank text;`;
           if (I18N[state.lang][k] !== undefined) el.setAttribute('placeholder', t(k));
         });
 
-        const isAdmin = state.profile?.role === 'admin';
+        const isAdmin = isRealAdmin();
         $('navLeadsLabel').textContent = isAdmin ? t('navAllLeads') : t('navMyLeads');
         $('motivationalQuote').textContent = QUOTES[state.lang][QUOTE_INDEX];
         $('headerMonthLabel').textContent = currentMonthKey();
@@ -4762,7 +4814,7 @@ alter table public.students add column if not exists interest_rank text;`;
         if (!profile) { showLogin(`${t('profileMissing')} [UID: ${user.id}]`); return; }
 
         state.profile = profile;
-        const isAdmin = profile.role === 'admin';
+        const isAdmin = (profile.role === 'admin' || profile.role === 'owner');
 
         $('loginView').classList.add('hidden');
         $('appView').classList.remove('hidden');
@@ -4976,7 +5028,7 @@ alter table public.students add column if not exists interest_rank text;`;
           renderLeaderboard();
         } else if (state.view === 'performance') {
           renderDurationQualityView();
-          if (state.profile?.role === 'admin' && !state.agentViewAs) {
+          if (isRealAdmin() && !state.agentViewAs) {
             renderExecTable();
             renderImportLogUI();
           }
@@ -5000,7 +5052,7 @@ alter table public.students add column if not exists interest_rank text;`;
             $('listPageTitle').textContent = t('navPotential');
             $('listPageDesc').textContent = t('pageDescPotential');
           } else {
-            $('listPageTitle').textContent = state.profile?.role === 'admin' ? t('navAllLeads') : t('navMyLeads');
+            $('listPageTitle').textContent = isRealAdmin() ? t('navAllLeads') : t('navMyLeads');
             $('listPageDesc').textContent = t('pageDescLeads');
           }
           renderQuickFilters();
@@ -5052,7 +5104,7 @@ alter table public.students add column if not exists interest_rank text;`;
           return { label, count: subset.length, cov: covPct(subset), icon, color, soft, view, quick };
         };
         const tiles = [
-          mkTile(state.profile?.role === 'admin' ? t('navAllLeads') : t('navMyLeads'), () => true, 'users', 'var(--accent)', 'var(--accent-soft)', 'leads', 'all'),
+          mkTile(isRealAdmin() ? t('navAllLeads') : t('navMyLeads'), () => true, 'users', 'var(--accent)', 'var(--accent-soft)', 'leads', 'all'),
           mkTile('M0 & M1 · Service', x => { const c = getCategory(x); return c === 'M0' || c === 'M1'; }, 'heart-handshake', 'var(--cyan)', 'var(--cyan-soft)', 'leads', 'M0M1'),
           mkTile('M2 · Upgrade', x => getCategory(x) === 'M2', 'trending-up', 'var(--indigo)', 'var(--indigo-soft)', 'leads', 'M2'),
           mkTile('M3+ (>24)', x => getCategory(x) === 'M3+', 'repeat', 'var(--emerald)', 'var(--emerald-soft)', 'leads', 'M3+'),
@@ -5159,7 +5211,7 @@ alter table public.students add column if not exists interest_rank text;`;
         const isDark = state.theme === 'dark';
         const textColor = isDark ? '#b6c2d3' : '#475569';
         const gridColor = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.07)';
-        const isAdmin = state.profile?.role === 'admin';
+        const isAdmin = isRealAdmin();
 
         const catKeys = ['M0', 'M1', 'M2', 'M3+', 'Expiring', 'Expired'];
         const catCounts = { M0: 0, M1: 0, M2: 0, 'M3+': 0, Expiring: 0, Expired: 0 };
@@ -5438,7 +5490,7 @@ alter table public.students add column if not exists interest_rank text;`;
 
         const start = (state.page - 1) * PAGE_SIZE;
         const slice = filtered.slice(start, start + PAGE_SIZE);
-        const isAdmin = state.profile?.role === 'admin';
+        const isAdmin = isRealAdmin();
 
         $('filteredCountLabel').textContent = `${total.toLocaleString()} / ${state.students.length.toLocaleString()}`;
         $('pageInfo').textContent = total ? `${start + 1} – ${Math.min(start + PAGE_SIZE, total)} / ${total}` : '0 / 0';
@@ -6122,7 +6174,7 @@ alter table public.students add column if not exists interest_rank text;`;
 
       function renderDepositsView() {
         const deps = state.deposits || [];
-        const isAdmin = state.profile?.role === 'admin';
+        const isAdmin = isRealAdmin();
         const totalPaid = deps.reduce((a, d) => a + (Number(d.deposit_paid) || 0), 0);
         const totalRem = deps.filter(d => d.status === 'Pending').reduce((a, d) => a + (Number(d.remaining_amount) || 0), 0);
         const pendingCnt = deps.filter(d => d.status === 'Pending').length;
@@ -6323,7 +6375,7 @@ alter table public.students add column if not exists interest_rank text;`;
         if (!studentId) return;
         const { total, paid, rem } = updateDepositPricePreview();
         const stObj = state.students.find(s => String(s.student_id) === studentId);
-        const agentName = state.profile.role === 'admin'
+        const agentName = isRealAdmin()
           ? (stObj?.agent_name || state.profile.agent_name || 'ADMIN')
           : state.profile.agent_name;
 
@@ -6505,12 +6557,13 @@ alter table public.students add column if not exists interest_rank text;`;
       // ================== V3 ENHANCEMENTS ENGINE ==================
       function effectiveAgentScope() {
         if (state.agentViewAs) return state.agentViewAs;
-        if (state.profile?.role !== 'admin') return state.profile?.agent_name || '';
+        if (!isRealAdmin()) return state.profile?.agent_name || '';
         return state.execAgent || '';
       }
 
       function isRealAdmin() {
-        return state.profile?.role === 'admin' && !state.agentViewAs;
+        const r = String(state.profile?.role || '').toLowerCase();
+        return (r === 'owner' || r === 'admin') && !state.agentViewAs;
       }
 
       function getStudentAttempts(s) {
@@ -11105,8 +11158,8 @@ alter table public.students add column if not exists interest_rank text;`;
         const leg = $('heroWeightLegend');
         if (leg) {
           leg.innerHTML = isAr
-            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v36</span>'
-            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v36</span>';
+            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v38</span>'
+            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v38</span>';
         }
         const execOpt0 = $('execSummaryAgentFilter')?.options?.[0];
         if (execOpt0) execOpt0.textContent = isAr ? 'كل الفريق (All Team)' : 'All Team';
@@ -11750,7 +11803,7 @@ alter table public.students add column if not exists interest_rank text;`;
         pop.id = 'heroTodayDurPopover';
         pop.innerHTML = `
           <div class="flex items-center justify-between mb-2 pb-2" style="border-bottom:1px solid var(--border);">
-            <div class="text-xs font-extrabold">📞 مكالمات اليوم (${today})</div>
+            <div class="flex items-center gap-2"><span class="text-xs font-extrabold">📞 مكالمات اليوم (${today})</span><button type="button" id="popGoDurBtn" class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition">✎ تعديل المدة</button></div>
             <button type="button" id="closeTodayDurPop" class="text-xs font-bold px-2 py-0.5 rounded-lg" style="background:rgba(148,163,184,0.2);">✕</button>
           </div>
           <table class="w-full text-[11px]">
@@ -11769,6 +11822,7 @@ alter table public.students add column if not exists interest_rank text;`;
         pop.style.top = Math.min(window.innerHeight - pop.offsetHeight - 16, rect.bottom + 8) + 'px';
         pop.style.left = Math.max(12, Math.min(window.innerWidth - pop.offsetWidth - 12, rect.left)) + 'px';
         $('closeTodayDurPop')?.addEventListener('click', () => pop.remove());
+        $('popGoDurBtn')?.addEventListener('click', () => { pop.remove(); navigateTo('performance'); });
         setTimeout(() => {
           const onDoc = ev => {
             if (!pop.contains(ev.target) && !anchorEl.contains(ev.target)) { pop.remove(); document.removeEventListener('click', onDoc); }
@@ -11974,7 +12028,7 @@ alter table public.students add column if not exists interest_rank text;`;
         pop.id = 'heroCashPopover';
         pop.innerHTML = `
           <div class="flex items-center justify-between mb-2 pb-2" style="border-bottom:1px solid var(--border);">
-            <div class="text-xs font-extrabold">💰 تفاصيل تحقيق الكاش للفريق</div>
+            <div class="flex items-center gap-2"><span class="text-xs font-extrabold">💰 تفاصيل تحقيق الكاش</span><button type="button" id="popGoCashBtn" class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition">✎ تعديل الكاش</button></div>
             <button type="button" id="closeHeroCashPop" class="text-xs font-bold px-2 py-0.5 rounded-lg" style="background:rgba(148,163,184,0.2);">✕</button>
           </div>
           <table class="w-full text-[11px]">
@@ -11994,6 +12048,14 @@ alter table public.students add column if not exists interest_rank text;`;
         pop.style.top = Math.min(window.innerHeight - pop.offsetHeight - 16, rect.bottom + 8) + 'px';
         pop.style.left = Math.max(12, Math.min(window.innerWidth - pop.offsetWidth - 12, rect.left)) + 'px';
         $('closeHeroCashPop')?.addEventListener('click', () => pop.remove());
+        $('popGoCashBtn')?.addEventListener('click', () => {
+          pop.remove();
+          if (state.view !== 'home') navigateTo('home');
+          setTimeout(() => {
+            const cashCard = [...document.querySelectorAll('.ring-card')].find(c => /cash|الكاش/i.test(c.textContent || ''));
+            if (cashCard) { cashCard.click(); cashCard.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+          }, 120);
+        });
         setTimeout(() => {
           const onDoc = ev => {
             if (!pop.contains(ev.target) && !anchorEl.contains(ev.target)) { pop.remove(); document.removeEventListener('click', onDoc); }
@@ -12006,6 +12068,54 @@ alter table public.students add column if not exists interest_rank text;`;
         const col = e.target.closest('.hero-dual-col[data-v36-cash-col="1"].hero-dur-clickable');
         if (col) { e.stopPropagation(); openHeroCashPopover(col); }
       });
+
+
+      // ================== V37: ARENA SHOW/HIDE TOGGLE & DEFAULT INLINE CHARTS OPEN ==================
+      state.arenaOpen = safeStorage.get('crm_arena_open') !== '0'; // default OPEN
+      if (safeStorage.get('crm_focus_chart_open') === null) {
+        state.focusChartOpen = true;
+        safeStorage.set('crm_focus_chart_open', 'true');
+      }
+
+      function applyV37ArenaVisibility() {
+        const isHome = state.view === 'home';
+        const wrap = $('v37ArenaToggleWrap');
+        const arena = $('agentTeamArena');
+        const lbl = $('toggleArenaBtnText');
+        const isAr = state.lang === 'ar';
+        if (wrap) wrap.classList.toggle('hidden', !isHome);
+        if (arena) arena.classList.toggle('hidden', !isHome || !state.arenaOpen);
+        if (lbl) {
+          lbl.textContent = state.arenaOpen
+            ? (isAr ? 'إخفاء جدول ترتيب الفريق ▲' : 'Hide Team Ranking Table ▲')
+            : (isAr ? 'إظهار جدول ترتيب الفريق ▼' : 'Show Team Ranking Table ▼');
+        }
+      }
+
+      $('toggleArenaBtn')?.addEventListener('click', () => {
+        state.arenaOpen = !state.arenaOpen;
+        safeStorage.set('crm_arena_open', state.arenaOpen ? '1' : '0');
+        applyV37ArenaVisibility();
+        if (state.arenaOpen) renderAgentTeamArena();
+      });
+
+      const _v37RenderAll = renderAll;
+      renderAll = function() {
+        _v37RenderAll();
+        applyV37ArenaVisibility();
+      };
+
+
+      // V38 Safety: Re-verify Owner sees all Admin edit/paste buttons on every render
+      const _v38RenderAll = renderAll;
+      renderAll = function() {
+        _v38RenderAll();
+        if (isRealAdmin()) {
+          $('openImportBtn')?.classList.remove('hidden');
+          $('execAgentFilter')?.classList.remove('hidden');
+          document.querySelectorAll('#performanceSection .admin-only, #performanceSection [data-admin-only], #openDurPasteBtn, #pasteDurationBtn').forEach(el => el.classList.remove('hidden'));
+        }
+      };
 
       applyTheme();
       applyLang();
