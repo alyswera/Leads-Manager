@@ -1283,6 +1283,222 @@ html[data-theme="dark"] .exec-chart-card {
   border-color: rgba(255, 255, 255, 0.10);
 }
 
+  
+/* ==================== V30: COMPACT HERO, NO-SCROLLBAR NAV, RICH GLASS CARDS & TEAM ARENA ==================== */
+/* Eliminate Top Navbar horizontal scrollbar cleanly */
+header nav.overflow-x-auto {
+  overflow-x: visible !important;
+  flex-wrap: nowrap !important;
+  scrollbar-width: none !important;
+  gap: 3px !important;
+}
+header nav.overflow-x-auto::-webkit-scrollbar {
+  display: none !important;
+  height: 0 !important;
+}
+header nav .nav-item {
+  padding: 5px 8px !important;
+  font-size: 12px !important;
+  gap: 4px !important;
+}
+header nav .nav-item .badge {
+  font-size: 10px !important;
+  padding: 1px 6px !important;
+}
+@media (max-width: 1280px) {
+  header nav.overflow-x-auto {
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+  }
+}
+
+/* Ultra-Compact Blue Hero Banner — zero empty gap! */
+.hero-banner-v18 {
+  padding: 14px 18px !important;
+  border-radius: 22px !important;
+}
+.hero-layout-v28 {
+  gap: 14px !important;
+  align-items: center !important;
+}
+@media (min-width: 1024px) {
+  .hero-layout-v28 {
+    grid-template-columns: minmax(0, 1fr) 292px !important;
+  }
+}
+.hero-main-v28 {
+  gap: 10px !important;
+}
+.hero-controls-v28 {
+  padding-top: 8px !important;
+  gap: 6px !important;
+}
+/* Compact horizontal-pill vertical stack for Top 3 Agents inside left sidebar */
+.hero-top3-sidebar {
+  padding: 9px 10px !important;
+  gap: 5px !important;
+  border-radius: 16px !important;
+}
+.hero-top3-header {
+  padding-bottom: 4px !important;
+}
+.hero-top3-list {
+  gap: 5px !important;
+}
+.top3-v-card {
+  padding: 5px 9px !important;
+  border-radius: 10px !important;
+  gap: 3px !important;
+}
+.top3-v-bar-track {
+  height: 3.5px !important;
+}
+
+/* Rich Layered Glass Card Design (not plain!) */
+.ring-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, rgba(255,255,255,0.88), rgba(241,245,249,0.72)) !important;
+  border: 1px solid rgba(255,255,255,0.85) !important;
+  box-shadow: 0 10px 28px rgba(15,23,42,0.06), inset 0 1px 0 rgba(255,255,255,0.95) !important;
+}
+.ring-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.45) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.65s ease;
+  pointer-events: none;
+}
+.ring-card:hover::before {
+  transform: translateX(120%);
+}
+html[data-theme="dark"] .ring-card {
+  background: linear-gradient(145deg, rgba(30,41,59,0.78), rgba(15,23,42,0.68)) !important;
+  border-color: rgba(255,255,255,0.12) !important;
+}
+html[data-theme="dark"] .ring-card::before {
+  background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.08) 50%, transparent 70%);
+}
+
+/* Distinct Glass Tints for Focus Metric Tiles */
+.focus-card-v30 {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease !important;
+}
+.focus-card-v30:hover {
+  transform: translateY(-3px) scale(1.015) !important;
+  box-shadow: 0 14px 28px rgba(37,99,235,0.14) !important;
+}
+
+/* Interactive Ripple Effect */
+.v30-ripple {
+  position: relative;
+  overflow: hidden;
+}
+.v30-ripple-ink {
+  position: absolute;
+  border-radius: 50%;
+  transform: scale(0);
+  animation: v30RippleAnim 0.55s ease-out;
+  background: rgba(255,255,255,0.42);
+  pointer-events: none;
+}
+@keyframes v30RippleAnim {
+  to { transform: scale(4); opacity: 0; }
+}
+
+/* Agent Home: Team KPIs Arena Podium & Ranking Table */
+@keyframes v30Float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes v30CrownGlow {
+  0%, 100% { filter: drop-shadow(0 0 6px rgba(251,191,36,0.55)); }
+  50% { filter: drop-shadow(0 0 14px rgba(251,191,36,0.95)); }
+}
+.arena-wrap {
+  border-radius: 24px;
+  padding: 20px;
+  background: linear-gradient(145deg, rgba(255,255,255,0.82), rgba(238,242,255,0.72));
+  border: 1px solid rgba(255,255,255,0.85);
+  box-shadow: 0 16px 42px rgba(15,23,42,0.08), inset 0 1px 0 rgba(255,255,255,0.9);
+  backdrop-filter: blur(22px) saturate(180%);
+  animation: v28FadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+html[data-theme="dark"] .arena-wrap {
+  background: linear-gradient(145deg, rgba(15,23,42,0.78), rgba(30,27,75,0.55));
+  border-color: rgba(255,255,255,0.12);
+}
+.arena-podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+@media (max-width: 640px) {
+  .arena-podium { grid-template-columns: 1fr; align-items: stretch; }
+}
+.podium-step {
+  border-radius: 18px;
+  padding: 14px 12px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.65);
+  backdrop-filter: blur(14px);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+}
+.podium-step:hover { transform: translateY(-6px) scale(1.02); }
+.podium-1 {
+  background: linear-gradient(160deg, rgba(254,240,138,0.55), rgba(251,191,36,0.22));
+  border-color: rgba(245,158,11,0.55);
+  box-shadow: 0 14px 32px rgba(245,158,11,0.22);
+  padding-top: 18px;
+  padding-bottom: 18px;
+}
+.podium-1 .podium-medal { animation: v30Float 2.8s ease-in-out infinite, v30CrownGlow 2.4s ease-in-out infinite; }
+.podium-2 {
+  background: linear-gradient(160deg, rgba(226,232,240,0.65), rgba(148,163,184,0.22));
+  border-color: rgba(148,163,184,0.5);
+  box-shadow: 0 10px 24px rgba(100,116,139,0.16);
+}
+.podium-3 {
+  background: linear-gradient(160deg, rgba(254,215,170,0.62), rgba(249,115,22,0.18));
+  border-color: rgba(234,88,12,0.42);
+  box-shadow: 0 10px 24px rgba(234,88,12,0.14);
+}
+html[data-theme="dark"] .podium-1 { background: linear-gradient(160deg, rgba(245,158,11,0.30), rgba(120,53,15,0.22)); }
+html[data-theme="dark"] .podium-2 { background: linear-gradient(160deg, rgba(148,163,184,0.26), rgba(30,41,59,0.38)); }
+html[data-theme="dark"] .podium-3 { background: linear-gradient(160deg, rgba(234,88,12,0.26), rgba(67,20,7,0.26)); }
+.arena-my-row {
+  background: linear-gradient(90deg, rgba(37,99,235,0.16), rgba(79,70,229,0.10)) !important;
+  box-shadow: inset 3px 0 0 #2563eb;
+}
+html[data-theme="dark"] .arena-my-row {
+  background: linear-gradient(90deg, rgba(59,130,246,0.24), rgba(99,102,241,0.14)) !important;
+  box-shadow: inset 3px 0 0 #60a5fa;
+}
+.arena-score-bar {
+  width: 72px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(148,163,184,0.24);
+  overflow: hidden;
+  display: inline-block;
+  vertical-align: middle;
+}
+.arena-score-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2563eb, #06b6d4, #10b981);
+  background-size: 200% 100%;
+  animation: v28Shimmer 3.2s linear infinite;
+  transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
   </style>
 </head>
 <body>
@@ -1363,10 +1579,6 @@ html[data-theme="dark"] .exec-chart-card {
             <button type="button" data-nav="home" id="navHome" class="nav-item active px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
               <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
               <span data-i18n="navHome">الرئيسية</span>
-            </button>
-            <button type="button" data-nav="execSummary" id="navExecSummary" class="nav-item hidden px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5" style="background: linear-gradient(135deg, rgba(79,70,229,0.12), rgba(37,99,235,0.12)); color: var(--accent);">
-              <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
-              <span data-i18n="navExecSummary">الملخص التنفيذي</span>
             </button>
             <button type="button" data-nav="leads" id="navLeads" class="nav-item px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
               <i data-lucide="users" class="w-4 h-4"></i>
@@ -1515,7 +1727,7 @@ html[data-theme="dark"] .exec-chart-card {
               </div>
               <div id="leaderboardGrid" class="hero-top3-list"></div>
               <div class="text-[9.5px] text-white/65 text-center pt-0.5 leading-tight">
-                Cash 30% · CC 25% · FT 25% · EC 20% <span style="opacity:.55;">· v29</span>
+                Cash 30% · CC 25% · FT 25% · EC 20% <span style="opacity:.55;">· v30</span>
               </div>
             </aside>
           </div>
@@ -1554,6 +1766,42 @@ html[data-theme="dark"] .exec-chart-card {
           <button type="button" data-nav="leads" class="btn-primary rounded-xl px-4 py-2 text-xs font-bold flex items-center gap-1.5 shadow-sm" data-i18n="openLeadsFull">فتح صفحة الطلاب ←</button>
         </div>
         <div id="hubCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+
+        
+        <!-- ================= V30: AGENT TEAM KPIs ARENA (Replaces Charts for Agents) ================= -->
+        <section id="agentTeamArena" class="hidden arena-wrap space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-md" style="background: linear-gradient(135deg, #f59e0b, #ef4444);">
+                <i data-lucide="trophy" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="text-base font-extrabold leading-tight">ترتيب التيم وأرقام KPIs</h3>
+                <p class="text-[11px]" style="color:var(--text-muted);">منافسة مباشرة · Cash 30% · CC 25% · FT 25% · EC 20%</p>
+              </div>
+            </div>
+            <div id="arenaMyBadge" class="text-xs font-extrabold px-3 py-1.5 rounded-xl" style="background: linear-gradient(135deg, rgba(37,99,235,0.14), rgba(16,185,129,0.14)); color:var(--accent); border:1px solid rgba(37,99,235,0.22);"></div>
+          </div>
+          <div id="arenaPodium" class="arena-podium"></div>
+          <div class="overflow-x-auto rounded-2xl" style="border:1px solid var(--border); background:var(--surface);">
+            <table class="w-full text-xs">
+              <thead>
+                <tr style="background:rgba(37,99,235,0.06);">
+                  <th class="py-2.5 px-2 text-center">#</th>
+                  <th class="py-2.5 px-3 text-right">الموظف</th>
+                  <th class="py-2.5 px-2 text-center">الكاش المحقق / التارجت</th>
+                  <th class="py-2.5 px-2 text-center">Cash %</th>
+                  <th class="py-2.5 px-2 text-center">Upgrade %</th>
+                  <th class="py-2.5 px-2 text-center">CC %</th>
+                  <th class="py-2.5 px-2 text-center">FT %</th>
+                  <th class="py-2.5 px-2 text-center">EC %</th>
+                  <th class="py-2.5 px-3 text-center">التقييم الكلي</th>
+                </tr>
+              </thead>
+              <tbody id="arenaTableBody"></tbody>
+            </table>
+          </div>
+        </section>
 
         <div id="homeChartsToggleBar" class="flex items-center justify-between pt-3" style="border-top: 1px solid var(--border);">
           <span class="text-xs font-semibold" style="color:var(--text-muted);" data-i18n="homeChartsLabel">الرسوم البيانية المختصرة لتفاصيل الطلاب</span>
@@ -9703,6 +9951,400 @@ alter table public.students add column if not exists interest_rank text;`;
       $('execRefreshChartsBtn')?.addEventListener('click', () => {
         renderExecutiveSummary();
         showToast('تم تحديث الرسوم التنفيذية ✓');
+      });
+
+
+      // ================== V30: FULL-TEAM CLOUD SNAPSHOT, AGENT TEAM ARENA, EXEC DATA LABELS & RIPPLE ==================
+      state.teamSnapshot = safeStorage.getJson('crm_team_ranking_snapshot', []);
+
+      function buildFullTeamRankingLocal() {
+        const agents = [...new Set([...(state.registeredAgents || []), ...state.students.map(s => s.agent_name).filter(Boolean), ...(state.cashRows || []).map(r => r.agent_name).filter(Boolean)])];
+        const cashMap = new Map((state.cashRows || []).map(r => [r.agent_name, r]));
+        return agents.map(a => {
+          const r = computeWeightedScore(a);
+          const c = cashMap.get(a) || { target: 0, achieved: 0, upgrade_rate: 0 };
+          return {
+            agent_name: r.agent,
+            cash_achieved: Number(c.achieved || 0),
+            cash_target: Number(c.target || 0),
+            cash_pct: r.cashPct,
+            upgrade_rate: Number(c.upgrade_rate || 0),
+            cc_pct: r.ccPct,
+            ft_pct: r.ftPct,
+            ec_pct: r.ecPct,
+            paid_count: r.paid || 0,
+            total_score: r.totalScore,
+            updated_at: new Date().toISOString()
+          };
+        }).sort((a, b) => b.total_score - a.total_score);
+      }
+
+      // Sync full team snapshot (incl. Cash Achieved/Target) to app_settings so EVERY agent sees full team!
+      const _v30OrigSyncLb = syncLeaderboardToCloud;
+      syncLeaderboardToCloud = async function() {
+        if (!isRealAdmin()) return;
+        const snapshot = buildFullTeamRankingLocal();
+        if (!snapshot.length) return;
+        state.teamSnapshot = snapshot;
+        safeStorage.set('crm_team_ranking_snapshot', JSON.stringify(snapshot));
+        if (typeof sbUpsertSetting === 'function') {
+          await sbUpsertSetting('team_ranking_snapshot', snapshot);
+        }
+        try { await _v30OrigSyncLb(); } catch (e) {}
+      };
+
+      // Fetch snapshot from app_settings directly (works for ALL authenticated users, no extra SQL needed!)
+      async function loadTeamRankingSnapshot() {
+        try {
+          const { data, error } = await sb.from('app_settings').select('value').eq('key', 'team_ranking_snapshot').maybeSingle();
+          if (!error && Array.isArray(data?.value) && data.value.length) {
+            state.teamSnapshot = data.value;
+            safeStorage.set('crm_team_ranking_snapshot', JSON.stringify(data.value));
+            return data.value;
+          }
+        } catch (e) {}
+        return state.teamSnapshot || [];
+      }
+
+      function getUnifiedTeamRanking() {
+        // Admin computes live and keeps fresh snapshot synced
+        if (isRealAdmin()) {
+          const live = buildFullTeamRankingLocal();
+          if (live.length > 0) return live;
+        }
+        // Agents read full team snapshot from cloud (never limited to 1 agent by RLS!)
+        if (Array.isArray(state.teamSnapshot) && state.teamSnapshot.length >= 2) {
+          return [...state.teamSnapshot].sort((a, b) => Number(b.total_score || 0) - Number(a.total_score || 0));
+        }
+        if (Array.isArray(state.cloudLeaderboard) && state.cloudLeaderboard.length >= 2) {
+          return state.cloudLeaderboard.map(r => ({
+            agent_name: r.agent_name,
+            cash_achieved: Number(r.cash_achieved || 0),
+            cash_target: Number(r.cash_target || 0),
+            cash_pct: Number(r.cash_pct || 0),
+            upgrade_rate: Number(r.upgrade_rate || 0),
+            cc_pct: Number(r.cc_pct || 0),
+            ft_pct: Number(r.ft_pct || 0),
+            ec_pct: Number(r.ec_pct || 0),
+            paid_count: Number(r.paid_count || 0),
+            total_score: Number(r.total_score || 0)
+          })).sort((a, b) => b.total_score - a.total_score);
+        }
+        return buildFullTeamRankingLocal();
+      }
+
+      // Hook snapshot fetch into loadSharedCloudData
+      const _v30LoadShared = loadSharedCloudData;
+      if (typeof _v30LoadShared === 'function') {
+        loadSharedCloudData = async function() {
+          await _v30LoadShared();
+          await loadTeamRankingSnapshot();
+          if (isRealAdmin()) syncLeaderboardToCloud();
+        };
+      }
+
+      // Compact Hero Top 3 Sidebar (NO tall gap, works for Admin & ALL Agents!)
+      renderLeaderboard = function() {
+        const ranked = getUnifiedTeamRanking();
+        const top3 = ranked.slice(0, 3);
+        const medals = ['🥇', '🥈', '🥉'];
+        const maxScore = Math.max(100, ...(top3.map(r => Number(r.total_score || 0))));
+        const grid = $('leaderboardGrid');
+        if (!grid) return;
+        grid.innerHTML = top3.length ? top3.map((r, i) => {
+          const cleanName = escapeHtml(String(r.agent_name || '').replace(/^EGSS-|^EGCC-/i, ''));
+          const sc = Number(r.total_score || 0);
+          const barW = Math.max(10, Math.min(100, Math.round((sc / maxScore) * 100)));
+          return `
+            <div class="top3-v-card" title="Cash ${r.cash_pct || 0}% · CC ${r.cc_pct || 0}% · FT ${r.ft_pct || 0}% · EC ${r.ec_pct || 0}%">
+              <div class="flex items-center justify-between gap-2 leading-tight">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="text-xs leading-none">${medals[i]}</span>
+                  <span class="text-[11px] font-extrabold text-white truncate">${cleanName}</span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span class="text-[9.5px] text-white/75 tabular hidden sm:inline">Cash ${r.cash_pct || 0}%</span>
+                  <span class="text-[10.5px] font-black tabular px-1.5 py-0.5 rounded-md" style="background:rgba(255,255,255,0.22); color:#fef08a;">${sc}</span>
+                </div>
+              </div>
+              <div class="top3-v-bar-track"><div class="top3-v-bar-fill" style="width:${barW}%;"></div></div>
+            </div>
+          `;
+        }).join('') : `<div class="text-[11px] text-white/70 text-center py-2">لا توجد بيانات بعد</div>`;
+      };
+
+      // Render Agent Home: Team KPIs Arena (Podium + Full Table incl. Cash Achieved/Target)
+      function renderAgentTeamArena() {
+        const sec = $('agentTeamArena');
+        if (!sec) return;
+        const ranked = getUnifiedTeamRanking();
+        const me = state.agentViewAs || state.profile?.agent_name || '';
+        const myIdx = ranked.findIndex(r => r.agent_name === me);
+        const myBadge = $('arenaMyBadge');
+        if (myBadge) {
+          if (myIdx >= 0) {
+            const gap = myIdx > 0 ? Math.max(0, Number(ranked[myIdx - 1].total_score || 0) - Number(ranked[myIdx].total_score || 0)) : 0;
+            myBadge.textContent = myIdx === 0
+              ? '👑 أنت في المركز #1 — بطل التيم!'
+              : `ترتيبك: #${myIdx + 1} من ${ranked.length} · باقي ${gap} نقطة للمركز #${myIdx}`;
+          } else {
+            myBadge.textContent = `إجمالي التيم: ${ranked.length} إيجنت`;
+          }
+        }
+
+        // Visual Podium (#2 | #1 | #3)
+        const podiumOrder = [ranked[1], ranked[0], ranked[2]].filter(Boolean);
+        const podiumEl = $('arenaPodium');
+        if (podiumEl) {
+          podiumEl.innerHTML = podiumOrder.map(r => {
+            const rankNum = ranked.indexOf(r) + 1;
+            const medal = rankNum === 1 ? '👑' : (rankNum === 2 ? '🥈' : '🥉');
+            const name = escapeHtml(String(r.agent_name || '').replace(/^EGSS-|^EGCC-/i, ''));
+            const isMe = r.agent_name === me;
+            return `
+              <div class="podium-step podium-${rankNum} ${isMe ? 'ring-2 ring-blue-500' : ''}">
+                <div class="podium-medal text-2xl mb-1">${medal}</div>
+                <div class="text-[11px] font-bold opacity-75">المركز #${rankNum}${isMe ? ' (أنت)' : ''}</div>
+                <div class="text-sm font-extrabold truncate mt-0.5">${name}</div>
+                <div class="text-xl font-black tabular mt-1">${Number(r.total_score || 0)} <span class="text-[10px] font-semibold opacity-70">pt</span></div>
+                <div class="text-[10.5px] font-bold tabular mt-1 opacity-85">
+                  Cash ${r.cash_pct || 0}% · CC ${r.cc_pct || 0}% · FT ${r.ft_pct || 0}%
+                </div>
+                <div class="text-[10px] tabular opacity-75 mt-0.5">
+                  ${Number(r.cash_achieved || 0).toLocaleString()} / ${Number(r.cash_target || 0).toLocaleString()}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const tbody = $('arenaTableBody');
+        if (tbody) {
+          const maxScore = Math.max(100, ...(ranked.map(r => Number(r.total_score || 0))));
+          tbody.innerHTML = ranked.map((r, i) => {
+            const isMe = r.agent_name === me;
+            const name = escapeHtml(String(r.agent_name || '').replace(/^EGSS-|^EGCC-/i, ''));
+            const sc = Number(r.total_score || 0);
+            const barW = Math.max(6, Math.min(100, Math.round((sc / maxScore) * 100)));
+            const rankBadge = i === 0 ? '🥇 1' : (i === 1 ? '🥈 2' : (i === 2 ? '🥉 3' : `#${i + 1}`));
+            return `
+              <tr class="border-t transition hover:bg-blue-500/5 ${isMe ? 'arena-my-row font-bold' : ''}" style="border-color:var(--border);">
+                <td class="py-2.5 px-2 text-center font-black tabular">${rankBadge}</td>
+                <td class="py-2.5 px-3 text-right">${name}${isMe ? ' <span class="badge badge-blue text-[9.5px] mr-1">أنت</span>' : ''}</td>
+                <td class="py-2.5 px-2 text-center tabular">${Number(r.cash_achieved || 0).toLocaleString()} / ${Number(r.cash_target || 0).toLocaleString()}</td>
+                <td class="py-2.5 px-2 text-center tabular font-bold ${Number(r.cash_pct) >= 100 ? 'text-emerald-600' : (Number(r.cash_pct) >= 60 ? 'text-blue-600' : 'text-amber-600')}">${Number(r.cash_pct || 0)}%</td>
+                <td class="py-2.5 px-2 text-center tabular">${Number(r.upgrade_rate || 0)}%</td>
+                <td class="py-2.5 px-2 text-center tabular ${Number(r.cc_pct) >= 65 ? 'text-emerald-600 font-bold' : ''}">${Number(r.cc_pct || 0)}%</td>
+                <td class="py-2.5 px-2 text-center tabular ${Number(r.ft_pct) >= 80 ? 'text-emerald-600 font-bold' : ''}">${Number(r.ft_pct || 0)}%</td>
+                <td class="py-2.5 px-2 text-center tabular ${Number(r.ec_pct) >= 40 ? 'text-emerald-600 font-bold' : ''}">${Number(r.ec_pct || 0)}%</td>
+                <td class="py-2.5 px-3 text-center tabular whitespace-nowrap">
+                  <span class="arena-score-bar"><span class="arena-score-fill" style="width:${barW}%;"></span></span>
+                  <span class="font-black mr-1.5">${sc}</span>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+
+      // Data Labels Plugin for ALL Executive Summary Charts!
+      function v30DataLabelPlugin(suffix = '') {
+        return {
+          id: 'v30DataLabels',
+          afterDatasetsDraw(chart) {
+            const { ctx } = chart;
+            const isDark = state.theme === 'dark';
+            const isHoriz = chart.options?.indexAxis === 'y';
+            const isPie = chart.config.type === 'doughnut' || chart.config.type === 'pie';
+            ctx.save();
+            ctx.font = 'bold 10.5px system-ui, -apple-system, sans-serif';
+            ctx.fillStyle = isDark ? '#f1f5f9' : '#0f172a';
+            chart.data.datasets.forEach((ds, dsIdx) => {
+              const meta = chart.getDatasetMeta(dsIdx);
+              if (meta.hidden) return;
+              meta.data.forEach((el, idx) => {
+                const raw = Number(ds.data[idx] || 0);
+                if (raw === 0 && isPie) return;
+                const txt = raw >= 1000 && !suffix ? raw.toLocaleString() : `${raw}${suffix}`;
+                if (isPie) {
+                  const pos = el.tooltipPosition();
+                  ctx.textAlign = 'center';
+                  ctx.textBaseline = 'middle';
+                  ctx.fillStyle = '#ffffff';
+                  ctx.fillText(txt, pos.x, pos.y);
+                } else if (isHoriz) {
+                  ctx.textAlign = 'left';
+                  ctx.textBaseline = 'middle';
+                  ctx.fillStyle = isDark ? '#f1f5f9' : '#0f172a';
+                  ctx.fillText(txt, el.x + 6, el.y);
+                } else {
+                  ctx.textAlign = 'center';
+                  ctx.textBaseline = 'bottom';
+                  ctx.fillStyle = isDark ? '#f1f5f9' : '#0f172a';
+                  ctx.fillText(txt, el.x, el.y - 4);
+                }
+              });
+            });
+            ctx.restore();
+          }
+        };
+      }
+
+      // Override renderExecutiveSummary to attach data labels on ALL 8 charts!
+      renderExecutiveSummary = function() {
+        if (!isRealAdmin()) return;
+        const isDark = state.theme === 'dark';
+        const axisColor = isDark ? '#94a3b8' : '#475569';
+        const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.06)';
+        const agents = [...new Set([...(state.registeredAgents || []), ...state.students.map(s => s.agent_name).filter(Boolean)])].sort();
+        const shortNames = agents.map(a => a.replace(/^EGSS-|^EGCC-/i, ''));
+
+        const cashSummary = typeof computeCashSummary === 'function' ? computeCashSummary() : { rows: [], totalTarget: 0, totalAchieved: 0, totalPct: 0 };
+        const thr = getCurrentCcThreshold();
+        const ccTotalPct = state.ccRows.length ? Math.round((state.ccRows.filter(r => Number(r.end_classes_num) >= thr).length / state.ccRows.length) * 100) : 0;
+        const ftTotalPct = state.ftRows.length ? Math.round((state.ftRows.filter(r => Number(r.is_fixed) === 1).length / state.ftRows.length) * 100) : 0;
+        const ecTotalPct = state.ecRows.length ? Math.round((state.ecRows.filter(r => Number(r.completed_classes) >= 1).length / state.ecRows.length) * 100) : 0;
+        const totalDurMtd = (state.durationMtdRows || []).reduce((a, r) => a + Number(r.duration_minutes || 0), 0);
+        const totalPaid = state.students.filter(s => s.crm_status === 'Paid').length;
+
+        const strip = $('execKpiStrip');
+        if (strip) {
+          strip.innerHTML = `
+            <div class="exec-kpi-card"><div class="text-[11px] font-semibold" style="color:var(--text-muted);">تحقيق الكاش</div><div class="text-xl font-black text-emerald-600 tabular mt-0.5">${cashSummary.totalPct}%</div><div class="text-[10px] tabular" style="color:var(--text-muted);">${cashSummary.totalAchieved.toLocaleString()} / ${cashSummary.totalTarget.toLocaleString()}</div></div>
+            <div class="exec-kpi-card"><div class="text-[11px] font-semibold" style="color:var(--text-muted);">Class Consumption</div><div class="text-xl font-black text-blue-600 tabular mt-0.5">${ccTotalPct}%</div><div class="text-[10px]" style="color:var(--text-muted);">تارجت 65%</div></div>
+            <div class="exec-kpi-card"><div class="text-[11px] font-semibold" style="color:var(--text-muted);">Fixed Teacher</div><div class="text-xl font-black text-indigo-600 tabular mt-0.5">${ftTotalPct}%</div><div class="text-[10px]" style="color:var(--text-muted);">تارجت 80%</div></div>
+            <div class="exec-kpi-card"><div class="text-[11px] font-semibold" style="color:var(--text-muted);">English Club</div><div class="text-xl font-black text-rose-500 tabular mt-0.5">${ecTotalPct}%</div><div class="text-[10px]" style="color:var(--text-muted);">تارجت 40%</div></div>
+            <div class="exec-kpi-card"><div class="text-[11px] font-semibold" style="color:var(--text-muted);">مدة المكالمات MTD</div><div class="text-xl font-black text-amber-500 tabular mt-0.5">${Math.round(totalDurMtd).toLocaleString()}m</div><div class="text-[10px]" style="color:var(--text-muted);">هدف 150m/يوم</div></div>
+            <div class="exec-kpi-card"><div class="text-[11px] font-semibold" style="color:var(--text-muted);">حالات Paid</div><div class="text-xl font-black text-teal-600 tabular mt-0.5">${totalPaid}</div><div class="text-[10px]" style="color:var(--text-muted);">من ${state.students.length} طالب</div></div>
+          `;
+        }
+
+        if (typeof Chart === 'undefined') return;
+        const cashMap = new Map((state.cashRows || []).map(r => [r.agent_name, r]));
+        const cashAchieved = agents.map(a => Number(cashMap.get(a)?.achieved || 0));
+        const cashTarget = agents.map(a => Number(cashMap.get(a)?.target || 0));
+        const cashPctArr = agents.map(a => getAgentCashPct(a));
+        const upgArr = agents.map(a => Number(cashMap.get(a)?.upgrade_rate || 0));
+
+        destroyExecChart('cash');
+        execCharts.cash = new Chart($('execCashChart'), {
+          type: 'bar',
+          plugins: [v30DataLabelPlugin('')],
+          data: { labels: shortNames, datasets: [{ label: 'الكاش المحقق', data: cashAchieved, backgroundColor: '#10b981', borderRadius: 7, maxBarThickness: 28 }, { label: 'التارجت', data: cashTarget, backgroundColor: isDark ? 'rgba(148,163,184,0.35)' : 'rgba(100,116,139,0.28)', borderRadius: 7, maxBarThickness: 28 }] },
+          options: { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 20 } }, plugins: { legend: { labels: { color: axisColor, font: { size: 11 } } } }, scales: { y: { beginAtZero: true, ticks: { color: axisColor }, grid: { color: gridColor } }, x: { ticks: { color: axisColor, font: { weight: '600' } }, grid: { display: false } } } }
+        });
+
+        destroyExecChart('upg');
+        execCharts.upg = new Chart($('execUpgradeChart'), {
+          type: 'bar',
+          plugins: [v30DataLabelPlugin('%')],
+          data: { labels: shortNames, datasets: [{ label: 'Cash %', data: cashPctArr, backgroundColor: '#2563eb', borderRadius: 7, maxBarThickness: 24 }, { label: 'Upgrade %', data: upgArr, backgroundColor: '#8b5cf6', borderRadius: 7, maxBarThickness: 24 }] },
+          options: { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 20 } }, plugins: { legend: { labels: { color: axisColor, font: { size: 11 } } } }, scales: { y: { beginAtZero: true, ticks: { color: axisColor, callback: v => v + '%' }, grid: { color: gridColor } }, x: { ticks: { color: axisColor, font: { weight: '600' } }, grid: { display: false } } } }
+        });
+
+        const ccArr = agents.map(a => { const rows = state.ccRows.filter(r => r.agent_name === a); return rows.length ? Math.round((rows.filter(r => Number(r.end_classes_num) >= thr).length / rows.length) * 100) : 0; });
+        destroyExecChart('cc');
+        execCharts.cc = new Chart($('execCcChart'), {
+          type: 'bar',
+          plugins: [v30DataLabelPlugin('%')],
+          data: { labels: shortNames, datasets: [{ label: 'CC %', data: ccArr, backgroundColor: ccArr.map(v => v >= 65 ? '#10b981' : '#f59e0b'), borderRadius: 7, maxBarThickness: 32 }] },
+          options: { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 20 } }, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 115, ticks: { color: axisColor, callback: v => v + '%' }, grid: { color: gridColor } }, x: { ticks: { color: axisColor, font: { weight: '600' } }, grid: { display: false } } } }
+        });
+
+        const ftArr = agents.map(a => { const rows = state.ftRows.filter(r => r.agent_name === a); return rows.length ? Math.round((rows.filter(r => Number(r.is_fixed) === 1).length / rows.length) * 100) : 0; });
+        destroyExecChart('ft');
+        execCharts.ft = new Chart($('execFtChart'), {
+          type: 'bar',
+          plugins: [v30DataLabelPlugin('%')],
+          data: { labels: shortNames, datasets: [{ label: 'FT %', data: ftArr, backgroundColor: ftArr.map(v => v >= 80 ? '#4f46e5' : '#fb7185'), borderRadius: 7, maxBarThickness: 32 }] },
+          options: { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 20 } }, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 115, ticks: { color: axisColor, callback: v => v + '%' }, grid: { color: gridColor } }, x: { ticks: { color: axisColor, font: { weight: '600' } }, grid: { display: false } } } }
+        });
+
+        const durMap = new Map((state.durationMtdRows || []).map(r => [r.agent_name, Number(r.duration_minutes || 0)]));
+        const durArr = agents.map(a => Math.round(durMap.get(a) || 0));
+        destroyExecChart('dur');
+        execCharts.dur = new Chart($('execDurChart'), {
+          type: 'bar',
+          plugins: [v30DataLabelPlugin('m')],
+          data: { labels: shortNames, datasets: [{ label: 'Minutes MTD', data: durArr, backgroundColor: '#f59e0b', borderRadius: 7, maxBarThickness: 32 }] },
+          options: { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 20 } }, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { color: axisColor, callback: v => v + 'm' }, grid: { color: gridColor } }, x: { ticks: { color: axisColor, font: { weight: '600' } }, grid: { display: false } } } }
+        });
+
+        const ecArr = agents.map(a => { const rows = state.ecRows.filter(r => r.agent_name === a); return rows.length ? Math.round((rows.filter(r => Number(r.completed_classes) >= 1).length / rows.length) * 100) : 0; });
+        destroyExecChart('ec');
+        execCharts.ec = new Chart($('execEcChart'), {
+          type: 'bar',
+          plugins: [v30DataLabelPlugin('%')],
+          data: { labels: shortNames, datasets: [{ label: 'EC %', data: ecArr, backgroundColor: ecArr.map(v => v >= 40 ? '#0ea5e9' : '#e11d48'), borderRadius: 7, maxBarThickness: 32 }] },
+          options: { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 20 } }, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 115, ticks: { color: axisColor, callback: v => v + '%' }, grid: { color: gridColor } }, x: { ticks: { color: axisColor, font: { weight: '600' } }, grid: { display: false } } } }
+        });
+
+        const statusKeys = ['Paid', 'Follow up needed', 'All Good', 'No Answer', 'Not Interested', 'Wrong Number', 'Unreachable', '__none__'];
+        const statusLabels = ['Paid', 'Follow up', 'All Good', 'No Answer', 'Not Int.', 'Wrong #', 'Unreach.', 'بدون حالة'];
+        const statusColors = ['#10b981', '#f59e0b', '#14b8a6', '#3b82f6', '#e11d48', '#b91c1c', '#64748b', isDark ? '#475569' : '#94a3b8'];
+        const sCounts = Object.fromEntries(statusKeys.map(k => [k, 0]));
+        state.students.forEach(s => { const k = s.crm_status || '__none__'; sCounts[k] = (sCounts[k] || 0) + 1; });
+        destroyExecChart('status');
+        execCharts.status = new Chart($('execStatusChart'), {
+          type: 'bar',
+          plugins: [v30DataLabelPlugin('')],
+          data: { labels: statusLabels, datasets: [{ data: statusKeys.map(k => sCounts[k] || 0), backgroundColor: statusColors, borderRadius: 7, maxBarThickness: 22 }] },
+          options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, layout: { padding: { right: 34 } }, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { color: axisColor, precision: 0 }, grid: { color: gridColor } }, y: { ticks: { color: axisColor, font: { size: 11, weight: '600' }, autoSkip: false }, grid: { display: false } } } }
+        });
+
+        const catKeys = ['M0', 'M1', 'M2', 'M3+', 'Expiring', 'Expired'];
+        const catCounts = catKeys.map(k => state.students.filter(s => getCategory(s) === k).length);
+        destroyExecChart('stage');
+        execCharts.stage = new Chart($('execStageChart'), {
+          type: 'doughnut',
+          plugins: [v30DataLabelPlugin('')],
+          data: { labels: catKeys, datasets: [{ data: catCounts, backgroundColor: ['#0891b2', '#3b82f6', '#4f46e5', '#10b981', '#f59e0b', '#e11d48'], borderWidth: 0 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: axisColor, font: { size: 11, weight: '600' } } } } }
+        });
+      };
+
+      // Update renderAll: hide charts toggle bar completely for Admin & Agent, show Team Arena on Agent Home!
+      const _v30RenderAll = renderAll;
+      renderAll = function() {
+        _v30RenderAll();
+        const isAdm = isRealAdmin();
+        const isAgentMode = !isAdm || !!state.agentViewAs;
+
+        // ALWAYS hide the old "إظهار/إخفاء الشارتات" bar (Admin uses Executive Summary; Agent uses Team KPIs Arena!)
+        const toggleBar = $('homeChartsToggleBar');
+        if (toggleBar) toggleBar.style.display = 'none';
+
+        // Hide bottom Home chart wrapper for BOTH Admin and Agent
+        document.querySelectorAll('#homeSection canvas').forEach(c => {
+          const panel = c.closest('.surface.rounded-2xl');
+          if (panel) panel.style.display = 'none';
+        });
+
+        // Show Agent Team KPIs Arena on Home for Agents (and Admin in Agent View!)
+        const arena = $('agentTeamArena');
+        if (arena) {
+          const showArena = state.view === 'home' && isAgentMode;
+          arena.classList.toggle('hidden', !showArena);
+          if (showArena) renderAgentTeamArena();
+        }
+        renderLeaderboard();
+        if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+      };
+
+      // Global interactive click ripple on buttons & cards
+      document.addEventListener('click', e => {
+        const el = e.target.closest('button, .ring-card, .podium-step, .exec-kpi-card');
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        const ink = document.createElement('span');
+        ink.className = 'v30-ripple-ink';
+        const size = Math.max(rect.width, rect.height);
+        ink.style.width = ink.style.height = size + 'px';
+        ink.style.left = (e.clientX - rect.left - size / 2) + 'px';
+        ink.style.top = (e.clientY - rect.top - size / 2) + 'px';
+        el.classList.add('v30-ripple');
+        el.appendChild(ink);
+        setTimeout(() => ink.remove(), 580);
       });
 
       applyTheme();
