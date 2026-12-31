@@ -2086,6 +2086,92 @@ html[data-theme="dark"] #heroCashPopover {
   margin-top: 8px !important;
 }
 
+  
+/* ==================== V39: ENLARGED ACTIVE CARD, TEAM BENCHMARKS COLUMN, TODAY'S BENCHMARK & COACHING HUB ==================== */
+.ring-card.active, .ring-card.ring-card-connected {
+  transform: translateY(-7px) scale(1.055) !important;
+  border: 2.5px solid var(--active-ring-color, #2563eb) !important;
+  box-shadow:
+    0 16px 34px rgba(37, 99, 235, 0.28),
+    0 0 0 4px rgba(37, 99, 235, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98) !important;
+  z-index: 6 !important;
+  overflow: visible !important;
+}
+.ring-card.active::after, .ring-card.ring-card-connected::after {
+  width: 20px !important;
+  height: 20px !important;
+  bottom: -13px !important;
+  border-right: 3px solid var(--active-ring-color, #2563eb) !important;
+  border-bottom: 3px solid var(--active-ring-color, #2563eb) !important;
+  box-shadow: 4px 4px 10px rgba(15, 23, 42, 0.08);
+}
+
+/* Balanced Hero Grid for 3 center glass columns */
+.hero-dual-col.hero-team-col {
+  min-width: 174px !important;
+}
+.team-tier-card {
+  border-radius: 11px;
+  padding: 6px 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 4px 12px rgba(0, 0, 0, 0.14);
+  transition: transform 0.2s ease;
+}
+.team-tier-card:hover { transform: translateY(-1px) scale(1.03); }
+.tier-small { background: linear-gradient(135deg, rgba(16, 185, 129, 0.72), rgba(6, 182, 212, 0.65)); }
+.tier-big { background: linear-gradient(135deg, rgba(59, 130, 246, 0.74), rgba(99, 102, 241, 0.68)); }
+.tier-company { background: linear-gradient(135deg, rgba(245, 158, 11, 0.78), rgba(249, 115, 22, 0.72)); }
+
+.today-benchmark-pill {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #fef08a;
+  background: rgba(251, 191, 36, 0.22);
+  border: 1px solid rgba(253, 224, 71, 0.45);
+  border-radius: 999px;
+  padding: 1px 8px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.hero-coaching-btn-v39 {
+  padding: 8px 14px !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  border-radius: 13px !important;
+  background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.40) !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 20px rgba(139, 92, 246, 0.36) !important;
+  transition: transform 0.22s ease, box-shadow 0.22s ease !important;
+  text-decoration: none !important;
+}
+.hero-coaching-btn-v39:hover {
+  transform: translateY(-2px) scale(1.03) !important;
+  box-shadow: 0 12px 26px rgba(139, 92, 246, 0.48) !important;
+}
+@keyframes v39PipPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.85); }
+  50% { transform: scale(1.18); box-shadow: 0 0 0 5px rgba(255, 255, 255, 0); }
+}
+.pip-badge-v39 {
+  background: #ffffff;
+  color: #9333ea;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+.pip-badge-v39.pulse {
+  animation: v39PipPulse 1.4s ease-in-out infinite;
+}
+
   </style>
 </head>
 <body>
@@ -2298,6 +2384,11 @@ html[data-theme="dark"] #heroCashPopover {
                   <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
                   <span id="heroExecBtnLabel">الملخص التنفيذي</span>
                 </button>
+                <a href="https://alyswera.github.io/Coaching-PIP-Hub/" target="_blank" rel="noopener" id="heroCoachingBtn" class="hero-coaching-btn-v39 flex items-center gap-2">
+                  <i data-lucide="heart-handshake" class="w-4 h-4"></i>
+                  <span>Coaching &amp; PIP Hub</span>
+                  <span id="heroCoachingBadge" class="pip-badge-v39 tabular hidden">0</span>
+                </a>
                 <button type="button" id="heroPermissionsBtn" data-nav="permissions" class="hidden hero-perm-btn-v33 flex items-center gap-1.5">
                   <i data-lucide="shield-check" class="w-4 h-4"></i>
                   <span id="heroPermBtnLabel">إدارة الصلاحيات</span>
@@ -2328,7 +2419,7 @@ html[data-theme="dark"] #heroCashPopover {
               </div>
               <div class="hero-dual-divider"></div>
               <div class="hero-dual-col">
-                <div class="hero-dur-updated-mini" style="opacity:0;">.</div>
+                <div id="heroCashBenchmarkLine" class="today-benchmark-pill tabular">Today's Benchmark: 0%</div>
                 <div class="hero-dual-title">
                   <span id="heroCashColTitle">تحقيق الكاش</span>
                   <i data-lucide="banknote" class="w-3.5 h-3.5 text-emerald-200"></i>
@@ -2346,6 +2437,28 @@ html[data-theme="dark"] #heroCashPopover {
                   <span class="hero-stat-val text-amber-200" id="heroValCashPct">0%</span>
                 </div>
               </div>
+              <div class="hero-dual-col hero-team-col" id="heroTeamBenchCol">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-[9px] font-bold text-white/75">التارجت العام</span>
+                  <button type="button" id="editTeamBenchBtn" class="hidden text-[9.5px] font-bold px-1.5 py-0.5 rounded-md bg-white/20 hover:bg-white/30 text-white transition">✎ تعديل</button>
+                </div>
+                <div class="hero-dual-title">
+                  <span>مستوى الفرق</span>
+                  <i data-lucide="layers" class="w-3.5 h-3.5 text-amber-200"></i>
+                </div>
+                <div class="team-tier-card tier-small">
+                  <span class="text-[10.5px] font-extrabold">Small Team</span>
+                  <span class="text-sm font-black tabular" id="heroValSmallTeam">0%</span>
+                </div>
+                <div class="team-tier-card tier-big">
+                  <span class="text-[10.5px] font-extrabold">Big Team</span>
+                  <span class="text-sm font-black tabular" id="heroValBigTeam">0%</span>
+                </div>
+                <div class="team-tier-card tier-company">
+                  <span class="text-[10.5px] font-extrabold">Company</span>
+                  <span class="text-sm font-black tabular" id="heroValCompany">0%</span>
+                </div>
+              </div>
             </div>
 
             <!-- Zone 3 (Left in RTL): Compact Top 3 Agents Sidebar -->
@@ -2361,7 +2474,7 @@ html[data-theme="dark"] #heroCashPopover {
               </div>
               <div id="leaderboardGrid" class="hero-top3-list"></div>
               <div id="heroWeightLegend" class="text-[9.5px] text-white/70 text-center pt-0.5 leading-tight">
-                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v38</span>
+                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v39</span>
               </div>
             </aside>
           </div>
@@ -3898,6 +4011,39 @@ html[data-theme="dark"] #heroCashPopover {
           <button type="submit" class="btn-primary rounded-xl px-4 py-2 text-xs font-bold">حفظ الإحالة</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  
+  <!-- V39: Team Benchmarks & Today's Benchmark Edit Modal (Admin/Owner Only) -->
+  <div id="teamBenchModal" class="modal-backdrop">
+    <div class="modal-card p-5 max-w-md w-full space-y-4">
+      <div class="flex items-center justify-between pb-2" style="border-bottom:1px solid var(--border);">
+        <h3 class="text-base font-extrabold">✎ تعديل نسب الفرق و Today's Benchmark</h3>
+        <button type="button" id="closeTeamBenchModal" class="btn-secondary rounded-lg px-2.5 py-1 text-xs font-bold">✕</button>
+      </div>
+      <div class="space-y-3 text-xs font-bold">
+        <div>
+          <label class="block mb-1">Today's Benchmark (%) — نسبة اليوم المستهدفة</label>
+          <input id="tbTodayInput" type="number" min="0" max="200" step="0.1" class="w-full rounded-xl px-3 py-2 outline-none" style="background:var(--surface); border:1.5px solid var(--border);">
+        </div>
+        <div>
+          <label class="block mb-1">Small Team Achievement (%)</label>
+          <input id="tbSmallInput" type="number" min="0" max="200" step="0.1" class="w-full rounded-xl px-3 py-2 outline-none" style="background:var(--surface); border:1.5px solid var(--border);">
+        </div>
+        <div>
+          <label class="block mb-1">Big Team Achievement (%)</label>
+          <input id="tbBigInput" type="number" min="0" max="200" step="0.1" class="w-full rounded-xl px-3 py-2 outline-none" style="background:var(--surface); border:1.5px solid var(--border);">
+        </div>
+        <div>
+          <label class="block mb-1">Company Achievement (%)</label>
+          <input id="tbCompanyInput" type="number" min="0" max="200" step="0.1" class="w-full rounded-xl px-3 py-2 outline-none" style="background:var(--surface); border:1.5px solid var(--border);">
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" id="cancelTeamBenchBtn" class="btn-secondary rounded-xl px-4 py-2 text-xs font-bold">إلغاء</button>
+        <button type="button" id="saveTeamBenchBtn" class="btn-primary rounded-xl px-4 py-2 text-xs font-extrabold">حفظ ومزامنة للجميع</button>
+      </div>
     </div>
   </div>
 
@@ -11158,8 +11304,8 @@ alter table public.students add column if not exists interest_rank text;`;
         const leg = $('heroWeightLegend');
         if (leg) {
           leg.innerHTML = isAr
-            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v38</span>'
-            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v38</span>';
+            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v39</span>'
+            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v39</span>';
         }
         const execOpt0 = $('execSummaryAgentFilter')?.options?.[0];
         if (execOpt0) execOpt0.textContent = isAr ? 'كل الفريق (All Team)' : 'All Team';
@@ -12116,6 +12262,130 @@ alter table public.students add column if not exists interest_rank text;`;
           document.querySelectorAll('#performanceSection .admin-only, #performanceSection [data-admin-only], #openDurPasteBtn, #pasteDurationBtn').forEach(el => el.classList.remove('hidden'));
         }
       };
+
+
+      // ================== V39: TEAM BENCHMARKS (SMALL/BIG/COMPANY), TODAY'S BENCHMARK & COACHING/PIP BADGE ==================
+      state.teamBenchmarks = safeStorage.getJson('crm_team_benchmarks', {
+        today_benchmark: null,
+        small_team: 0,
+        big_team: 0,
+        company: 0
+      });
+
+      function getDefaultTodayBenchmarkPct() {
+        const now = new Date();
+        const totalDaysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+        let totalWork = 0, elapsedWork = 0;
+        for (let d = 1; d <= totalDaysInMonth; d++) {
+          const dt = new Date(now.getFullYear(), now.getMonth(), d);
+          if (dt.getDay() !== 5) {
+            totalWork++;
+            if (d <= now.getDate()) elapsedWork++;
+          }
+        }
+        return totalWork ? Math.round((elapsedWork / totalWork) * 100) : 0;
+      }
+
+      async function loadTeamBenchmarksCloud() {
+        try {
+          const { data, error } = await sb.from('app_settings').select('value').eq('key', 'team_benchmarks').maybeSingle();
+          if (!error && data?.value && typeof data.value === 'object') {
+            state.teamBenchmarks = data.value;
+            safeStorage.set('crm_team_benchmarks', JSON.stringify(data.value));
+          }
+        } catch (e) {}
+        renderTeamBenchmarksHero();
+      }
+
+      function renderTeamBenchmarksHero() {
+        const b = state.teamBenchmarks || {};
+        const tb = (b.today_benchmark !== null && b.today_benchmark !== undefined && b.today_benchmark !== '')
+          ? Number(b.today_benchmark)
+          : getDefaultTodayBenchmarkPct();
+        if ($('heroCashBenchmarkLine')) $('heroCashBenchmarkLine').textContent = `Today's Benchmark: ${tb}%`;
+        if ($('heroValSmallTeam')) $('heroValSmallTeam').textContent = `${Number(b.small_team || 0)}%`;
+        if ($('heroValBigTeam')) $('heroValBigTeam').textContent = `${Number(b.big_team || 0)}%`;
+        if ($('heroValCompany')) $('heroValCompany').textContent = `${Number(b.company || 0)}%`;
+        $('editTeamBenchBtn')?.classList.toggle('hidden', !isRealAdmin());
+      }
+
+      $('editTeamBenchBtn')?.addEventListener('click', e => {
+        e.stopPropagation();
+        if (!isRealAdmin()) return;
+        const b = state.teamBenchmarks || {};
+        const defTb = getDefaultTodayBenchmarkPct();
+        if ($('tbTodayInput')) $('tbTodayInput').value = b.today_benchmark ?? defTb;
+        if ($('tbSmallInput')) $('tbSmallInput').value = b.small_team ?? 0;
+        if ($('tbBigInput')) $('tbBigInput').value = b.big_team ?? 0;
+        if ($('tbCompanyInput')) $('tbCompanyInput').value = b.company ?? 0;
+        $('teamBenchModal')?.classList.add('open');
+      });
+      const closeTbModal = () => $('teamBenchModal')?.classList.remove('open');
+      $('closeTeamBenchModal')?.addEventListener('click', closeTbModal);
+      $('cancelTeamBenchBtn')?.addEventListener('click', closeTbModal);
+      $('teamBenchModal')?.addEventListener('click', e => { if (e.target === $('teamBenchModal')) closeTbModal(); });
+
+      $('saveTeamBenchBtn')?.addEventListener('click', async () => {
+        if (!isRealAdmin()) return;
+        const payload = {
+          today_benchmark: Number($('tbTodayInput')?.value || 0),
+          small_team: Number($('tbSmallInput')?.value || 0),
+          big_team: Number($('tbBigInput')?.value || 0),
+          company: Number($('tbCompanyInput')?.value || 0),
+          updated_at: new Date().toISOString()
+        };
+        state.teamBenchmarks = payload;
+        safeStorage.set('crm_team_benchmarks', JSON.stringify(payload));
+        if (typeof sbUpsertSetting === 'function') await sbUpsertSetting('team_benchmarks', payload);
+        renderTeamBenchmarksHero();
+        closeTbModal();
+        showToast('✓ تم تحديث نسب الفرق و Today\'s Benchmark للجميع');
+      });
+
+      // Safely read Coaching & PIP Hub badge count from Supabase (supports optional app_settings or table without errors)
+      async function loadCoachingPipBadge() {
+        const badge = $('heroCoachingBadge');
+        if (!badge || typeof sb === 'undefined') return;
+        try {
+          const { data, error } = await sb.from('app_settings').select('value').eq('key', 'coaching_pip_summary').maybeSingle();
+          if (!error && data?.value) {
+            const v = data.value;
+            let count = 0;
+            let shouldPulse = false;
+            if (isRealAdmin()) {
+              count = Number(v.open_total || 0);
+              shouldPulse = Number(v.due_soon || 0) > 0 || count > 0;
+            } else {
+              const ag = state.profile?.agent_name || '';
+              const my = v.by_agent?.[ag] || {};
+              count = Number(my.open || 0);
+              shouldPulse = Boolean(my.is_new) || count > 0;
+            }
+            if (count > 0) {
+              badge.textContent = count;
+              badge.classList.remove('hidden');
+              badge.classList.toggle('pulse', shouldPulse);
+            } else {
+              badge.classList.add('hidden');
+            }
+          }
+        } catch (e) {}
+      }
+
+      const _v39OrigRenderAll = renderAll;
+      renderAll = function() {
+        _v39OrigRenderAll();
+        renderTeamBenchmarksHero();
+      };
+
+      const _v39LoadShared = loadSharedCloudData;
+      if (typeof _v39LoadShared === 'function') {
+        loadSharedCloudData = async function() {
+          await _v39LoadShared();
+          await Promise.all([loadTeamBenchmarksCloud(), loadCoachingPipBadge()]);
+        };
+      }
+      setTimeout(() => { if (state.user) { loadTeamBenchmarksCloud(); loadCoachingPipBadge(); } }, 1200);
 
       applyTheme();
       applyLang();
