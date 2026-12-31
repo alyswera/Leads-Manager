@@ -2172,6 +2172,97 @@ html[data-theme="dark"] #heroCashPopover {
   animation: v39PipPulse 1.4s ease-in-out infinite;
 }
 
+  
+/* ==================== V40: TRUE .focus-active ENLARGED CARD, CLEAN 2-COL HERO BUTTONS & SOLID TEAM BENCH POPOVER ==================== */
+.ring-card {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, box-shadow 0.28s ease !important;
+}
+.ring-card.focus-active {
+  transform: translateY(-9px) scale(1.075) !important;
+  border: 2.5px solid var(--active-ring-color, #2563eb) !important;
+  box-shadow:
+    0 18px 36px rgba(37, 99, 235, 0.26),
+    0 0 0 4px rgba(37, 99, 235, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98) !important;
+  z-index: 8 !important;
+  overflow: visible !important;
+  opacity: 1 !important;
+}
+.ring-card.focus-active::after {
+  content: '' !important;
+  position: absolute !important;
+  bottom: -13px !important;
+  left: 50% !important;
+  transform: translateX(-50%) rotate(45deg) !important;
+  width: 20px !important;
+  height: 20px !important;
+  background: var(--surface) !important;
+  border-right: 3px solid var(--active-ring-color, #2563eb) !important;
+  border-bottom: 3px solid var(--active-ring-color, #2563eb) !important;
+  box-shadow: 4px 4px 10px rgba(15, 23, 42, 0.08);
+  z-index: 9 !important;
+}
+#kpiRingsGrid:has(.focus-active) .ring-card:not(.focus-active) {
+  opacity: 0.78 !important;
+  transform: scale(0.96) !important;
+}
+
+/* Neat, compact 2-column grid for Hero Banner right-side buttons (zero weird gaps!) */
+.hero-controls-v28 {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 7px !important;
+  padding-top: 8px !important;
+  width: 100% !important;
+}
+.hero-controls-v28 > button,
+.hero-controls-v28 > a,
+.hero-controls-v28 > select {
+  width: 100% !important;
+  justify-content: center !important;
+  padding: 7px 10px !important;
+  font-size: 11.5px !important;
+  border-radius: 11px !important;
+  white-space: nowrap !important;
+}
+#heroPermissionsBtn {
+  grid-column: 1 / -1 !important;
+}
+
+/* Crisp Solid Floating Popover for Team Benchmarks (replaces unreadable transparent modal!) */
+#heroTeamBenchPopover {
+  position: fixed;
+  z-index: 9999;
+  width: 300px;
+  border-radius: 18px;
+  padding: 16px;
+  background: #ffffff;
+  border: 1.5px solid rgba(148, 163, 184, 0.45);
+  box-shadow: 0 24px 56px rgba(15, 23, 42, 0.32);
+  color: #0f172a;
+}
+html[data-theme="dark"] #heroTeamBenchPopover {
+  background: #0f172a;
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #f8fafc;
+}
+#heroTeamBenchPopover input {
+  width: 100%;
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 13px;
+  font-weight: 800;
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  outline: none;
+}
+html[data-theme="dark"] #heroTeamBenchPopover input {
+  background: #1e293b;
+  border-color: rgba(255,255,255,0.2);
+  color: #f8fafc;
+}
+
   </style>
 </head>
 <body>
@@ -2474,7 +2565,7 @@ html[data-theme="dark"] #heroCashPopover {
               </div>
               <div id="leaderboardGrid" class="hero-top3-list"></div>
               <div id="heroWeightLegend" class="text-[9.5px] text-white/70 text-center pt-0.5 leading-tight">
-                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v39</span>
+                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v40</span>
               </div>
             </aside>
           </div>
@@ -11304,8 +11395,8 @@ alter table public.students add column if not exists interest_rank text;`;
         const leg = $('heroWeightLegend');
         if (leg) {
           leg.innerHTML = isAr
-            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v39</span>'
-            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v39</span>';
+            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v40</span>'
+            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v40</span>';
         }
         const execOpt0 = $('execSummaryAgentFilter')?.options?.[0];
         if (execOpt0) execOpt0.textContent = isAr ? 'كل الفريق (All Team)' : 'All Team';
@@ -12386,6 +12477,110 @@ alter table public.students add column if not exists interest_rank text;`;
         };
       }
       setTimeout(() => { if (state.user) { loadTeamBenchmarksCloud(); loadCoachingPipBadge(); } }, 1200);
+
+
+      // ================== V40: .focus-active COLOR SYNC, SOLID TEAM BENCH POPOVER & ROLE-AWARE COACHING URL ==================
+      v34SyncActiveRingConnector = function() {
+        const cards = [...document.querySelectorAll('.ring-card')];
+        if (!cards.length) return;
+        const activeCard = cards.find(c => c.classList.contains('focus-active') || c.classList.contains('active'));
+        const focusPanel = document.querySelector('.kpi-focus-panel');
+        if (!activeCard) return;
+        const txt = (activeCard.textContent || '').toLowerCase();
+        let color = '#2563eb';
+        if (txt.includes('cash') || txt.includes('الكاش')) color = '#10b981';
+        else if (txt.includes('fixed') || txt.includes('تثبيت')) color = '#4f46e5';
+        else if (txt.includes('english') || txt.includes('club') || txt.includes('النادي')) color = '#e11d48';
+        else if (txt.includes('consumption') || txt.includes('استهلاك')) color = '#0891b2';
+        activeCard.style.setProperty('--active-ring-color', color);
+        if (focusPanel) focusPanel.style.borderTopColor = color;
+      };
+
+      // Clicking "مستوى الفرق" card opens clean solid floating popover right below it!
+      function openTeamBenchPopover(anchorEl) {
+        if (!isRealAdmin()) return;
+        document.getElementById('heroTodayDurPopover')?.remove();
+        document.getElementById('heroCashPopover')?.remove();
+        document.getElementById('heroTeamBenchPopover')?.remove();
+        const b = state.teamBenchmarks || {};
+        const defTb = getDefaultTodayBenchmarkPct();
+        const pop = document.createElement('div');
+        pop.id = 'heroTeamBenchPopover';
+        pop.innerHTML = `
+          <div class="flex items-center justify-between mb-3 pb-2" style="border-bottom:1px solid rgba(148,163,184,0.3);">
+            <span class="text-sm font-extrabold">✎ نسب الفرق و Benchmark</span>
+            <button type="button" id="closeTbPop" class="text-xs font-bold px-2 py-0.5 rounded-lg" style="background:rgba(148,163,184,0.2);">✕</button>
+          </div>
+          <div class="space-y-2.5 text-xs font-bold">
+            <div><label class="block mb-1">Today's Benchmark (%)</label><input id="popTbToday" type="number" min="0" max="200" step="0.1" value="${b.today_benchmark ?? defTb}"></div>
+            <div><label class="block mb-1">Small Team (%)</label><input id="popTbSmall" type="number" min="0" max="200" step="0.1" value="${b.small_team ?? 0}"></div>
+            <div><label class="block mb-1">Big Team (%)</label><input id="popTbBig" type="number" min="0" max="200" step="0.1" value="${b.big_team ?? 0}"></div>
+            <div><label class="block mb-1">Company (%)</label><input id="popTbCompany" type="number" min="0" max="200" step="0.1" value="${b.company ?? 0}"></div>
+          </div>
+          <div class="flex items-center justify-end gap-2 mt-4">
+            <button type="button" id="cancelTbPop" class="btn-secondary rounded-xl px-3 py-1.5 text-xs font-bold">إلغاء</button>
+            <button type="button" id="saveTbPop" class="btn-primary rounded-xl px-4 py-1.5 text-xs font-extrabold">حفظ للجميع</button>
+          </div>`;
+        document.body.appendChild(pop);
+        const rect = anchorEl.getBoundingClientRect();
+        pop.style.top = Math.min(window.innerHeight - pop.offsetHeight - 16, rect.bottom + 8) + 'px';
+        pop.style.left = Math.max(12, Math.min(window.innerWidth - pop.offsetWidth - 12, rect.left)) + 'px';
+        $('closeTbPop')?.addEventListener('click', () => pop.remove());
+        $('cancelTbPop')?.addEventListener('click', () => pop.remove());
+        $('saveTbPop')?.addEventListener('click', async () => {
+          const payload = {
+            today_benchmark: Number($('popTbToday')?.value || 0),
+            small_team: Number($('popTbSmall')?.value || 0),
+            big_team: Number($('popTbBig')?.value || 0),
+            company: Number($('popTbCompany')?.value || 0),
+            updated_at: new Date().toISOString()
+          };
+          state.teamBenchmarks = payload;
+          safeStorage.set('crm_team_benchmarks', JSON.stringify(payload));
+          if (typeof sbUpsertSetting === 'function') await sbUpsertSetting('team_benchmarks', payload);
+          renderTeamBenchmarksHero();
+          pop.remove();
+          showToast('✓ تم حفظ نسب الفرق ومزامنتها للجميع');
+        });
+        setTimeout(() => {
+          const onDoc = ev => {
+            if (!pop.contains(ev.target) && !anchorEl.contains(ev.target)) { pop.remove(); document.removeEventListener('click', onDoc); }
+          };
+          document.addEventListener('click', onDoc);
+        }, 50);
+      }
+
+      document.addEventListener('click', e => {
+        const teamCol = e.target.closest('#heroTeamBenchCol, #editTeamBenchBtn');
+        if (teamCol && isRealAdmin()) {
+          e.preventDefault();
+          e.stopPropagation();
+          openTeamBenchPopover($('heroTeamBenchCol') || teamCol);
+        }
+      }, true);
+
+      // Role-aware URL for Coaching & PIP Hub (passes role + username/agent_name)
+      function syncCoachingHubLink() {
+        const link = $('heroCoachingBtn');
+        if (!link) return;
+        const base = 'https://alyswera.github.io/Coaching-PIP-Hub/';
+        const role = String(state.profile?.role || 'agent').toLowerCase();
+        const agent = state.agentViewAs || state.profile?.agent_name || '';
+        if (isRealAdmin() && !state.agentViewAs) {
+          link.href = `${base}?role=${encodeURIComponent(role)}`;
+        } else {
+          link.href = `${base}?role=agent&agent=${encodeURIComponent(agent)}`;
+        }
+      }
+
+      const _v40RenderAll = renderAll;
+      renderAll = function() {
+        _v40RenderAll();
+        syncCoachingHubLink();
+        const tc = $('heroTeamBenchCol');
+        if (tc) tc.classList.toggle('hero-dur-clickable', isRealAdmin());
+        setTimeout(v34SyncActiveRingConnector, 40);
+      };
 
       applyTheme();
       applyLang();
