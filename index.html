@@ -1674,6 +1674,93 @@ html[data-theme="dark"] .arena-table-v31 td {
   border-left-color: rgba(255, 255, 255, 0.08);
 }
 
+  
+/* ==================== V32: TRUE HERO SYMMETRY, EQUAL-HEIGHT CARDS & VISIBLE SCORE BAR ==================== */
+.hero-layout-v31 {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  justify-content: space-between !important;
+  gap: 20px !important;
+  flex-wrap: nowrap !important;
+}
+.hero-main-v28 {
+  flex: 1 1 300px !important;
+  min-width: 240px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+}
+.hero-dual-glass {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  gap: 12px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.hero-dual-divider {
+  display: none !important;
+}
+.hero-dual-col {
+  min-width: 178px !important;
+  padding: 10px 12px !important;
+  border-radius: 16px !important;
+  background: rgba(255, 255, 255, 0.10) !important;
+  backdrop-filter: blur(18px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 8px 24px rgba(0, 0, 0, 0.18) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  gap: 5px !important;
+}
+.hero-top3-sidebar {
+  flex: 0 0 264px !important;
+  width: 264px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+}
+@media (max-width: 1080px) {
+  .hero-layout-v31 { flex-wrap: wrap !important; }
+  .hero-dual-glass { width: 100%; justify-content: stretch !important; }
+  .hero-dual-col { flex: 1 1 0 !important; }
+  .hero-top3-sidebar { flex: 1 1 100% !important; width: 100% !important; }
+}
+@media (max-width: 560px) {
+  .hero-dual-glass { flex-direction: column !important; }
+}
+
+/* FIX: arena-score-fill MUST be display:block so its height/width actually renders! */
+.arena-score-bar {
+  width: 82px !important;
+  height: 8px !important;
+  border-radius: 999px !important;
+  background: rgba(148, 163, 184, 0.28) !important;
+  overflow: hidden !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  vertical-align: middle !important;
+}
+.arena-score-fill {
+  display: block !important;
+  height: 100% !important;
+  min-width: 4px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(90deg, #2563eb, #06b6d4, #10b981) !important;
+  background-size: 200% 100% !important;
+  animation: v28Shimmer 3.2s linear infinite !important;
+  transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
   </style>
 </head>
 <body>
@@ -1939,7 +2026,7 @@ html[data-theme="dark"] .arena-table-v31 td {
               </div>
               <div id="leaderboardGrid" class="hero-top3-list"></div>
               <div id="heroWeightLegend" class="text-[9.5px] text-white/70 text-center pt-0.5 leading-tight">
-                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v31</span>
+                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v32</span>
               </div>
             </aside>
           </div>
@@ -10626,8 +10713,8 @@ alter table public.students add column if not exists interest_rank text;`;
         const leg = $('heroWeightLegend');
         if (leg) {
           leg.innerHTML = isAr
-            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v31</span>'
-            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v31</span>';
+            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v32</span>'
+            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v32</span>';
         }
         const execOpt0 = $('execSummaryAgentFilter')?.options?.[0];
         if (execOpt0) execOpt0.textContent = isAr ? 'كل الفريق (All Team)' : 'All Team';
@@ -10832,6 +10919,103 @@ alter table public.students add column if not exists interest_rank text;`;
         }
         if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
       };
+
+
+      // ================== V32: CLEAN TIMESTAMP, TRUE DARK-MODE WHITE CHARTS & THEME RE-RENDER ==================
+      function v32FormatTimestamp(raw) {
+        if (!raw) return '';
+        const s = String(raw).trim();
+        // Convert ISO strings like 2026-12-29T16:20:51.528Z to clean local YYYY-MM-DD HH:MM
+        if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
+          const d = new Date(s);
+          if (!Number.isNaN(d.getTime())) {
+            const p = n => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+          }
+        }
+        return s.replace(/\.[0-9]+Z$/i, '').replace('T', ' ').slice(0, 16);
+      }
+
+      const _v32OrigPopulateHero = populateHeroDualStats;
+      populateHeroDualStats = function() {
+        _v32OrigPopulateHero();
+        const updEl = $('heroDurUpdatedLine');
+        if (updEl) {
+          const isAr = state.lang === 'ar';
+          const raw = state.syncMeta?.durAt || state.lastDurationUpdate || '';
+          const clean = v32FormatTimestamp(raw);
+          updEl.textContent = clean
+            ? (isAr ? `آخر تحديث: ${clean}` : `Updated: ${clean}`)
+            : (isAr ? 'آخر تحديث للمدة: غير مسجل' : 'Last update: N/A');
+        }
+      };
+
+      // Always detect dark mode directly from <html data-theme="dark"> so Chart.js labels are ALWAYS pure #ffffff in Dark Mode!
+      function isDarkModeActive() {
+        return document.documentElement.getAttribute('data-theme') === 'dark' || document.documentElement.classList.contains('dark');
+      }
+
+      // Override v30DataLabelPlugin to use isDarkModeActive()
+      v30DataLabelPlugin = function(suffix = '') {
+        return {
+          id: 'v32DataLabels',
+          afterDatasetsDraw(chart) {
+            const { ctx } = chart;
+            const dark = isDarkModeActive();
+            const isHoriz = chart.options?.indexAxis === 'y';
+            const isPie = chart.config.type === 'doughnut' || chart.config.type === 'pie';
+            ctx.save();
+            ctx.font = 'bold 11px system-ui, -apple-system, sans-serif';
+            chart.data.datasets.forEach((ds, dsIdx) => {
+              const meta = chart.getDatasetMeta(dsIdx);
+              if (meta.hidden) return;
+              meta.data.forEach((el, idx) => {
+                const raw = Number(ds.data[idx] || 0);
+                if (raw === 0 && isPie) return;
+                const txt = raw >= 1000 && !suffix ? raw.toLocaleString() : `${raw}${suffix}`;
+                if (isPie) {
+                  const pos = el.tooltipPosition();
+                  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffffff';
+                  ctx.fillText(txt, pos.x, pos.y);
+                } else if (isHoriz) {
+                  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = dark ? '#ffffff' : '#0f172a';
+                  ctx.fillText(txt, el.x + 6, el.y);
+                } else {
+                  ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillStyle = dark ? '#ffffff' : '#0f172a';
+                  ctx.fillText(txt, el.x, el.y - 4);
+                }
+              });
+            });
+            ctx.restore();
+          }
+        };
+      };
+
+      // Force pure WHITE axes & legends when rendering Executive Summary in Dark Mode
+      const _v32OrigRenderExec = renderExecutiveSummary;
+      renderExecutiveSummary = function() {
+        const prevTheme = state.theme;
+        state.theme = isDarkModeActive() ? 'dark' : 'light';
+        _v32OrigRenderExec();
+        // Force white ticks/legends on every chart instance
+        if (isDarkModeActive() && typeof execCharts === 'object') {
+          Object.values(execCharts).forEach(ch => {
+            if (!ch || !ch.options) return;
+            if (ch.options.plugins?.legend?.labels) ch.options.plugins.legend.labels.color = '#ffffff';
+            if (ch.options.scales?.x?.ticks) ch.options.scales.x.ticks.color = '#ffffff';
+            if (ch.options.scales?.y?.ticks) ch.options.scales.y.ticks.color = '#ffffff';
+            ch.update('none');
+          });
+        }
+        state.theme = prevTheme;
+      };
+
+      // Re-render active Executive Summary charts immediately when Dark/Light toggle is clicked!
+      $('themeToggleBtn')?.addEventListener('click', () => {
+        setTimeout(() => {
+          if (state.view === 'execSummary') renderExecutiveSummary();
+        }, 60);
+      });
 
       applyTheme();
       applyLang();
