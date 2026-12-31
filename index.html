@@ -1829,6 +1829,67 @@ html[data-theme="dark"] .arena-table-v31 td {
 html[data-theme="dark"] .role-pill-admin { color: #60a5fa; border-color: rgba(96,165,250,0.35); background: rgba(59,130,246,0.2); }
 html[data-theme="dark"] .role-pill-agent { color: #cbd5e1; border-color: rgba(203,213,225,0.25); background: rgba(148,163,184,0.16); }
 
+  
+/* ==================== V34: WIDER DUAL CARDS, SECTION SEPARATION, ACTIVE RING CONNECTOR & LIVE UPDATE PULSE ==================== */
+.hero-dual-glass {
+  gap: 18px !important;
+}
+.hero-dual-col {
+  min-width: 208px !important;
+  padding: 11px 14px !important;
+}
+
+/* Clear Visual Separation between Focus Panel & Team Ranking Arena */
+.kpi-focus-panel {
+  margin-top: 14px !important;
+  border-top: 3px solid rgba(37, 99, 235, 0.35) !important;
+  border-radius: 22px !important;
+}
+#agentTeamArena {
+  margin-top: 26px !important;
+  border-top: 3px solid rgba(79, 70, 229, 0.45) !important;
+  border-radius: 24px !important;
+  position: relative;
+}
+
+/* Active KPI Ring Card — unmistakably connected to the open panel below it! */
+.ring-card.active, .ring-card.ring-card-connected {
+  transform: translateY(-4px) scale(1.02) !important;
+  border: 2px solid var(--active-ring-color, #2563eb) !important;
+  box-shadow:
+    0 12px 28px rgba(37, 99, 235, 0.22),
+    0 0 0 3px rgba(37, 99, 235, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+  z-index: 3;
+  overflow: visible !important;
+}
+.ring-card.active::after, .ring-card.ring-card-connected::after {
+  content: '';
+  position: absolute;
+  bottom: -11px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 16px;
+  height: 16px;
+  background: var(--surface);
+  border-right: 2px solid var(--active-ring-color, #2563eb);
+  border-bottom: 2px solid var(--active-ring-color, #2563eb);
+  z-index: 4;
+}
+
+/* Pulsing New-Data Refresh Button */
+@keyframes v34UpdatePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+  50% { box-shadow: 0 0 0 9px rgba(16, 185, 129, 0); }
+}
+.btn-has-update {
+  background: linear-gradient(135deg, #10b981, #059669) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  animation: v34UpdatePulse 1.8s infinite !important;
+}
+
   </style>
 </head>
 <body>
@@ -2098,7 +2159,7 @@ html[data-theme="dark"] .role-pill-agent { color: #cbd5e1; border-color: rgba(20
               </div>
               <div id="leaderboardGrid" class="hero-top3-list"></div>
               <div id="heroWeightLegend" class="text-[9.5px] text-white/70 text-center pt-0.5 leading-tight">
-                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v33</span>
+                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v34</span>
               </div>
             </aside>
           </div>
@@ -10833,8 +10894,8 @@ alter table public.students add column if not exists interest_rank text;`;
         const leg = $('heroWeightLegend');
         if (leg) {
           leg.innerHTML = isAr
-            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v33</span>'
-            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v33</span>';
+            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v34</span>'
+            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v34</span>';
         }
         const execOpt0 = $('execSummaryAgentFilter')?.options?.[0];
         if (execOpt0) execOpt0.textContent = isAr ? 'كل الفريق (All Team)' : 'All Team';
@@ -11324,6 +11385,92 @@ alter table public.students add column if not exists interest_rank text;`;
         if (permLbl) permLbl.textContent = state.lang === 'ar' ? 'إدارة الصلاحيات' : 'Permissions';
         const permTitle = $('permPageTitle');
         if (permTitle) permTitle.textContent = state.lang === 'ar' ? 'إدارة الصلاحيات والأدوار (المالك فقط)' : 'Roles & Permissions (Owner Only)';
+      };
+
+
+      // ================== V34: ACTIVE RING CONNECTOR, LIVE UPDATE CHECKER & PERMISSIONS HINT ==================
+      let _v34SeenSyncStamp = '';
+
+      function v34ComputeSyncStamp(meta) {
+        if (!meta || typeof meta !== 'object') return '';
+        return `${meta.dataAt || ''}|${meta.durAt || ''}`;
+      }
+
+      async function v34CheckCloudUpdates() {
+        if (!state.user || typeof sb === 'undefined') return;
+        try {
+          const { data, error } = await sb.from('app_settings').select('value').eq('key', 'last_sync_meta').maybeSingle();
+          if (error || !data?.value) return;
+          const remoteStamp = v34ComputeSyncStamp(data.value);
+          if (!_v34SeenSyncStamp) {
+            _v34SeenSyncStamp = remoteStamp;
+            return;
+          }
+          if (remoteStamp && remoteStamp !== _v34SeenSyncStamp) {
+            const btn = $('refreshDataBtn');
+            if (btn && !btn.classList.contains('btn-has-update')) {
+              btn.classList.add('btn-has-update');
+              const sp = btn.querySelector('span');
+              if (sp) sp.textContent = state.lang === 'ar' ? 'تحديث (بيانات جديدة!)' : 'Refresh (New Data!)';
+            }
+          }
+        } catch (e) {}
+      }
+
+      // Check every 60 seconds silently (ultra lightweight single-row query)
+      setInterval(v34CheckCloudUpdates, 60000);
+
+      // Clear glowing state when user clicks Refresh
+      $('refreshDataBtn')?.addEventListener('click', () => {
+        const btn = $('refreshDataBtn');
+        if (btn) {
+          btn.classList.remove('btn-has-update');
+          const sp = btn.querySelector('span');
+          if (sp) sp.textContent = state.lang === 'ar' ? 'تحديث' : 'Refresh';
+        }
+        setTimeout(() => { _v34SeenSyncStamp = v34ComputeSyncStamp(state.syncMeta); }, 1500);
+      });
+
+      // Match Focus Panel top border & Active Ring Card pointer color to whichever KPI card is open!
+      function v34SyncActiveRingConnector() {
+        const cards = [...document.querySelectorAll('.ring-card')];
+        if (!cards.length) return;
+        cards.forEach(c => c.classList.remove('ring-card-connected'));
+        const activeCard = cards.find(c => c.classList.contains('active'));
+        const focusPanel = document.querySelector('.kpi-focus-panel');
+        if (!activeCard) return;
+        const txt = (activeCard.textContent || '').toLowerCase();
+        let color = '#2563eb';
+        if (txt.includes('cash') || txt.includes('الكاش')) color = '#10b981';
+        else if (txt.includes('fixed') || txt.includes('تثبيت')) color = '#4f46e5';
+        else if (txt.includes('english') || txt.includes('club') || txt.includes('النادي')) color = '#e11d48';
+        else if (txt.includes('consumption') || txt.includes('استهلاك')) color = '#0891b2';
+        activeCard.style.setProperty('--active-ring-color', color);
+        activeCard.classList.add('ring-card-connected');
+        if (focusPanel) focusPanel.style.borderTopColor = color;
+      }
+
+      const _v34OrigRenderAll = renderAll;
+      renderAll = function() {
+        _v34OrigRenderAll();
+        setTimeout(v34SyncActiveRingConnector, 30);
+      };
+
+      // Helpful note if Owner sees only 1 profile (RLS SELECT policy needed once)
+      const _v34OrigRenderPerms = renderPermissionsTable;
+      renderPermissionsTable = function() {
+        _v34OrigRenderPerms();
+        const tbody = $('permissionsTableBody');
+        if (!tbody) return;
+        if ((state.allProfiles || []).length <= 1) {
+          tbody.insertAdjacentHTML('beforeend', `
+            <tr>
+              <td colspan="7" class="py-3 text-center text-xs font-semibold" style="background:rgba(245,158,11,0.12); color:var(--amber);">
+                ملاحظة: لو مش ظاهر غير حسابك بس، نفّذ أمر RLS SELECT في Supabase (profiles_admin_read_all) عشان كل الموظفين يظهروا هنا.
+              </td>
+            </tr>
+          `);
+        }
       };
 
       applyTheme();
