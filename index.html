@@ -2939,6 +2939,47 @@ html:not([data-theme="dark"]) .v52-snowflake {
 /* ==================== V53: MODAL Z-INDEX & CLEAN REFRESH ==================== */
 #durPasteModal { z-index: 9998 !important; }
 
+  
+/* ==================== V54: CLEAN TABBED TODAY TASKS, ADMIN MATRIX & LINEAR BACK NAV ==================== */
+.v54-dc-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 12px;
+  background: rgba(148, 163, 184, 0.14);
+  border: 1px solid var(--border);
+}
+.v54-dc-tab {
+  padding: 5px 12px;
+  border-radius: 9px;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: all 0.18s ease;
+}
+.v54-dc-tab.active {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 2px 6px rgba(15,23,42,0.08);
+}
+#dailyChecklistItems {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)) !important;
+  gap: 8px !important;
+}
+#dailyChecklistItems .daily-check-item {
+  padding: 9px 12px !important;
+  border-radius: 12px !important;
+  margin: 0 !important;
+}
+#dcAdminMatrixWrap {
+  border-top: none !important;
+  margin-top: 4px !important;
+  padding-top: 0 !important;
+}
+
   </style>
 </head>
 <body>
@@ -3133,7 +3174,6 @@ html:not([data-theme="dark"]) .v52-snowflake {
               <div>
                 <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
                   <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full" style="background: rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.18);" id="welcomeSubtitle">SS Tasks Manager</span>
-                  <select id="heroMonthSelect" title="اختيار الشهر" class="rounded-full px-3 py-0.5 text-[11px] font-extrabold outline-none cursor-pointer" style="background:rgba(255,255,255,0.22); border:1px solid rgba(255,255,255,0.45); color:#fff;"></select>
                   <span id="importLogPill" class="hidden text-[11px] font-medium px-2.5 py-0.5 rounded-full flex items-center gap-1" style="background: rgba(16,185,129,0.24); border: 1px solid rgba(255,255,255,0.22);"></span>
                   <button type="button" id="heroDepositsPill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 cursor-pointer transition hover:opacity-90" style="background: rgba(245,158,11,0.34); border: 1px solid rgba(255,255,255,0.28); color:#fff;"></button>
                 </div>
@@ -3246,7 +3286,7 @@ html:not([data-theme="dark"]) .v52-snowflake {
               </div>
               <div id="leaderboardGrid" class="hero-top3-list"></div>
               <div id="heroWeightLegend" class="text-[9.5px] text-white/70 text-center pt-0.5 leading-tight">
-                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v53</span>
+                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v54</span>
               </div>
             </aside>
           </div>
@@ -3701,7 +3741,7 @@ html:not([data-theme="dark"]) .v52-snowflake {
       <section id="employeesDirSection" class="hidden space-y-5 view-animate">
         <div class="inner-page-banner flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
-            <button type="button" data-nav="adminHub" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
+            <button type="button" data-back-btn="1" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
               <span id="empDirBackLbl">العودة لمركز الإدارة</span>
             </button>
@@ -12342,8 +12382,8 @@ alter table public.students add column if not exists interest_rank text;`;
         const leg = $('heroWeightLegend');
         if (leg) {
           leg.innerHTML = isAr
-            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v53</span>'
-            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v53</span>';
+            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v54</span>'
+            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v54</span>';
         }
         const execOpt0 = $('execSummaryAgentFilter')?.options?.[0];
         if (execOpt0) execOpt0.textContent = isAr ? 'كل الفريق (All Team)' : 'All Team';
@@ -15618,6 +15658,152 @@ alter table public.students add column if not exists interest_rank text;`;
           loadTeamDailyChecksCloud();
         }
       }, 20000);
+
+
+      // ================== V54: LINEAR BACK STACK, CLEAN TABBED TASKS, ADMIN-ONLY TASK PULSE & MIDNIGHT RESET ==================
+      // 1) True linear LIFO Back navigation (NEVER loops A -> B -> A -> B!)
+      const _v54BaseNavigate = navigateTo;
+      navigateTo = function(view, quickFilter = 'all') {
+        const prev = state.view;
+        const goingBack = Boolean(state.isGoingBack);
+        if (view === 'home') {
+          state.navHistory = [];
+        } else if (!goingBack && prev && prev !== view) {
+          if (!Array.isArray(state.navHistory)) state.navHistory = [];
+          // Prevent loops: if target view already exists in stack, unwind back to it instead of stacking duplicates
+          const existingIdx = state.navHistory.indexOf(view);
+          if (existingIdx !== -1) {
+            state.navHistory = state.navHistory.slice(0, existingIdx);
+          } else if (state.navHistory[state.navHistory.length - 1] !== prev) {
+            state.navHistory.push(prev);
+            if (state.navHistory.length > 20) state.navHistory.shift();
+          }
+        }
+        // Keep V20's navigateTo from double-pushing by running with isGoingBack=true internally
+        state.isGoingBack = true;
+        try {
+          _v54BaseNavigate(view, quickFilter);
+        } finally {
+          state.isGoingBack = false;
+        }
+      };
+
+      goBackView = function() {
+        if (!Array.isArray(state.navHistory)) state.navHistory = [];
+        let prev = null;
+        while (state.navHistory.length) {
+          const cand = state.navHistory.pop();
+          if (cand && cand !== state.view) { prev = cand; break; }
+        }
+        state.isGoingBack = true;
+        navigateTo(prev || 'home');
+      };
+
+      // 2) Admin-only clean 2-tab layout inside Today's Tasks (#dailyChecklistCard)
+      state.v54DcTab = 'matrix'; // 'matrix' | 'manage'
+
+      function v54ApplyDcAdminTabs() {
+        const card = $('dailyChecklistItems')?.closest('.surface') || $('dcAdminMatrixWrap')?.closest('.surface');
+        if (!card) return;
+        const isAdm = isRealAdmin();
+        const isAr = state.lang === 'ar';
+        const itemsEl = $('dailyChecklistItems');
+        const addBar = $('dailyChecklistAdminAdd');
+        const matWrap = $('dcAdminMatrixWrap');
+
+        let bar = document.getElementById('v54DcTabsBar');
+        if (!isAdm) {
+          bar?.remove();
+          if (itemsEl) itemsEl.style.display = '';
+          if (addBar) addBar.classList.add('hidden');
+          if (matWrap) matWrap.classList.add('hidden');
+          return;
+        }
+        if (!bar) {
+          bar = document.createElement('div');
+          bar.id = 'v54DcTabsBar';
+          bar.className = 'flex flex-wrap items-center justify-between gap-2 mb-2.5';
+          bar.innerHTML = `
+            <div class="v54-dc-tabs">
+              <button type="button" class="v54-dc-tab" data-v54-dctab="matrix">${isAr ? '📋 متابعة الفريق' : '📋 Team Matrix'}</button>
+              <button type="button" class="v54-dc-tab" data-v54-dctab="manage">${isAr ? '⚙ إدارة المهام' : '⚙ Manage Tasks'}</button>
+            </div>
+            <button type="button" id="v54DcRefreshBtn" class="btn-secondary rounded-xl px-2.5 py-1 text-[11px] font-bold">↻ ${isAr ? 'تحديث المتابعة' : 'Refresh'}</button>
+          `;
+          if (itemsEl && itemsEl.parentNode) itemsEl.parentNode.insertBefore(bar, itemsEl);
+          bar.querySelectorAll('[data-v54-dctab]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.v54DcTab = btn.dataset.v54Dctab;
+              v54ApplyDcAdminTabs();
+              if (state.v54DcTab === 'matrix' && typeof loadTeamDailyChecksCloud === 'function') {
+                loadTeamDailyChecksCloud();
+              }
+            });
+          });
+          document.getElementById('v54DcRefreshBtn')?.addEventListener('click', async () => {
+            if (typeof loadTeamDailyChecksCloud === 'function') await loadTeamDailyChecksCloud();
+            showToast(state.lang === 'ar' ? 'تم تحديث جدول المهام ✓' : 'Matrix refreshed ✓');
+          });
+        }
+        bar.querySelectorAll('[data-v54-dctab]').forEach(b => b.classList.toggle('active', b.dataset.v54Dctab === state.v54DcTab));
+        const showManage = (state.v54DcTab === 'manage');
+        if (itemsEl) itemsEl.classList.toggle('hidden', !showManage);
+        if (addBar) addBar.classList.toggle('hidden', !showManage);
+        if (matWrap) matWrap.classList.toggle('hidden', showManage);
+      }
+
+      const _v54OrigRenderDC = renderDailyChecklist;
+      renderDailyChecklist = function() {
+        _v54OrigRenderDC();
+        v54ApplyDcAdminTabs();
+      };
+
+      // 3) Admin-ONLY update pulse when any employee updates their daily tasks!
+      let _v54SeenAdminPulse = Number(safeStorage.get('crm_v54_admin_pulse_ts') || Date.now());
+      safeStorage.set('crm_v54_admin_pulse_ts', String(_v54SeenAdminPulse));
+
+      const _v54OrigSetTodayChecked = setTodayCheckedMap;
+      setTodayCheckedMap = function(m) {
+        _v54OrigSetTodayChecked(m);
+        // Emit admin_update_pulse so ONLY Admin gets notified to refresh!
+        if (!isRealAdmin() && typeof sbUpsertSetting === 'function') {
+          sbUpsertSetting('admin_update_pulse', { ts: Date.now(), type: 'daily_tasks', by: state.profile?.agent_name || state.profile?.email || '' }).catch(() => {});
+        }
+      };
+
+      // Check admin_update_pulse every 25s (Admin ONLY!)
+      setInterval(async () => {
+        if (!state.user || !sb || !isRealAdmin()) return;
+        try {
+          const { data } = await sb.from('app_settings').select('value').eq('key', 'admin_update_pulse').maybeSingle();
+          const ts = Number(data?.value?.ts || 0);
+          if (ts > _v54SeenAdminPulse) {
+            _v54SeenAdminPulse = ts;
+            safeStorage.set('crm_v54_admin_pulse_ts', String(ts));
+            if (typeof v51ShowUpdateAlert === 'function') v51ShowUpdateAlert();
+            if (state.view === 'todayTasks' && typeof loadTeamDailyChecksCloud === 'function') {
+              await loadTeamDailyChecksCloud();
+            }
+          }
+        } catch (e) {}
+      }, 25000);
+
+      // 4) Automatic midnight daily reset: if the date rolls over while tab stays open, reset checklist cleanly for the new day!
+      let _v54ActiveDay = todayStr();
+      setInterval(() => {
+        const nowDay = todayStr();
+        if (nowDay !== _v54ActiveDay) {
+          _v54ActiveDay = nowDay;
+          state.teamDailyChecks = {};
+          if (typeof renderDailyChecklist === 'function') renderDailyChecklist();
+          if (typeof loadTeamDailyChecksCloud === 'function') loadTeamDailyChecksCloud();
+        }
+      }, 60000);
+
+      // Clear seen admin pulse on reload click
+      $('refreshDataBtn')?.addEventListener('click', () => {
+        if (isRealAdmin()) safeStorage.set('crm_v54_admin_pulse_ts', String(Date.now()));
+      }, true);
 
       applyTheme();
       applyLang();
