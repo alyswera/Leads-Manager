@@ -2469,6 +2469,343 @@ html[data-theme="dark"] #seasonThemePopover {
   background: rgba(37,99,235,0.16);
 }
 
+  
+/* ==================== V45: HANGING GARLAND, SUBTLE SEASON TINTS, BIGGER HOME BUTTON & ADMIN CHECKLIST MATRIX ==================== */
+#navHome {
+  padding: 7px 16px !important;
+  font-size: 13.5px !important;
+  font-weight: 900 !important;
+  border-radius: 13px !important;
+}
+#navHome svg { width: 17px !important; height: 17px !important; }
+
+/* Clear Hanging Garland anchored under the sticky Top Navbar */
+#v45HangingGarland {
+  position: fixed;
+  top: 52px;
+  left: 0;
+  right: 0;
+  height: 28px;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  pointer-events: none;
+  z-index: 28;
+  border-top: 1.5px dashed rgba(255, 255, 255, 0.35);
+}
+@keyframes v45Sway {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
+.v45-ornament {
+  display: inline-block;
+  font-size: 15px;
+  transform-origin: top center;
+  animation: v45Sway 3.1s ease-in-out infinite;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.18));
+  line-height: 1;
+}
+.v45-fade-out {
+  opacity: 0 !important;
+  transition: opacity 1.4s ease !important;
+}
+
+/* Subtle Per-Season UI Accent Tints (tasteful & clean!) */
+html[data-season="newyear"] .nav-item.active {
+  background: linear-gradient(135deg, rgba(14,165,233,0.18), rgba(99,102,241,0.14)) !important;
+  border-color: rgba(56,189,248,0.45) !important;
+}
+html[data-season="ramadan"] .nav-item.active {
+  background: linear-gradient(135deg, rgba(245,158,11,0.20), rgba(16,185,129,0.14)) !important;
+  border-color: rgba(245,158,11,0.48) !important;
+}
+html[data-season="ramadan"] .btn-primary {
+  background: linear-gradient(135deg, #059669, #d97706) !important;
+}
+html[data-season="eid"] .nav-item.active {
+  background: linear-gradient(135deg, rgba(236,72,153,0.18), rgba(139,92,246,0.15)) !important;
+  border-color: rgba(236,72,153,0.42) !important;
+}
+html[data-season="eid"] .btn-primary {
+  background: linear-gradient(135deg, #db2777, #7c3aed) !important;
+}
+html[data-season="target"] .nav-item.active {
+  background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(245,158,11,0.18)) !important;
+  border-color: rgba(16,185,129,0.5) !important;
+}
+html[data-season="target"] .btn-primary {
+  background: linear-gradient(135deg, #10b981, #f59e0b) !important;
+}
+
+  
+/* ==================== V46: FIXED HEADER-ANCHORED GARLAND, HIGH-ENERGY 8s BURST & INTERACTIVE THEMES ==================== */
+header.header-glass {
+  overflow: visible !important;
+}
+#v45HangingGarland, #v44TopGarland { display: none !important; }
+
+/* Anchored cleanly INSIDE <header> right along its bottom edge — NEVER overlaps navbar buttons! */
+#v46HangingGarland {
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 0;
+  right: 0;
+  height: 26px;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  pointer-events: none;
+  z-index: 24;
+  overflow: visible;
+  padding: 0 10px;
+}
+#v46HangingGarland::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(56,189,248,0.65), rgba(251,191,36,0.65), rgba(56,189,248,0.65), transparent);
+  opacity: 0.85;
+}
+html[data-season="ramadan"] #v46HangingGarland::before {
+  background: linear-gradient(90deg, transparent, rgba(245,158,11,0.85), rgba(16,185,129,0.75), rgba(245,158,11,0.85), transparent);
+}
+html[data-season="eid"] #v46HangingGarland::before {
+  background: linear-gradient(90deg, transparent, rgba(236,72,153,0.8), rgba(139,92,246,0.8), rgba(251,191,36,0.8), transparent);
+}
+html[data-season="target"] #v46HangingGarland::before {
+  background: linear-gradient(90deg, transparent, rgba(16,185,129,0.85), rgba(245,158,11,0.9), rgba(16,185,129,0.85), transparent);
+}
+
+.v46-ornament {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 14px;
+  line-height: 1;
+  transform-origin: top center;
+  animation: v46Sway 3.1s ease-in-out infinite;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.22));
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  margin-top: -1px;
+}
+.v46-ornament::before {
+  content: '';
+  display: block;
+  width: 1.5px;
+  height: var(--drop, 6px);
+  background: rgba(148, 163, 184, 0.72);
+  margin-bottom: -1px;
+}
+.v46-ornament:hover {
+  transform: scale(1.38) rotate(12deg) !important;
+  filter: drop-shadow(0 4px 10px rgba(251,191,36,0.75));
+}
+.v46-ornament.popping {
+  animation: v46Pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+@keyframes v46Sway {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
+@keyframes v46Pop {
+  0% { transform: scale(1) rotate(0deg); }
+  45% { transform: scale(1.65) rotate(-14deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+/* Keep navbar nav items neat & non-wrapping on desktop */
+#navHome {
+  padding: 6.5px 15px !important;
+  font-size: 13.5px !important;
+  font-weight: 900 !important;
+  border-radius: 12px !important;
+}
+
+/* Full-energy 8s celebratory overlay */
+#v46BurstLayer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 95;
+  overflow: hidden;
+  transition: opacity 1.8s ease;
+}
+#v46BurstLayer.v46-calming {
+  opacity: 0 !important;
+}
+.v46-particle {
+  position: absolute;
+  top: -10vh;
+  user-select: none;
+  will-change: transform, opacity;
+  animation: v46FallBurst var(--dur, 4.2s) linear infinite;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.12));
+}
+.v46-particle.up {
+  top: auto;
+  bottom: -10vh;
+  animation-name: v46FloatUpBurst;
+}
+.v46-particle.confetti {
+  top: auto;
+  bottom: 0;
+  animation: v46CannonShot var(--dur, 3.4s) cubic-bezier(0.16, 0.88, 0.38, 1) forwards;
+}
+@keyframes v46FallBurst {
+  0% { transform: translate3d(0, -10vh, 0) rotate(0deg) scale(var(--sc, 1)); opacity: 0; }
+  8% { opacity: 0.96; }
+  86% { opacity: 0.9; }
+  100% { transform: translate3d(var(--drift, 40px), 112vh, 0) rotate(var(--rot, 360deg)) scale(var(--sc, 1)); opacity: 0.1; }
+}
+@keyframes v46FloatUpBurst {
+  0% { transform: translate3d(0, 10vh, 0) rotate(0deg) scale(var(--sc, 1)); opacity: 0; }
+  10% { opacity: 0.95; }
+  86% { opacity: 0.88; }
+  100% { transform: translate3d(var(--drift, -35px), -118vh, 0) rotate(var(--rot, 40deg)) scale(var(--sc, 1)); opacity: 0; }
+}
+@keyframes v46CannonShot {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.5); opacity: 1; }
+  55% { transform: translate3d(var(--dx, 180px), var(--dy, -480px), 0) rotate(var(--rot, 420deg)) scale(var(--sc, 1.15)); opacity: 1; }
+  100% { transform: translate3d(calc(var(--dx, 180px) * 1.4), 120px, 0) rotate(calc(var(--rot, 420deg) * 1.6)) scale(0.8); opacity: 0; }
+}
+
+/* Interactive Click Burst Particle */
+.v46-click-spark {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  font-size: 16px;
+  animation: v46SparkPop 0.9s cubic-bezier(0.16, 0.88, 0.32, 1) forwards;
+}
+@keyframes v46SparkPop {
+  0% { transform: translate(0, 0) scale(0.6); opacity: 1; }
+  100% { transform: translate(var(--sx, 0px), var(--sy, 60px)) rotate(var(--sr, 180deg)) scale(1.1); opacity: 0; }
+}
+
+/* Occasion-specific ambient firework / glow rings (only during 8s burst!) */
+.v46-firework {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: v46FireworkRing var(--fdur, 1.8s) ease-out infinite;
+}
+@keyframes v46FireworkRing {
+  0% { transform: scale(0.2); opacity: 0; box-shadow: 0 0 0 0 var(--fc, rgba(251,191,36,0.9)); }
+  20% { opacity: 1; }
+  100% { transform: scale(11); opacity: 0; box-shadow: 0 0 18px 2px var(--fc, rgba(251,191,36,0)); }
+}
+
+/* Corner Glow for Ramadan / Target / New Year during burst */
+.v46-corner-glow {
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.32;
+  animation: v46PulseGlow 2.4s ease-in-out infinite;
+}
+@keyframes v46PulseGlow {
+  0%, 100% { opacity: 0.16; transform: scale(0.95); }
+  50% { opacity: 0.42; transform: scale(1.12); }
+}
+
+/* Subtle matching seasonal glow on active Hero ring card */
+html[data-season="newyear"] .ring-card.focus-active { box-shadow: 0 12px 30px rgba(56,189,248,0.28) !important; }
+html[data-season="ramadan"] .ring-card.focus-active { box-shadow: 0 12px 30px rgba(245,158,11,0.3) !important; }
+html[data-season="eid"] .ring-card.focus-active { box-shadow: 0 12px 30px rgba(236,72,153,0.28) !important; }
+html[data-season="target"] .ring-card.focus-active { box-shadow: 0 12px 30px rgba(16,185,129,0.32) !important; }
+
+  
+/* ==================== V47: BIRTHDAY BANNER & EMPLOYEES DIRECTORY ==================== */
+#v47BirthdayBanner {
+  border-radius: 18px;
+  padding: 13px 18px;
+  margin-bottom: 14px;
+  background: linear-gradient(135deg, rgba(236,72,153,0.16), rgba(245,158,11,0.18), rgba(139,92,246,0.16));
+  border: 1.5px solid rgba(236,72,153,0.45);
+  box-shadow: 0 10px 28px rgba(236,72,153,0.16);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  animation: v47BdayGlow 2.8s ease-in-out infinite;
+}
+html[data-theme="dark"] #v47BirthdayBanner {
+  background: linear-gradient(135deg, rgba(236,72,153,0.22), rgba(245,158,11,0.20), rgba(139,92,246,0.24));
+  border-color: rgba(244,114,182,0.55);
+}
+@keyframes v47BdayGlow {
+  0%, 100% { box-shadow: 0 8px 22px rgba(236,72,153,0.14); }
+  50% { box-shadow: 0 10px 30px rgba(245,158,11,0.28); }
+}
+.v47-bday-cake {
+  font-size: 26px;
+  display: inline-block;
+  animation: v47CakeBounce 1.8s ease-in-out infinite;
+}
+@keyframes v47CakeBounce {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-4px) rotate(4deg); }
+}
+#empDirModal {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(4px);
+}
+#empDirModal.hidden { display: none !important; }
+.v47-emp-card {
+  width: 100%;
+  max-width: 540px;
+  max-height: 92vh;
+  overflow-y: auto;
+  border-radius: 20px;
+  padding: 20px;
+  background: #ffffff;
+  color: #0f172a;
+  border: 1.5px solid rgba(148,163,184,0.35);
+  box-shadow: 0 24px 64px rgba(15,23,42,0.32);
+}
+html[data-theme="dark"] .v47-emp-card {
+  background: #0f172a;
+  color: #f8fafc;
+  border-color: rgba(255,255,255,0.16);
+}
+.v47-field-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  margin-bottom: 4px;
+  color: var(--text-muted);
+}
+.v47-input {
+  width: 100%;
+  border-radius: 11px;
+  padding: 8px 11px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: var(--surface);
+  color: var(--text);
+  border: 1.5px solid var(--border);
+  outline: none;
+}
+.v47-input:focus { border-color: #2563eb; }
+
   </style>
 </head>
 <body>
@@ -2527,24 +2864,9 @@ html[data-theme="dark"] #seasonThemePopover {
     <header class="header-glass sticky top-0 z-30">
       <div class="max-w-[1560px] mx-auto px-4 py-2 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <button type="button" data-nav="home" class="flex items-center gap-2.5 shrink-0 group">
-            <div class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-white text-xs shadow-sm transition group-hover:scale-105" style="background: linear-gradient(135deg, #2563eb, #4f46e5);">SS</div>
-            <div class="hidden sm:block text-right">
-              <div class="font-bold text-sm leading-tight" data-i18n="appName">SS Tasks Manager</div>
-              <div class="text-[11px] leading-tight flex items-center gap-1.5" style="color: var(--text-muted);">
-                <span class="w-1.5 h-1.5 rounded-full pulse-dot" style="background: var(--emerald);"></span>
-                <span id="headerMonthLabel" class="hidden">2026-12</span>
-                <select id="headerMonthSelect" title="اختيار الشهر" class="tabular font-extrabold text-[11px] rounded-md px-1.5 py-0.5 outline-none cursor-pointer" style="background:rgba(37,99,235,0.12); color:var(--accent); border:1px solid rgba(37,99,235,0.28);"></select>
-              </div>
-              <div class="header-sync-line tabular" style="margin-top:1px;">
-                <span id="headerDataUpdated" title="آخر تحديث للبيانات"></span>
-                <span class="header-sync-sep">/</span>
-                <span id="headerDurUpdated" title="آخر تحديث لمدة المكالمات"></span>
-              </div>
-            </div>
-          </button>
+          
 
-          <div class="h-6 w-px mx-1 hidden lg:block" style="background: var(--border);"></div>
+          
 
           <nav class="flex items-center gap-1 overflow-x-auto scrollbar-thin">
             <button type="button" data-nav="home" id="navHome" class="nav-item active px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
@@ -2664,6 +2986,7 @@ html[data-theme="dark"] #seasonThemePopover {
         </div>
       </div>
       <section id="homeSection" class="space-y-5 view-animate">
+        <div id="v47BirthdayBanner" class="hidden"></div>
         <!-- Hero Banner with Rotating Motivational Quote & Import Log Pill -->
         <div class="rounded-2xl text-white relative hero-banner-v18 shadow-md">
           <div class="hero-bg-clip">
@@ -2790,7 +3113,7 @@ html[data-theme="dark"] #seasonThemePopover {
               </div>
               <div id="leaderboardGrid" class="hero-top3-list"></div>
               <div id="heroWeightLegend" class="text-[9.5px] text-white/70 text-center pt-0.5 leading-tight">
-                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v44</span>
+                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v48</span>
               </div>
             </aside>
           </div>
@@ -3113,6 +3436,10 @@ html[data-theme="dark"] #seasonThemePopover {
             <input id="dcNewItemInput" type="text" placeholder="إضافة تاسك جديدة للروتين اليومي..." class="flex-1 min-w-[180px] rounded-xl px-3 py-1.5 text-xs font-bold outline-none" style="background:var(--surface); border:1.5px solid var(--border);">
             <button type="button" id="dcAddItemBtn" class="btn-primary rounded-xl px-3.5 py-1.5 text-xs font-extrabold">+ إضافة</button>
           </div>
+          <div id="dcAdminMatrixWrap" class="hidden pt-3 mt-2 overflow-x-auto" style="border-top:1.5px solid var(--border);">
+            <h4 class="text-xs font-extrabold mb-2" id="dcMatrixTitle">📊 متابعة إنجاز الموظفين اليوم</h4>
+            <div id="dcAdminMatrix"></div>
+          </div>
         </div>
 
         <!-- 1. Overdue & Today Follow-ups -->
@@ -3181,6 +3508,11 @@ html[data-theme="dark"] #seasonThemePopover {
             <span>الملخص التنفيذي</span>
             <span class="text-[10.5px] font-semibold" style="color:var(--text-muted);">كل الشارتات وتحليل التيم</span>
           </button>
+          <button type="button" id="hubEmployeesDirTile" data-nav="employeesDir" class="admin-hub-tile">
+            <span class="w-11 h-11 rounded-2xl flex items-center justify-center text-white shadow" style="background:linear-gradient(135deg,#ec4899,#8b5cf6);"><i data-lucide="id-card" class="w-5 h-5"></i></span>
+            <span id="hubEmpDirTileTitle">بيانات الموظفين</span>
+            <span id="hubEmpDirTileSub" class="text-[10.5px] font-semibold" style="color:var(--text-muted);">الملفات وأعياد الميلاد</span>
+          </button>
           <button type="button" id="hubPermsTile" data-nav="permissions" class="admin-hub-tile hidden">
             <span class="w-11 h-11 rounded-2xl flex items-center justify-center text-white shadow" style="background:linear-gradient(135deg,#f59e0b,#ea580c);"><i data-lucide="shield-check" class="w-5 h-5"></i></span>
             <span>إدارة الصلاحيات</span>
@@ -3229,6 +3561,42 @@ html[data-theme="dark"] #seasonThemePopover {
             <span>سجل رفع وتحديث البيانات (Import Log)</span>
           </h3>
           <div id="adminHubImportLog"></div>
+        </div>
+      </section>
+
+      <!-- ==================== V47: EMPLOYEES DIRECTORY SECTION ==================== -->
+      <section id="employeesDirSection" class="hidden space-y-5 view-animate">
+        <div class="inner-page-banner flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button type="button" data-nav="adminHub" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              <span id="empDirBackLbl">العودة لمركز الإدارة</span>
+            </button>
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2">
+                <i data-lucide="id-card" class="w-5 h-5 text-pink-500"></i>
+                <span id="empDirTitle">بيانات الموظفين وأعياد الميلاد</span>
+              </h2>
+              <p id="empDirSubtitle" class="text-xs" style="color: var(--text-muted);">سجل كامل لكل موظف (تليفون، تيم، وظيفة، تاريخ ميلاد، وملاحظات) — يظهر يوم عيد ميلاده لباقي الفريق تلقائياً!</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="empDirSeedBtn" class="btn-secondary rounded-xl px-3 py-2 text-xs font-bold">↻ استيراد أسماء الفريق</button>
+            <button type="button" id="empDirExportBtn" class="btn-secondary rounded-xl px-3 py-2 text-xs font-bold">⬇ تصدير CSV</button>
+            <button type="button" id="empDirAddBtn" class="btn-primary rounded-xl px-4 py-2 text-xs font-extrabold">+ إضافة موظف</button>
+          </div>
+        </div>
+
+        <div id="empDirStatsRow" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+
+        <div class="surface rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <input id="empDirSearchInput" type="text" placeholder="ابحث بالاسم، الإيميل، الفريق، أو رقم التليفون..." class="v47-input" style="max-width:340px;">
+            <span id="empDirSyncNote" class="text-[11px] font-bold" style="color:var(--text-muted);">متزامن سحابياً عبر Supabase</span>
+          </div>
+          <div class="overflow-x-auto">
+            <div id="empDirTableWrap"></div>
+          </div>
         </div>
       </section>
 
@@ -5343,7 +5711,7 @@ alter table public.students add column if not exists interest_rank text;`;
         const isAdmin = isRealAdmin();
         $('navLeadsLabel').textContent = isAdmin ? t('navAllLeads') : t('navMyLeads');
         $('motivationalQuote').textContent = QUOTES[state.lang][QUOTE_INDEX];
-        $('headerMonthLabel').textContent = currentMonthKey();
+        if ($('headerMonthLabel')) $('headerMonthLabel').textContent = currentMonthKey();
         if (state.profile) $('welcomeTitle').textContent = t('welcomeHi', state.profile.full_name || state.profile.email);
         if (state.user) renderAll();
       }
@@ -11737,8 +12105,8 @@ alter table public.students add column if not exists interest_rank text;`;
         const leg = $('heroWeightLegend');
         if (leg) {
           leg.innerHTML = isAr
-            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v44</span>'
-            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v44</span>';
+            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v48</span>'
+            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v48</span>';
         }
         const execOpt0 = $('execSummaryAgentFilter')?.options?.[0];
         if (execOpt0) execOpt0.textContent = isAr ? 'كل الفريق (All Team)' : 'All Team';
@@ -13640,8 +14008,857 @@ alter table public.students add column if not exists interest_rank text;`;
         populateMonthSelectors();
       }
 
-      renderSeasonOverlay();
+      /* V47: single boot render in V46 */
       setTimeout(() => { if (state.user) loadSeasonSettingsCloud(); }, 900);
+
+
+      // ================== V45: HANGING GARLAND, 8s PARTICLE BURST, ADMIN DAILY CHECKLIST MATRIX & FULL I18N ==================
+      let _v45BurstTimer = null;
+
+      renderSeasonOverlay = function() {
+        document.getElementById('v44SeasonOverlay')?.remove();
+        document.getElementById('v44TopGarland')?.remove();
+        document.getElementById('v45HangingGarland')?.remove();
+        clearTimeout(_v45BurstTimer);
+
+        const btn = $('seasonThemeBtn');
+        const theme = SEASON_THEMES[state.activeSeasonTheme] || SEASON_THEMES.newyear;
+        if (btn) {
+          btn.textContent = theme.icon;
+          btn.classList.toggle('active', state.seasonEnabled);
+        }
+        if (!state.seasonEnabled) {
+          document.documentElement.removeAttribute('data-season');
+          return;
+        }
+        document.documentElement.setAttribute('data-season', state.activeSeasonTheme || 'newyear');
+
+        // 1) Persistent Hanging Garland clearly anchored right below the Top Navbar!
+        const garland = document.createElement('div');
+        garland.id = 'v45HangingGarland';
+        const headerEl = document.querySelector('header');
+        if (headerEl) garland.style.top = Math.max(46, headerEl.getBoundingClientRect().height - 4) + 'px';
+        garland.innerHTML = theme.garland.map((g, i) => `<span class="v45-ornament" style="animation-delay:${(i * 0.24).toFixed(2)}s">${g}</span>`).join('');
+        document.body.appendChild(garland);
+
+        // 2) Gentle Falling/Floating Particles for first ~8 seconds ONLY after refresh/switch, then fade out & remove!
+        const overlay = document.createElement('div');
+        overlay.id = 'v44SeasonOverlay';
+        for (let i = 0; i < theme.count; i++) {
+          const p = document.createElement('span');
+          p.className = 'v44-particle' + (theme.dir === 'up' ? ' up' : '');
+          p.textContent = theme.symbols[i % theme.symbols.length];
+          p.style.left = `${(i * 4.7 + (i % 3) * 2.1) % 98}%`;
+          p.style.fontSize = `${12 + (i % 4) * 3}px`;
+          p.style.animationDuration = `${5 + (i % 5) * 1.1}s`;
+          p.style.animationDelay = `${(i * 0.25) % 2.2}s`;
+          overlay.appendChild(p);
+        }
+        document.body.appendChild(overlay);
+        _v45BurstTimer = setTimeout(() => {
+          overlay.classList.add('v45-fade-out');
+          setTimeout(() => overlay.remove(), 1500);
+        }, 8000);
+      };
+
+      // Sync each agent's daily check-offs to Supabase app_settings so Admin sees live who finished what!
+      state.teamDailyChecks = safeStorage.getJson(`crm_team_dc_${todayStr()}`, {});
+
+      async function loadTeamDailyChecksCloud() {
+        try {
+          const key = `daily_checks_${todayStr()}`;
+          const { data } = await sb.from('app_settings').select('value').eq('key', key).maybeSingle();
+          if (data?.value && typeof data.value === 'object') {
+            state.teamDailyChecks = data.value;
+            safeStorage.set(`crm_team_dc_${todayStr()}`, JSON.stringify(data.value));
+          }
+        } catch (e) {}
+        renderAdminChecklistMatrix();
+      }
+
+      const _v45OrigSetTodayChecked = setTodayCheckedMap;
+      setTodayCheckedMap = function(m) {
+        _v45OrigSetTodayChecked(m);
+        const me = state.agentViewAs || state.profile?.agent_name || state.profile?.email || 'agent';
+        state.teamDailyChecks = { ...(state.teamDailyChecks || {}), [me]: m };
+        safeStorage.set(`crm_team_dc_${todayStr()}`, JSON.stringify(state.teamDailyChecks));
+        if (typeof sbUpsertSetting === 'function') {
+          sbUpsertSetting(`daily_checks_${todayStr()}`, state.teamDailyChecks).catch(() => {});
+        }
+        renderAdminChecklistMatrix();
+      };
+
+      function renderAdminChecklistMatrix() {
+        const wrap = $('dcAdminMatrixWrap');
+        const box = $('dcAdminMatrix');
+        if (!wrap || !box) return;
+        const isAdm = isRealAdmin();
+        wrap.classList.toggle('hidden', !isAdm);
+        if (!isAdm) return;
+
+        const items = state.dailyChecklistItems || [];
+        const agents = [...new Set([...(state.registeredAgents || []), ...Object.keys(state.teamDailyChecks || {})])].filter(Boolean).sort();
+        const isAr = state.lang === 'ar';
+        if (!items.length || !agents.length) {
+          box.innerHTML = `<div class="text-xs py-2 text-center" style="color:var(--text-muted);">${isAr ? 'لا توجد بيانات بعد.' : 'No data yet.'}</div>`;
+          return;
+        }
+        box.innerHTML = `
+          <table class="arena-table-v31">
+            <thead>
+              <tr>
+                <th style="text-align:right;">${isAr ? 'اسم الموظف' : 'Agent Name'}</th>
+                ${items.map(it => `<th>${escapeHtml(it.label)}</th>`).join('')}
+                <th>${isAr ? 'الإنجاز' : 'Progress'}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${agents.map(ag => {
+                const map = state.teamDailyChecks?.[ag] || {};
+                const done = items.filter(it => Boolean(map[it.id])).length;
+                const clean = escapeHtml(String(ag).replace(/^EGSS-|^EGCC-/i, ''));
+                return `<tr>
+                  <td style="text-align:right; font-weight:700;">${clean}</td>
+                  ${items.map(it => `<td class="text-center text-sm">${map[it.id] ? '✅' : '⏳'}</td>`).join('')}
+                  <td class="text-center font-black tabular ${done === items.length ? 'text-emerald-600' : 'text-amber-500'}">${done} / ${items.length}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>`;
+      }
+
+      const _v45OrigRenderDC = renderDailyChecklist;
+      renderDailyChecklist = function() {
+        _v45OrigRenderDC();
+        renderAdminChecklistMatrix();
+      };
+
+      // Complete AR/EN Bilingual sync for all V41-V45 additions
+      const _v45OrigApplyLang = applyLang;
+      applyLang = function() {
+        _v45OrigApplyLang();
+        const isAr = state.lang === 'ar';
+        const set = (id, ar, en) => { const el = $(id); if (el) el.textContent = isAr ? ar : en; };
+        set('qtPricesLbl', 'الأسعار والباقات', 'Prices & Packages');
+        set('qtReportLbl', 'تقرير الطالب', 'Student Report');
+        set('heroAdminHubLbl', 'مركز الإدارة (Admin Hub)', 'Admin Hub');
+        set('dcMatrixTitle', '📊 متابعة إنجاز الموظفين اليوم', '📊 Daily Checklist Completion Matrix');
+        set('navTodayTasksLbl', 'مهام اليوم', "Today's Tasks");
+        const qtBtn = $('quickToolsBtn')?.querySelector('span');
+        if (qtBtn) qtBtn.textContent = isAr ? '⚡ أدوات سريعة' : '⚡ Quick Tools';
+        set('todayTasksTitle', "مهام اليوم (Today's Tasks)", "Today's Tasks");
+        set('ttFuHeading', 'متابعات متأخرة ومطلوبة اليوم', "Overdue & Today's Follow-ups");
+        set('ttPotHeading', 'عملاء محتملين موعدهم اليوم', 'Potential Leads Due Today');
+        set('ttRefHeading', 'إحالات قيد المتابعة (Referrals)', 'Pending Referrals');
+        if (state.view === 'todayTasks') renderAdminChecklistMatrix();
+      };
+
+      /* V47: single boot render in V46 */
+      setTimeout(() => { if (state.user) loadTeamDailyChecksCloud(); }, 1300);
+
+
+      // ================== V46: FIXED HEADER-ANCHORED GARLAND, RICH 8s CELEBRATION BURST & INTERACTIVITY ==================
+      const V46_THEME_CONFIG = {
+        newyear: {
+          icon: '❄️',
+          labelAr: 'رأس السنة (ثلج وألعاب نارية)',
+          labelEn: 'New Year (Snow & Fireworks)',
+          symbols: ['❄️', '❅', '✨', '⭐', '🌟', '🎉', '💫'],
+          garland: ['❄️', '✨', '🔔', '⭐', '🔴', '✨', '🟢', '⭐', '❄️', '🔔', '🟡', '✨', '🔴', '⭐', '🟢', '✨'],
+          dir: 'down',
+          count: 58,
+          fireworks: ['#38bdf8', '#fbbf24', '#a78bfa'],
+          glow: 'rgba(56,189,248,0.55)',
+          cannons: true
+        },
+        ramadan: {
+          icon: '🌙',
+          labelAr: 'رمضان كريم (فوانيس وهلال)',
+          labelEn: 'Ramadan (Lanterns & Stars)',
+          symbols: ['🏮', '🌙', '✨', '⭐', '🌟', '💫'],
+          garland: ['🏮', '✨', '🌙', '⭐', '🏮', '🌟', '🌙', '✨', '🏮', '⭐', '🌙', '🌟', '🏮', '✨'],
+          dir: 'down',
+          count: 46,
+          fireworks: ['#fbbf24', '#10b981', '#f59e0b'],
+          glow: 'rgba(245,158,11,0.55)',
+          cannons: false
+        },
+        eid: {
+          icon: '🎈',
+          labelAr: 'عيد سعيد (بالونات واحتفال)',
+          labelEn: 'Eid (Balloons & Confetti)',
+          symbols: ['🎈', '🎉', '🎊', '✨', '💜', '💛', '🌟'],
+          garland: ['🎈', '✨', '🎉', '💛', '🎈', '💜', '🎊', '✨', '🎈', '🎉', '💛', '✨', '🎈', '💜'],
+          dir: 'up',
+          count: 54,
+          fireworks: ['#ec4899', '#8b5cf6', '#fbbf24'],
+          glow: 'rgba(236,72,153,0.48)',
+          cannons: true
+        },
+        target: {
+          icon: '🏆',
+          labelAr: 'تحقيق التارجت (احتفال كبير)',
+          labelEn: 'Target Hit (Big Celebration)',
+          symbols: ['🏆', '🥇', '🎉', '🎊', '✨', '💰', '🔥', '⭐'],
+          garland: ['🏆', '✨', '🥇', '🎉', '🎊', '🔥', '🏆', '✨', '🥇', '🎉', '🎊', '✨', '🏆', '🥇'],
+          dir: 'down',
+          count: 68,
+          fireworks: ['#10b981', '#fbbf24', '#34d399'],
+          glow: 'rgba(16,185,129,0.55)',
+          cannons: true
+        }
+      };
+
+      let _v46BurstTimeout = null;
+      let _v46CleanupTimeout = null;
+
+      function v46SpawnClickSparks(x, y, symbols) {
+        const count = 10;
+        for (let i = 0; i < count; i++) {
+          const sp = document.createElement('span');
+          sp.className = 'v46-click-spark';
+          sp.textContent = symbols[i % symbols.length];
+          sp.style.left = `${x}px`;
+          sp.style.top = `${y}px`;
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+          const dist = 42 + Math.random() * 58;
+          sp.style.setProperty('--sx', `${Math.cos(angle) * dist}px`);
+          sp.style.setProperty('--sy', `${Math.sin(angle) * dist + 28}px`);
+          sp.style.setProperty('--sr', `${Math.floor((Math.random() - 0.5) * 360)}deg`);
+          document.body.appendChild(sp);
+          setTimeout(() => sp.remove(), 950);
+        }
+      }
+
+      renderSeasonOverlay = function() {
+        document.getElementById('v44SeasonOverlay')?.remove();
+        document.getElementById('v44TopGarland')?.remove();
+        document.getElementById('v45HangingGarland')?.remove();
+        document.getElementById('v46HangingGarland')?.remove();
+        document.getElementById('v46BurstLayer')?.remove();
+        clearTimeout(_v46BurstTimeout);
+        clearTimeout(_v46CleanupTimeout);
+
+        const btn = $('seasonThemeBtn');
+        const key = V46_THEME_CONFIG[state.activeSeasonTheme] ? state.activeSeasonTheme : 'newyear';
+        const theme = V46_THEME_CONFIG[key];
+        if (btn) {
+          btn.textContent = theme.icon;
+          btn.classList.toggle('active', state.seasonEnabled);
+          btn.title = state.lang === 'ar'
+            ? 'تشغيل/إيقاف زينة المناسبة (دبل كليك للأدمن لاختيار المناسبة)'
+            : 'Toggle seasonal theme (double-click for Admin picker)';
+        }
+        if (!state.seasonEnabled) {
+          document.documentElement.removeAttribute('data-season');
+          return;
+        }
+        document.documentElement.setAttribute('data-season', key);
+
+        // 1) Header-Anchored Interactive Hanging Garland (NEVER overlaps navbar!)
+        const headerEl = document.querySelector('header');
+        const garland = document.createElement('div');
+        garland.id = 'v46HangingGarland';
+        garland.innerHTML = theme.garland.map((g, i) => {
+          const drop = 4 + (i % 3) * 5;
+          const delay = (i * 0.21).toFixed(2);
+          return `<span class="v46-ornament" style="--drop:${drop}px; animation-delay:${delay}s" data-idx="${i}">${g}</span>`;
+        }).join('');
+        garland.querySelectorAll('.v46-ornament').forEach(el => {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            el.classList.remove('popping');
+            void el.offsetWidth;
+            el.classList.add('popping');
+            const rect = el.getBoundingClientRect();
+            v46SpawnClickSparks(rect.left + rect.width / 2, rect.top + rect.height / 2, theme.symbols);
+          });
+        });
+        if (headerEl) {
+          headerEl.appendChild(garland);
+        } else {
+          garland.style.position = 'fixed';
+          garland.style.top = '0';
+          document.body.appendChild(garland);
+        }
+
+        // 2) Full-Energy 8-Second Celebration Burst (then smoothly fades out & calms down!)
+        const burst = document.createElement('div');
+        burst.id = 'v46BurstLayer';
+
+        // Corner ambient glow during burst
+        const gLeft = document.createElement('div');
+        gLeft.className = 'v46-corner-glow';
+        gLeft.style.cssText = `top:-120px; left:-100px; background:${theme.glow};`;
+        const gRight = document.createElement('div');
+        gRight.className = 'v46-corner-glow';
+        gRight.style.cssText = `top:-120px; right:-100px; background:${theme.glow}; animation-delay:1.1s;`;
+        burst.appendChild(gLeft);
+        burst.appendChild(gRight);
+
+        // Firework / Sparkle rings in upper half
+        const fwCoords = [
+          { top: '16%', left: '14%', delay: '0.2s' },
+          { top: '22%', left: '84%', delay: '0.9s' },
+          { top: '34%', left: '50%', delay: '1.6s' },
+          { top: '18%', left: '68%', delay: '2.4s' }
+        ];
+        fwCoords.forEach((fc, idx) => {
+          const fw = document.createElement('span');
+          fw.className = 'v46-firework';
+          fw.style.top = fc.top;
+          fw.style.left = fc.left;
+          fw.style.setProperty('--fc', theme.fireworks[idx % theme.fireworks.length]);
+          fw.style.setProperty('--fdur', `${1.7 + (idx % 3) * 0.45}s`);
+          fw.style.animationDelay = fc.delay;
+          burst.appendChild(fw);
+        });
+
+        // Dense falling/rising particles
+        for (let i = 0; i < theme.count; i++) {
+          const p = document.createElement('span');
+          p.className = 'v46-particle' + (theme.dir === 'up' ? ' up' : '');
+          p.textContent = theme.symbols[i % theme.symbols.length];
+          p.style.left = `${(i * 1.9 + (i % 7) * 3.1) % 97}%`;
+          p.style.fontSize = `${13 + (i % 5) * 4}px`;
+          const dur = (theme.dir === 'up' ? 4.2 : 3.4) + (i % 6) * 0.65;
+          p.style.setProperty('--dur', `${dur.toFixed(2)}s`);
+          p.style.setProperty('--drift', `${((i % 2 === 0 ? 1 : -1) * (24 + (i % 5) * 16))}px`);
+          p.style.setProperty('--rot', `${(i % 2 === 0 ? 1 : -1) * (theme.dir === 'up' ? 35 : 300)}deg`);
+          p.style.setProperty('--sc', `${(0.85 + (i % 4) * 0.16).toFixed(2)}`);
+          p.style.animationDelay = `${((i * 0.11) % 2.8).toFixed(2)}s`;
+          burst.appendChild(p);
+        }
+
+        // Side confetti cannons shooting upward from bottom corners (New Year / Eid / Target)
+        if (theme.cannons) {
+          for (let i = 0; i < 20; i++) {
+            const fromLeft = i % 2 === 0;
+            const c = document.createElement('span');
+            c.className = 'v46-particle confetti';
+            c.textContent = theme.symbols[(i + 2) % theme.symbols.length];
+            c.style.left = fromLeft ? `${2 + (i % 4) * 2}%` : `${91 + (i % 4) * 2}%`;
+            c.style.fontSize = `${15 + (i % 3) * 4}px`;
+            c.style.setProperty('--dx', `${(fromLeft ? 1 : -1) * (120 + (i % 6) * 58)}px`);
+            c.style.setProperty('--dy', `-${320 + (i % 5) * 75}px`);
+            c.style.setProperty('--rot', `${(fromLeft ? 1 : -1) * (320 + i * 25)}deg`);
+            c.style.setProperty('--dur', `${2.6 + (i % 4) * 0.45}s`);
+            c.style.animationDelay = `${(i * 0.14).toFixed(2)}s`;
+            burst.appendChild(c);
+          }
+        }
+
+        document.body.appendChild(burst);
+
+        // After 8 seconds: smoothly calm down & remove heavy burst layer (garland stays!)
+        _v46BurstTimeout = setTimeout(() => {
+          burst.classList.add('v46-calming');
+          _v46CleanupTimeout = setTimeout(() => burst.remove(), 1900);
+        }, 8000);
+      };
+
+      // Inject a Replay Celebration button whenever the Admin theme popover opens
+      const _v46Obs = new MutationObserver(() => {
+        const pop = document.getElementById('seasonThemePopover');
+        if (!pop || pop.querySelector('#v46ReplayBurstBtn')) return;
+        const btn = document.createElement('button');
+        btn.id = 'v46ReplayBurstBtn';
+        btn.type = 'button';
+        btn.className = 'season-opt-btn mt-2';
+        btn.style.cssText = 'justify-content:center; border-color:rgba(245,158,11,0.5); background:rgba(245,158,11,0.14);';
+        btn.textContent = state.lang === 'ar' ? '🎉 إعادة الاحتفال (8 ثواني)' : '🎉 Replay Celebration (8s)';
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          state.seasonEnabled = true;
+          renderSeasonOverlay();
+        });
+        pop.appendChild(btn);
+      });
+      _v46Obs.observe(document.body, { childList: true });
+
+      // Trigger V46 right away so updated garland mounts cleanly inside <header>
+      renderSeasonOverlay();
+
+
+      // ================== V47: STRICT MONTH FILTERING, EMPLOYEES DIRECTORY & TEAM BIRTHDAY BANNER ==================
+      // 1) Fix liveBackupInMem to capture & restore ALL datasets so empty months show TRUE ZEROS everywhere!
+      captureLiveDataToMem = function() {
+        if (!state.liveBackupInMem) {
+          state.liveBackupInMem = {
+            students: Array.isArray(state.students) ? state.students : [],
+            ccRows: Array.isArray(state.ccRows) ? state.ccRows : [],
+            ftRows: Array.isArray(state.ftRows) ? state.ftRows : [],
+            ecRows: Array.isArray(state.ecRows) ? state.ecRows : [],
+            cashRows: Array.isArray(state.cashRows) ? state.cashRows : [],
+            durationRows: Array.isArray(state.durationRows) ? state.durationRows : [],
+            durationMtdRows: Array.isArray(state.durationMtdRows) ? state.durationMtdRows : [],
+            monthlyDurationRows: Array.isArray(state.monthlyDurationRows) ? state.monthlyDurationRows : [],
+            qualityRows: Array.isArray(state.qualityRows) ? state.qualityRows : [],
+            allocRows: Array.isArray(state.allocRows) ? state.allocRows : [],
+            teamBenchmarks: state.teamBenchmarks ? { ...state.teamBenchmarks } : { today_benchmark: 0, small_team: 0, big_team: 0, company: 0 },
+            teamSnapshot: Array.isArray(state.teamSnapshot) ? state.teamSnapshot : []
+          };
+        }
+      };
+
+      restoreLiveDataFromMem = function() {
+        if (!state.liveBackupInMem) return;
+        const b = state.liveBackupInMem;
+        state.students = b.students || [];
+        state.ccRows = b.ccRows || [];
+        state.ftRows = b.ftRows || [];
+        state.ecRows = b.ecRows || [];
+        state.cashRows = b.cashRows || [];
+        state.durationRows = b.durationRows || [];
+        state.durationMtdRows = b.durationMtdRows || [];
+        state.monthlyDurationRows = b.monthlyDurationRows || [];
+        state.qualityRows = b.qualityRows || [];
+        state.allocRows = b.allocRows || [];
+        state.teamBenchmarks = b.teamBenchmarks || { today_benchmark: 0, small_team: 0, big_team: 0, company: 0 };
+        state.teamSnapshot = b.teamSnapshot || [];
+        state.liveBackupInMem = null;
+      };
+
+      switchToMonth = async function(mk) {
+        if (!mk) return;
+        const isAr = state.lang === 'ar';
+        if (mk === state.liveDataMonth) {
+          state.activeMonth = mk;
+          state.isViewingArchive = false;
+          restoreLiveDataFromMem();
+          $('v41ArchiveBanner')?.classList.add('hidden');
+          populateMonthSelectors();
+          renderAll();
+          if (state.view === 'execSummary') renderExecutiveSummary();
+          return;
+        }
+        captureLiveDataToMem();
+        let snap = null;
+        try {
+          const { data } = await sb.from('app_settings').select('value').eq('key', `month_snapshot_${mk}`).maybeSingle();
+          if (data?.value) snap = data.value;
+        } catch (e) {}
+        if (!snap) snap = safeStorage.getJson(`crm_month_snapshot_${mk}`, null);
+
+        state.activeMonth = mk;
+        state.isViewingArchive = true;
+        if (snap) {
+          state.students = Array.isArray(snap.students) ? snap.students : [];
+          state.ccRows = snap.ccRows || [];
+          state.ftRows = snap.ftRows || [];
+          state.ecRows = snap.ecRows || [];
+          state.cashRows = snap.cashRows || [];
+          state.durationRows = snap.durationRows || [];
+          state.durationMtdRows = snap.durationMtdRows || [];
+          state.monthlyDurationRows = snap.monthlyDurationRows || [];
+          state.qualityRows = snap.qualityRows || [];
+          state.allocRows = snap.allocRows || [];
+          state.teamBenchmarks = snap.teamBenchmarks || { today_benchmark: 0, small_team: 0, big_team: 0, company: 0 };
+          state.teamSnapshot = snap.teamSnapshot || [];
+          if ($('v41ArchiveText')) {
+            $('v41ArchiveText').textContent = isAr
+              ? `📦 تعرض الآن أرشيف ${formatMonthLabelAr(mk)} (محفوظ سحابياً)`
+              : `📦 Viewing saved cloud archive for ${mk}`;
+          }
+        } else {
+          // STRICT CLEAN ZERO STATE for ANY month without uploaded data yet (e.g. January 2027)!
+          state.students = [];
+          state.ccRows = [];
+          state.ftRows = [];
+          state.ecRows = [];
+          state.cashRows = [];
+          state.durationRows = [];
+          state.durationMtdRows = [];
+          state.monthlyDurationRows = [];
+          state.qualityRows = [];
+          state.allocRows = [];
+          state.teamBenchmarks = { today_benchmark: typeof getDefaultTodayBenchmarkPct === 'function' ? getDefaultTodayBenchmarkPct() : 0, small_team: 0, big_team: 0, company: 0 };
+          state.teamSnapshot = [];
+          if ($('v41ArchiveText')) {
+            const liveLbl = formatMonthLabelAr(state.liveDataMonth);
+            $('v41ArchiveText').innerHTML = isAr
+              ? `📭 شهر <b>${formatMonthLabelAr(mk)}</b> لا توجد له بيانات مرفوعة بعد — كل الأرقام <b>صفر</b> حتى يتم رفع شيتات هذا الشهر. <button type="button" id="v47JumpLiveMonthBtn" class="underline font-extrabold mr-2 text-blue-600">عرض بيانات ${liveLbl}</button>`
+              : `📭 No data uploaded yet for <b>${mk}</b> — all numbers show <b>0</b> until sheets are uploaded. <button type="button" id="v47JumpLiveMonthBtn" class="underline font-extrabold ml-2 text-blue-600">View ${state.liveDataMonth}</button>`;
+            $('v47JumpLiveMonthBtn')?.addEventListener('click', () => switchToMonth(state.liveDataMonth));
+          }
+        }
+        $('v41ArchiveBanner')?.classList.remove('hidden');
+        $('v41UpdateArchiveBtn')?.classList.toggle('hidden', !isRealAdmin());
+        populateMonthSelectors();
+        renderAll();
+        if (state.view === 'execSummary') renderExecutiveSummary();
+      };
+
+      // When saving a snapshot, include students & duration/quality/alloc rows too!
+      const _v47OrigSaveSnap = typeof saveMonthSnapshot === 'function' ? saveMonthSnapshot : null;
+      if (_v47OrigSaveSnap) {
+        saveMonthSnapshot = async function(mk) {
+          try {
+            const snap = {
+              saved_at: new Date().toISOString(),
+              saved_by: state.profile?.email || '',
+              students: Array.isArray(state.students) ? state.students : [],
+              ccRows: state.ccRows || [],
+              ftRows: state.ftRows || [],
+              ecRows: state.ecRows || [],
+              cashRows: state.cashRows || [],
+              durationRows: state.durationRows || [],
+              durationMtdRows: state.durationMtdRows || [],
+              monthlyDurationRows: state.monthlyDurationRows || [],
+              qualityRows: state.qualityRows || [],
+              allocRows: state.allocRows || [],
+              teamBenchmarks: state.teamBenchmarks || {},
+              teamSnapshot: state.teamSnapshot || []
+            };
+            safeStorage.set(`crm_month_snapshot_${mk}`, JSON.stringify(snap));
+            if (typeof sbUpsertSetting === 'function') await sbUpsertSetting(`month_snapshot_${mk}`, snap);
+            const idx = [...new Set([...(state.archiveMonths || []), mk])].sort();
+            state.archiveMonths = idx;
+            safeStorage.set('crm_archive_months', JSON.stringify(idx));
+            if (typeof sbUpsertSetting === 'function') await sbUpsertSetting('monthly_archives_index', idx);
+            populateMonthSelectors();
+            showToast(`تم حفظ أرشيف شهر ${formatMonthLabelAr(mk)} بنجاح`);
+          } catch (e) {
+            showToast('تعذر حفظ الأرشيف', true);
+          }
+        };
+      }
+
+      // Enforce month filter automatically after cloud data finishes loading!
+      const _v47OrigLoadShared = typeof loadSharedCloudData === 'function' ? loadSharedCloudData : null;
+      if (_v47OrigLoadShared) {
+        loadSharedCloudData = async function() {
+          await _v47OrigLoadShared();
+          try { await loadEmployeesDirectoryCloud(); } catch (e) {}
+          try {
+            const want = state.activeMonth || currentMonthKey();
+            if (want !== state.liveDataMonth) {
+              await switchToMonth(want);
+            }
+          } catch (e) {}
+        };
+      }
+
+      // 2) EMPLOYEES DIRECTORY (Supabase app_settings.employees_directory)
+      state.employeesDirectory = safeStorage.getJson('crm_employees_directory', []);
+      let _v47BdayBurstDone = false;
+
+      async function loadEmployeesDirectoryCloud() {
+        try {
+          const { data } = await sb.from('app_settings').select('value').eq('key', 'employees_directory').maybeSingle();
+          if (Array.isArray(data?.value)) {
+            state.employeesDirectory = data.value;
+            safeStorage.set('crm_employees_directory', JSON.stringify(data.value));
+          }
+        } catch (e) {}
+        renderBirthdayBanner();
+        if (state.view === 'employeesDir') renderEmployeesDirectory();
+      }
+
+      async function saveEmployeesDirectoryCloud() {
+        safeStorage.set('crm_employees_directory', JSON.stringify(state.employeesDirectory || []));
+        try {
+          if (typeof sbUpsertSetting === 'function') {
+            await sbUpsertSetting('employees_directory', state.employeesDirectory || []);
+          }
+        } catch (e) {}
+        renderBirthdayBanner();
+        if (state.view === 'employeesDir') renderEmployeesDirectory();
+      }
+
+      function v47TodayMonthDay() {
+        const d = new Date();
+        return String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function v47DaysUntilBirthday(bdayStr) {
+        if (!bdayStr || !/^\d{4}-\d{2}-\d{2}$/.test(bdayStr)) return null;
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const [, mm, dd] = bdayStr.split('-').map(Number);
+        let next = new Date(now.getFullYear(), mm - 1, dd);
+        if (next < today) next = new Date(now.getFullYear() + 1, mm - 1, dd);
+        return Math.round((next - today) / 86400000);
+      }
+
+      function v47LaunchBirthdayBurst() {
+        const symbols = ['🎂', '🎈', '🎉', '🎊', '✨', '🥳', '🎁', '💖'];
+        const layer = document.createElement('div');
+        layer.style.cssText = 'position:fixed; inset:0; pointer-events:none; z-index:9997; overflow:hidden; transition:opacity 1.5s ease;';
+        for (let i = 0; i < 40; i++) {
+          const s = document.createElement('span');
+          s.className = 'v46-particle' + (i % 3 === 0 ? ' up' : '');
+          s.textContent = symbols[i % symbols.length];
+          s.style.left = `${(i * 2.6 + (i % 5) * 1.9) % 97}%`;
+          s.style.fontSize = `${15 + (i % 4) * 5}px`;
+          s.style.setProperty('--dur', `${3.2 + (i % 5) * 0.5}s`);
+          s.style.setProperty('--drift', `${(i % 2 === 0 ? 1 : -1) * (20 + (i % 4) * 18)}px`);
+          s.style.setProperty('--rot', `${(i % 2 === 0 ? 1 : -1) * 260}deg`);
+          s.style.setProperty('--sc', '1');
+          s.style.animationDelay = `${((i * 0.1) % 1.8).toFixed(2)}s`;
+          layer.appendChild(s);
+        }
+        document.body.appendChild(layer);
+        setTimeout(() => { layer.style.opacity = '0'; setTimeout(() => layer.remove(), 1600); }, 5200);
+      }
+
+      function renderBirthdayBanner() {
+        const banner = $('v47BirthdayBanner');
+        if (!banner) return;
+        const list = (state.employeesDirectory || []).filter(e => {
+          if (!e?.birthday || !/^\d{4}-\d{2}-\d{2}$/.test(e.birthday)) return false;
+          return e.birthday.slice(5) === v47TodayMonthDay();
+        });
+        if (!list.length) {
+          banner.classList.add('hidden');
+          banner.innerHTML = '';
+          return;
+        }
+        const isAr = state.lang === 'ar';
+        const names = list.map(e => escapeHtml(e.full_name || e.username || '')).filter(Boolean).join(isAr ? ' و ' : ' & ');
+        banner.classList.remove('hidden');
+        banner.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="v47-bday-cake">🎂</span>
+            <div>
+              <div class="text-sm font-black">${isAr ? `🎉 النهارده عيد ميلاد ${names}!` : `🎉 Today is ${names}'s Birthday!`}</div>
+              <div class="text-xs font-semibold" style="color:var(--text-muted);">${isAr ? 'كل سنة وأنت طيب وبخير يا بطل — نتمنى لك سنة مليانة نجاح وتألق 🎈✨' : 'Wishing you an amazing year filled with success and happiness! 🎈✨'}</div>
+            </div>
+          </div>
+          <button type="button" id="v47CelebrateBdayBtn" class="btn-primary rounded-xl px-4 py-2 text-xs font-extrabold" style="background:linear-gradient(135deg,#ec4899,#f59e0b);">
+            ${isAr ? '🎊 احتفل معاه!' : '🎊 Celebrate!'}
+          </button>`;
+        $('v47CelebrateBdayBtn')?.addEventListener('click', v47LaunchBirthdayBurst);
+
+        if (!_v47BdayBurstDone && state.user) {
+          _v47BdayBurstDone = true;
+          setTimeout(v47LaunchBirthdayBurst, 1500);
+        }
+      }
+
+      function renderEmployeesDirectory() {
+        const isAdm = isRealAdmin();
+        const isAr = state.lang === 'ar';
+        const all = state.employeesDirectory || [];
+        const q = ($('empDirSearchInput')?.value || '').trim().toLowerCase();
+        const filtered = all.filter(e => {
+          if (!q) return true;
+          return [e.full_name, e.username, e.phone, e.team, e.job_title, e.notes].some(v => String(v || '').toLowerCase().includes(q));
+        });
+
+        const todayBdays = all.filter(e => e?.birthday && e.birthday.slice(5) === v47TodayMonthDay()).length;
+        const upcoming30 = all.filter(e => {
+          const d = v47DaysUntilBirthday(e?.birthday);
+          return d !== null && d > 0 && d <= 30;
+        }).length;
+
+        const statsEl = $('empDirStatsRow');
+        if (statsEl) {
+          statsEl.innerHTML = `
+            <div class="surface rounded-2xl p-3.5 text-center">
+              <div class="text-[11px] font-bold" style="color:var(--text-muted);">${isAr ? 'إجمالي الموظفين' : 'Total Employees'}</div>
+              <div class="text-xl font-black tabular mt-0.5">${all.length}</div>
+            </div>
+            <div class="surface rounded-2xl p-3.5 text-center" style="border-top:3px solid #ec4899;">
+              <div class="text-[11px] font-bold text-pink-500">${isAr ? '🎂 أعياد ميلاد اليوم' : '🎂 Birthdays Today'}</div>
+              <div class="text-xl font-black tabular mt-0.5 text-pink-600">${todayBdays}</div>
+            </div>
+            <div class="surface rounded-2xl p-3.5 text-center" style="border-top:3px solid #f59e0b;">
+              <div class="text-[11px] font-bold text-amber-500">${isAr ? '🎈 قادمة خلال 30 يوم' : '🎈 Upcoming (30d)'}</div>
+              <div class="text-xl font-black tabular mt-0.5 text-amber-600">${upcoming30}</div>
+            </div>`;
+        }
+
+        const wrap = $('empDirTableWrap');
+        if (!wrap) return;
+        if (!filtered.length) {
+          wrap.innerHTML = `<div class="text-xs py-8 text-center" style="color:var(--text-muted);">${isAr ? 'لا توجد بيانات موظفين بعد — اضغط "+ إضافة موظف" أو "استيراد أسماء الفريق".' : 'No employee records yet — click "+ Add Employee" or "Import Current Team".'}</div>`;
+          return;
+        }
+        wrap.innerHTML = `
+          <table class="arena-table-v31">
+            <thead>
+              <tr>
+                <th style="text-align:right;">${isAr ? 'الاسم الكامل' : 'Full Name'}</th>
+                <th>${isAr ? 'اليوزر / الإيميل' : 'Username / Email'}</th>
+                <th>${isAr ? 'التليفون' : 'Phone'}</th>
+                <th>${isAr ? 'الفريق' : 'Team'}</th>
+                <th>${isAr ? 'المسمى الوظيفي' : 'Role / Title'}</th>
+                <th>${isAr ? 'تاريخ التعيين' : 'Hire Date'}</th>
+                <th>${isAr ? 'تاريخ الميلاد' : 'Birthday'}</th>
+                <th>${isAr ? 'ملاحظات' : 'Notes'}</th>
+                ${isAdm ? `<th>${isAr ? 'إجراءات' : 'Actions'}</th>` : ''}
+              </tr>
+            </thead>
+            <tbody>
+              ${filtered.map(e => {
+                const days = v47DaysUntilBirthday(e.birthday);
+                let bBadge = '';
+                if (days === 0) bBadge = `<span class="badge ml-1" style="background:rgba(236,72,153,0.18);color:#db2777;">🎂 ${isAr ? 'اليوم!' : 'Today!'}</span>`;
+                else if (days !== null && days <= 7) bBadge = `<span class="badge ml-1" style="background:rgba(245,158,11,0.18);color:#d97706;">🎈 ${isAr ? `بعد ${days}ي` : `in ${days}d`}</span>`;
+                return `<tr>
+                  <td style="text-align:right; font-weight:800;">${escapeHtml(e.full_name || '—')}</td>
+                  <td class="text-xs font-semibold">${escapeHtml(e.username || '—')}</td>
+                  <td class="tabular text-xs">${escapeHtml(e.phone || '—')}</td>
+                  <td class="text-xs font-bold">${escapeHtml(e.team || '—')}</td>
+                  <td class="text-xs">${escapeHtml(e.job_title || '—')}</td>
+                  <td class="tabular text-xs">${escapeHtml(e.hire_date || '—')}</td>
+                  <td class="tabular text-xs">${escapeHtml(e.birthday || '—')} ${bBadge}</td>
+                  <td class="text-xs" style="max-width:180px;">${escapeHtml(e.notes || '—')}</td>
+                  ${isAdm ? `<td class="whitespace-nowrap">
+                    <button type="button" class="btn-secondary rounded-lg px-2 py-1 text-[11px] font-bold mr-1" data-emp-edit="${escapeHtml(e.id)}">✎</button>
+                    <button type="button" class="btn-secondary rounded-lg px-2 py-1 text-[11px] font-bold text-rose-500" data-emp-del="${escapeHtml(e.id)}">🗑</button>
+                  </td>` : ''}
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>`;
+
+        wrap.querySelectorAll('[data-emp-edit]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const rec = (state.employeesDirectory || []).find(x => x.id === btn.dataset.empEdit);
+            if (rec) openEmpModal(rec);
+          });
+        });
+        wrap.querySelectorAll('[data-emp-del]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const isAr2 = state.lang === 'ar';
+            if (!confirm(isAr2 ? 'متأكد إنك عايز تحذف بيانات الموظف ده؟' : 'Delete this employee record?')) return;
+            state.employeesDirectory = (state.employeesDirectory || []).filter(x => x.id !== btn.dataset.empDel);
+            await saveEmployeesDirectoryCloud();
+            showToast(isAr2 ? 'تم حذف الموظف' : 'Employee removed');
+          });
+        });
+      }
+
+      function openEmpModal(rec = null) {
+        $('empFormId').value = rec?.id || '';
+        $('empFormName').value = rec?.full_name || '';
+        $('empFormUsername').value = rec?.username || '';
+        $('empFormPhone').value = rec?.phone || '';
+        $('empFormTeam').value = rec?.team || '';
+        $('empFormRole').value = rec?.job_title || '';
+        $('empFormHire').value = rec?.hire_date || '';
+        $('empFormBirthday').value = rec?.birthday || '';
+        $('empFormNotes').value = rec?.notes || '';
+        const isAr = state.lang === 'ar';
+        $('empDirModalTitle').textContent = rec
+          ? (isAr ? '✎ تعديل بيانات موظف' : '✎ Edit Employee')
+          : (isAr ? '➕ إضافة بيانات موظف' : '➕ Add Employee');
+        $('empDirModal')?.classList.remove('hidden');
+      }
+
+      $('empDirAddBtn')?.addEventListener('click', () => openEmpModal(null));
+      $('empDirModalClose')?.addEventListener('click', () => $('empDirModal')?.classList.add('hidden'));
+      $('empDirCancelBtn')?.addEventListener('click', () => $('empDirModal')?.classList.add('hidden'));
+      $('empDirSearchInput')?.addEventListener('input', () => renderEmployeesDirectory());
+
+      $('empDirSaveBtn')?.addEventListener('click', async () => {
+        const name = ($('empFormName')?.value || '').trim();
+        if (!name) {
+          showToast(state.lang === 'ar' ? 'اكتب الاسم الكامل أولاً' : 'Please enter full name', true);
+          return;
+        }
+        const id = $('empFormId').value || ('emp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+        const rec = {
+          id,
+          full_name: name,
+          username: ($('empFormUsername')?.value || '').trim(),
+          phone: ($('empFormPhone')?.value || '').trim(),
+          team: ($('empFormTeam')?.value || '').trim(),
+          job_title: ($('empFormRole')?.value || '').trim(),
+          hire_date: ($('empFormHire')?.value || '').trim(),
+          birthday: ($('empFormBirthday')?.value || '').trim(),
+          notes: ($('empFormNotes')?.value || '').trim(),
+          updated_at: new Date().toISOString()
+        };
+        const arr = [...(state.employeesDirectory || [])];
+        const idx = arr.findIndex(x => x.id === id);
+        if (idx >= 0) arr[idx] = rec; else arr.push(rec);
+        state.employeesDirectory = arr;
+        $('empDirModal')?.classList.add('hidden');
+        await saveEmployeesDirectoryCloud();
+        showToast(state.lang === 'ar' ? 'تم حفظ بيانات الموظف ومزامنتها' : 'Employee saved & synced');
+      });
+
+      $('empDirSeedBtn')?.addEventListener('click', async () => {
+        const existing = new Set((state.employeesDirectory || []).map(x => String(x.username || x.full_name || '').toLowerCase()));
+        let added = 0;
+        const arr = [...(state.employeesDirectory || [])];
+        (state.registeredAgents || []).forEach(ag => {
+          const clean = String(ag || '').replace(/^EGSS-|^EGCC-/i, '').trim();
+          if (!clean || existing.has(ag.toLowerCase()) || existing.has(clean.toLowerCase())) return;
+          arr.push({
+            id: 'emp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            full_name: clean,
+            username: ag,
+            phone: '',
+            team: '',
+            job_title: 'Sales Specialist',
+            hire_date: '',
+            birthday: '',
+            notes: '',
+            updated_at: new Date().toISOString()
+          });
+          existing.add(ag.toLowerCase());
+          added++;
+        });
+        state.employeesDirectory = arr;
+        await saveEmployeesDirectoryCloud();
+        showToast(state.lang === 'ar' ? `تم استيراد ${added} موظف` : `Imported ${added} employees`);
+      });
+
+      $('empDirExportBtn')?.addEventListener('click', () => {
+        const rows = state.employeesDirectory || [];
+        const cols = ['full_name', 'username', 'phone', 'team', 'job_title', 'hire_date', 'birthday', 'notes'];
+        const csv = [cols.join(','), ...rows.map(r => cols.map(c => `"${String(r[c] || '').replace(/"/g, '""')}"`).join(','))].join('\n');
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `employees_directory_${todayStr()}.csv`;
+        a.click();
+      });
+
+      // Wire employeesDir view into renderAll() & applyLang()
+      const _v47OrigRenderAll = renderAll;
+      renderAll = function() {
+        _v47OrigRenderAll();
+        const isAdm = isRealAdmin();
+        const empSec = $('employeesDirSection');
+        if (empSec) empSec.classList.toggle('hidden', state.view !== 'employeesDir' || !isAdm);
+        if (state.view === 'employeesDir' && isAdm) renderEmployeesDirectory();
+        renderBirthdayBanner();
+      };
+
+      const _v47OrigApplyLang = applyLang;
+      applyLang = function() {
+        _v47OrigApplyLang();
+        const isAr = state.lang === 'ar';
+        const set = (id, ar, en) => { const el = $(id); if (el) el.textContent = isAr ? ar : en; };
+        set('hubEmpDirTileTitle', 'بيانات الموظفين', 'Team Directory');
+        set('hubEmpDirTileSub', 'الملفات وأعياد الميلاد', 'Profiles & Birthdays');
+        set('empDirBackLbl', 'العودة لمركز الإدارة', 'Back to Admin Hub');
+        set('empDirTitle', 'بيانات الموظفين وأعياد الميلاد', 'Team Directory & Birthdays');
+        set('empDirSubtitle', 'سجل كامل لكل موظف (تليفون، تيم، وظيفة، تاريخ ميلاد، وملاحظات) — يظهر يوم عيد ميلاده لباقي الفريق تلقائياً!', 'Full employee directory — birthdays trigger a special celebration banner for the team!');
+        set('empDirSeedBtn', '↻ استيراد أسماء الفريق', '↻ Import Current Team');
+        set('empDirExportBtn', '⬇ تصدير CSV', '⬇ Export CSV');
+        set('empDirAddBtn', '+ إضافة موظف', '+ Add Employee');
+        set('empLblName', 'الاسم الكامل *', 'Full Name *');
+        set('empLblUser', 'اليوزر نيم / الإيميل', 'Username / Email');
+        set('empLblPhone', 'رقم التليفون', 'Phone Number');
+        set('empLblTeam', 'الفريق / Small Team', 'Team / Small Team');
+        set('empLblRole', 'المسمى الوظيفي', 'Job Title');
+        set('empLblHire', 'تاريخ التعيين', 'Hire Date');
+        set('empLblBirth', '🎂 تاريخ الميلاد (يظهر يومه لباقي الفريق!)', '🎂 Birthday (shown to the team!)');
+        set('empLblNotes', 'ملاحظات إضافية', 'Notes');
+        set('empDirCancelBtn', 'إلغاء', 'Cancel');
+        set('empDirSaveBtn', '💾 حفظ البيانات', '💾 Save Employee');
+        renderBirthdayBanner();
+        if (state.view === 'employeesDir') renderEmployeesDirectory();
+      };
+
+      // Safe preview-proof startup call for birthday check & theme
+      setTimeout(() => { try { if (state.user) loadEmployeesDirectoryCloud(); } catch (e) {} }, 1400);
 
       applyTheme();
       applyLang();
@@ -13649,5 +14866,54 @@ alter table public.students add column if not exists interest_rank text;`;
     })();
     </script>
   <div id="fuReminderStack" aria-live="polite"></div>
+
+  <div id="empDirModal" class="hidden" role="dialog" aria-modal="true">
+    <div class="v47-emp-card space-y-4">
+      <div class="flex items-center justify-between pb-2" style="border-bottom:1px solid var(--border);">
+        <h3 id="empDirModalTitle" class="text-sm font-extrabold">➕ إضافة بيانات موظف</h3>
+        <button type="button" id="empDirModalClose" class="btn-secondary rounded-lg px-2.5 py-1 text-xs font-bold">✕</button>
+      </div>
+      <input type="hidden" id="empFormId">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="v47-field-label" id="empLblName">الاسم الكامل *</label>
+          <input type="text" id="empFormName" class="v47-input" placeholder="مثال: Ahmed Hassan">
+        </div>
+        <div>
+          <label class="v47-field-label" id="empLblUser">اليوزر نيم / الإيميل</label>
+          <input type="text" id="empFormUsername" class="v47-input" placeholder="مثال: EGSS-ahmedhassan">
+        </div>
+        <div>
+          <label class="v47-field-label" id="empLblPhone">رقم التليفون</label>
+          <input type="text" id="empFormPhone" class="v47-input" placeholder="01xxxxxxxxx">
+        </div>
+        <div>
+          <label class="v47-field-label" id="empLblTeam">الفريق / Small Team</label>
+          <input type="text" id="empFormTeam" class="v47-input" placeholder="مثال: Team Alpha">
+        </div>
+        <div>
+          <label class="v47-field-label" id="empLblRole">المسمى الوظيفي</label>
+          <input type="text" id="empFormRole" class="v47-input" placeholder="مثال: Sales Specialist">
+        </div>
+        <div>
+          <label class="v47-field-label" id="empLblHire">تاريخ التعيين</label>
+          <input type="date" id="empFormHire" class="v47-input">
+        </div>
+        <div class="sm:col-span-2">
+          <label class="v47-field-label" id="empLblBirth">🎂 تاريخ الميلاد (يظهر يومه لباقي الفريق!)</label>
+          <input type="date" id="empFormBirthday" class="v47-input">
+        </div>
+        <div class="sm:col-span-2">
+          <label class="v47-field-label" id="empLblNotes">ملاحظات إضافية</label>
+          <textarea id="empFormNotes" rows="2" class="v47-input" placeholder="أي معلومات إضافية (العنوان، طوارئ، تفضيلات...)"></textarea>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2" style="border-top:1px solid var(--border);">
+        <button type="button" id="empDirCancelBtn" class="btn-secondary rounded-xl px-4 py-2 text-xs font-bold">إلغاء</button>
+        <button type="button" id="empDirSaveBtn" class="btn-primary rounded-xl px-5 py-2 text-xs font-extrabold">💾 حفظ البيانات</button>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
