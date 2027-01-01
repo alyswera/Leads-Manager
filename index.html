@@ -9350,7 +9350,9 @@ alter table public.students add column if not exists interest_rank text;`;
       }
 
       async function sbUpsertSetting(key, value) {
-        if (!isRealAdmin()) return false;
+        // V55: Allow authenticated employees to persist their own daily task check-offs & notify Admin only
+        const _v55AgentAllowed = String(key || '').startsWith('daily_checks_') || key === 'admin_update_pulse';
+        if (!isRealAdmin() && !_v55AgentAllowed) return false;
         try {
           const { error } = await sb.from('app_settings').upsert(
             { key, value, updated_at: new Date().toISOString() },
@@ -9866,14 +9868,25 @@ alter table public.students add column if not exists interest_rank text;`;
             rows.forEach(r => map.set(`${r.agent_name}|${r.call_date}`, r));
             state.durationRows = [...map.values()];
             safeStorage.set('crm_call_durations', JSON.stringify(state.durationRows));
+            if (state.liveBackupInMem && Array.isArray(state.liveBackupInMem.durationRows)) {
+              const _bmap = new Map(state.liveBackupInMem.durationRows.map(r => [`${r.agent_name}|${r.call_date}`, r]));
+              rows.forEach(r => _bmap.set(`${r.agent_name}|${r.call_date}`, r));
+              state.liveBackupInMem.durationRows = [..._bmap.values()];
+            }
             await sbUpsertBatches('call_durations', rows, 'agent_name,call_date');
+            if (typeof v51EmitPortalUpdate === 'function') await v51EmitPortalUpdate('call_duration');
             showToast(`تم تحديث مدة المكالمات اليوم ✓ (${rows.length} موظف)`);
           } else {
             const mk = $('durPasteMonth').value || currentMonthKey();
             const others = state.monthlyDurationRows.filter(r => r.month_key !== mk);
             state.monthlyDurationRows = [...others, ...rows];
             safeStorage.set('crm_call_durations_mtd', JSON.stringify(state.monthlyDurationRows));
+            if (state.liveBackupInMem && Array.isArray(state.liveBackupInMem.monthlyDurationRows)) {
+              const _bOthers = state.liveBackupInMem.monthlyDurationRows.filter(r => r.month_key !== mk);
+              state.liveBackupInMem.monthlyDurationRows = [..._bOthers, ...rows];
+            }
             const okMtd = await sbUpsertSetting('call_durations_mtd', state.monthlyDurationRows);
+            if (okMtd && typeof v51EmitPortalUpdate === 'function') await v51EmitPortalUpdate('call_duration_mtd');
             showToast(okMtd
               ? `تم تحديث مدة المكالمات الشهرية (MTD) ومزامنتها للجميع ✓ (${rows.length} موظف)`
               : `تم الحفظ محلياً فقط (${rows.length} موظف) — شغّل كود SQL الخاص بجدول app_settings ليظهر للموظفين`);
@@ -14784,9 +14797,12 @@ alter table public.students add column if not exists interest_rank text;`;
           state.ftRows = [];
           state.ecRows = [];
           state.cashRows = [];
-          state.durationRows = [];
+          // V55: Preserve real call duration rows belonging to month `mk` (never wipe newly saved January durations on refresh!)
+          const _v55AllDur = (state.liveBackupInMem && Array.isArray(state.liveBackupInMem.durationRows)) ? state.liveBackupInMem.durationRows : [];
+          const _v55AllMtd = (state.liveBackupInMem && Array.isArray(state.liveBackupInMem.monthlyDurationRows)) ? state.liveBackupInMem.monthlyDurationRows : [];
+          state.durationRows = _v55AllDur.filter(r => String(r.call_date || '').startsWith(mk));
           state.durationMtdRows = [];
-          state.monthlyDurationRows = [];
+          state.monthlyDurationRows = _v55AllMtd.filter(r => r.month_key === mk);
           state.qualityRows = [];
           state.allocRows = [];
           state.teamBenchmarks = { today_benchmark: typeof getDefaultTodayBenchmarkPct === 'function' ? getDefaultTodayBenchmarkPct() : 0, small_team: 0, big_team: 0, company: 0 };
@@ -15804,6 +15820,211 @@ alter table public.students add column if not exists interest_rank text;`;
       $('refreshDataBtn')?.addEventListener('click', () => {
         if (isRealAdmin()) safeStorage.set('crm_v54_admin_pulse_ts', String(Date.now()));
       }, true);
+
+      // ================== V55: SCOPED AGENT TASKS, ADMIN NO-CHECKBOX, DURATION KEEP, FAST DIRECTIONAL PULSES ==================
+      function v55MyAgentKey() {
+        return String(state.agentViewAs || state.profile?.agent_name || state.profile?.full_name || (state.profile?.email ? state.profile.email.split('@')[0] : '') || '').trim();
+      }
+      function v55MyCompactKey() {
+        return (typeof v51CompactKey === 'function') ? v51CompactKey(v55MyAgentKey()) : v55MyAgentKey().toLowerCase().replace(/[^a-z0-9]/g, '');
+      }
+      function v55ScopedCheckStorageKey() {
+        const ck = v55MyCompactKey() || 'anon';
+        return `crm_dc_checked_${todayStr()}_${ck}`;
+      }
+      function v55FindServerMapForMe(allObj) {
+        const ck = v55MyCompactKey();
+        if (!ck || !allObj || typeof allObj !== 'object') return null;
+        let found = null;
+        Object.entries(allObj).forEach(([k, val]) => {
+          const kNorm = (typeof v51CompactKey === 'function') ? v51CompactKey(k) : String(k || '').toLowerCase();
+          if (kNorm === ck && val && typeof val === 'object') {
+            found = { ...(found || {}), ...val };
+          }
+        });
+        return found;
+      }
+
+      // Per-user, per-day checked map — NEVER leaks checks from another user or stale unscoped key!
+      getTodayCheckedMap = function() {
+        const serverMine = v55FindServerMapForMe(state.teamDailyChecks);
+        if (serverMine) return { ...serverMine };
+        return safeStorage.getJson(v55ScopedCheckStorageKey(), {});
+      };
+
+      // Update loadTeamDailyChecksCloud to sync the logged-in agent's own scoped cache directly from Supabase
+      const _v55OrigLoadTeamDc = loadTeamDailyChecksCloud;
+      loadTeamDailyChecksCloud = async function() {
+        try {
+          const key = `daily_checks_${todayStr()}`;
+          const { data, error } = await sb.from('app_settings').select('value').eq('key', key).maybeSingle();
+          if (!error) {
+            const obj = (data?.value && typeof data.value === 'object') ? data.value : {};
+            state.teamDailyChecks = obj;
+            safeStorage.set(`crm_team_dc_${todayStr()}`, JSON.stringify(obj));
+            const serverMine = v55FindServerMapForMe(obj) || {};
+            if (!isRealAdmin() || state.agentViewAs) {
+              safeStorage.set(v55ScopedCheckStorageKey(), JSON.stringify(serverMine));
+            }
+          }
+        } catch (e) {}
+        if (typeof renderAdminChecklistMatrix === 'function') renderAdminChecklistMatrix();
+        if (typeof renderDailyChecklist === 'function' && state.view === 'todayTasks') {
+          renderDailyChecklist();
+        }
+      };
+
+      // Strictly lock setTodayCheckedMap: Admin/Owner CANNOT check off tasks or pollute any employee's row!
+      setTodayCheckedMap = function(m) {
+        if (isRealAdmin() && !state.agentViewAs) return; // Admin manages tasks only!
+        const cleanMap = (m && typeof m === 'object') ? { ...m } : {};
+        const me = v55MyAgentKey();
+        if (!me) return;
+        const meCompact = v55MyCompactKey();
+        const scKey = v55ScopedCheckStorageKey();
+
+        // Update local scoped cache & UI immediately
+        safeStorage.set(scKey, JSON.stringify(cleanMap));
+        const nextLocalAll = {};
+        Object.entries(state.teamDailyChecks || {}).forEach(([k, val]) => {
+          const kn = (typeof v51CompactKey === 'function') ? v51CompactKey(k) : String(k || '').toLowerCase();
+          if (kn !== meCompact) nextLocalAll[k] = val;
+        });
+        nextLocalAll[me] = cleanMap;
+        state.teamDailyChecks = nextLocalAll;
+        safeStorage.set(`crm_team_dc_${todayStr()}`, JSON.stringify(nextLocalAll));
+
+        // Serialized cloud write to Supabase
+        _v53DcDirty = true;
+        _v53DcWriteQueue = _v53DcWriteQueue.then(async () => {
+          try {
+            const key = `daily_checks_${todayStr()}`;
+            const latestMine = safeStorage.getJson(scKey, cleanMap);
+            let serverAll = {};
+            const { data } = await sb.from('app_settings').select('value').eq('key', key).maybeSingle();
+            if (data?.value && typeof data.value === 'object') serverAll = data.value;
+
+            const merged = {};
+            Object.entries(serverAll).forEach(([k, val]) => {
+              const kn = (typeof v51CompactKey === 'function') ? v51CompactKey(k) : String(k || '').toLowerCase();
+              if (kn !== meCompact) merged[k] = val;
+            });
+            merged[me] = latestMine;
+
+            state.teamDailyChecks = merged;
+            safeStorage.set(`crm_team_dc_${todayStr()}`, JSON.stringify(merged));
+
+            const ok = await sbUpsertSetting(key, merged);
+            if (ok) {
+              // Notify Admin/Owner ONLY (never other agents!)
+              await sbUpsertSetting('admin_update_pulse', {
+                ts: Date.now(),
+                type: 'daily_tasks',
+                by: me
+              });
+            } else {
+              showToast(state.lang === 'ar'
+                ? 'تعذر حفظ المهمة سحابياً — تأكد من سياسة RLS في Supabase'
+                : 'Cloud save failed — check Supabase RLS policy', true);
+            }
+          } catch (e) {
+            console.warn('V55 checklist save error:', e);
+          } finally {
+            _v53DcDirty = false;
+            if (typeof renderAdminChecklistMatrix === 'function') renderAdminChecklistMatrix();
+          }
+        });
+      };
+
+      // Clean renderDailyChecklist: Admin gets NO checkboxes in Manage Tasks tab; Agents get clean interactive checkboxes!
+      renderDailyChecklist = function() {
+        const wrap = $('dailyChecklistItems');
+        const prog = $('dailyChecklistProgress');
+        const addBar = $('dailyChecklistAdminAdd');
+        if (!wrap) return;
+        const items = state.dailyChecklistItems || DEFAULT_DAILY_CHECKLIST;
+        const isAdm = isRealAdmin() && !state.agentViewAs;
+        if (addBar) addBar.classList.toggle('hidden', !isAdm);
+
+        if (isAdm) {
+          if (prog) prog.textContent = `${items.length} ${state.lang === 'ar' ? 'مهام' : 'Tasks'}`;
+          wrap.innerHTML = items.map((it, idx) => `
+            <div class="daily-check-item">
+              <div class="flex items-center gap-2.5 flex-1 min-w-0">
+                <span class="w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-black shrink-0" style="background:rgba(37,99,235,0.12); color:var(--accent);">${idx + 1}</span>
+                <span class="dc-label text-xs sm:text-sm font-extrabold truncate">${escapeHtml(it.label)}</span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-dc-edit="${escapeHtml(it.id)}" class="text-[11px] font-bold px-2 py-0.5 rounded-lg" style="background:rgba(37,99,235,0.12); color:var(--accent);">✎</button>
+                <button type="button" data-dc-del="${escapeHtml(it.id)}" class="text-[11px] font-bold px-2 py-0.5 rounded-lg" style="background:rgba(225,29,72,0.12); color:#e11d48;">✕</button>
+              </div>
+            </div>`).join('');
+        } else {
+          const checkedMap = getTodayCheckedMap();
+          const doneCount = items.filter(it => Boolean(checkedMap[it.id])).length;
+          if (prog) prog.textContent = `${doneCount} / ${items.length}`;
+          wrap.innerHTML = items.map(it => {
+            const chk = Boolean(checkedMap[it.id]);
+            return `
+              <div class="daily-check-item ${chk ? 'checked' : ''}">
+                <label class="flex items-center gap-2.5 flex-1 cursor-pointer">
+                  <input type="checkbox" data-dc-toggle="${escapeHtml(it.id)}" ${chk ? 'checked' : ''} class="w-4 h-4 accent-emerald-600 cursor-pointer">
+                  <span class="dc-label text-xs sm:text-sm font-extrabold">${escapeHtml(it.label)}</span>
+                </label>
+              </div>`;
+          }).join('');
+        }
+        if (typeof renderAdminChecklistMatrix === 'function') renderAdminChecklistMatrix();
+        if (typeof v54ApplyDcAdminTabs === 'function') v54ApplyDcAdminTabs();
+      };
+
+      // Also notify agents via portal_update_pulse whenever Admin adds/edits/deletes a daily checklist item
+      const _v55OrigSaveDcCloud = saveDailyChecklistCloud;
+      saveDailyChecklistCloud = async function() {
+        await _v55OrigSaveDcCloud();
+        if (isRealAdmin() && typeof v51EmitPortalUpdate === 'function') {
+          await v51EmitPortalUpdate('daily_checklist_items');
+        }
+      };
+
+      // Strict directional pulse checks: FAST (6-7s + instant on tab focus!)
+      v51CheckUpdates = async function() {
+        if (!state.user || !sb) return;
+        // 1) Agents ONLY listen to Admin's portal_update_pulse
+        if (!isRealAdmin()) {
+          try {
+            const { data } = await sb.from('app_settings').select('value').eq('key', 'portal_update_pulse').maybeSingle();
+            const serverTs = Number(data?.value?.ts || 0);
+            if (serverTs > _v51BootTs) {
+              if (typeof v51ShowUpdateAlert === 'function') v51ShowUpdateAlert();
+            }
+          } catch (e) {}
+        } else {
+          // 2) Admin / Owner ONLY listens to agents' admin_update_pulse
+          try {
+            const { data } = await sb.from('app_settings').select('value').eq('key', 'admin_update_pulse').maybeSingle();
+            const ts = Number(data?.value?.ts || 0);
+            if (ts > _v54SeenAdminPulse) {
+              _v54SeenAdminPulse = ts;
+              safeStorage.set('crm_v54_admin_pulse_ts', String(ts));
+              if (typeof v51ShowUpdateAlert === 'function') v51ShowUpdateAlert();
+              if (state.view === 'todayTasks' && !_v53DcDirty && typeof loadTeamDailyChecksCloud === 'function') {
+                await loadTeamDailyChecksCloud();
+              }
+            }
+          } catch (e) {}
+        }
+      };
+
+      // Faster background polling (every 6 seconds!) + instant check when returning to the tab
+      setInterval(v51CheckUpdates, 6000);
+      window.addEventListener('focus', () => { setTimeout(v51CheckUpdates, 250); });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') setTimeout(v51CheckUpdates, 250);
+      });
+
+      // Also fetch current user's fresh checklist state right after session/profile loads
+      setTimeout(() => { if (state.user) loadTeamDailyChecksCloud(); }, 1800);
 
       applyTheme();
       applyLang();
