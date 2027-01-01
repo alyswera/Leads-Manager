@@ -2935,6 +2935,10 @@ html:not([data-theme="dark"]) .v52-snowflake {
 }
 .v46-firework { display: none !important; }
 
+  
+/* ==================== V53: MODAL Z-INDEX & CLEAN REFRESH ==================== */
+#durPasteModal { z-index: 9998 !important; }
+
   </style>
 </head>
 <body>
@@ -3242,7 +3246,7 @@ html:not([data-theme="dark"]) .v52-snowflake {
               </div>
               <div id="leaderboardGrid" class="hero-top3-list"></div>
               <div id="heroWeightLegend" class="text-[9.5px] text-white/70 text-center pt-0.5 leading-tight">
-                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v52</span>
+                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v53</span>
               </div>
             </aside>
           </div>
@@ -12338,8 +12342,8 @@ alter table public.students add column if not exists interest_rank text;`;
         const leg = $('heroWeightLegend');
         if (leg) {
           leg.innerHTML = isAr
-            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v52</span>'
-            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v52</span>';
+            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v53</span>'
+            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v53</span>';
         }
         const execOpt0 = $('execSummaryAgentFilter')?.options?.[0];
         if (execOpt0) execOpt0.textContent = isAr ? 'كل الفريق (All Team)' : 'All Team';
@@ -13002,7 +13006,7 @@ alter table public.students add column if not exists interest_rank text;`;
         pop.style.top = Math.min(window.innerHeight - pop.offsetHeight - 16, rect.bottom + 8) + 'px';
         pop.style.left = Math.max(12, Math.min(window.innerWidth - pop.offsetWidth - 12, rect.left)) + 'px';
         $('closeTodayDurPop')?.addEventListener('click', () => pop.remove());
-        $('popGoDurBtn')?.addEventListener('click', () => { pop.remove(); navigateTo('performance'); });
+        $('popGoDurBtn')?.addEventListener('click', () => { pop.remove(); if (typeof openDurPasteModal === 'function') openDurPasteModal('daily'); else navigateTo('performance'); });
         setTimeout(() => {
           const onDoc = ev => {
             if (!pop.contains(ev.target) && !anchorEl.contains(ev.target)) { pop.remove(); document.removeEventListener('click', onDoc); }
@@ -15393,7 +15397,7 @@ alter table public.students add column if not exists interest_rank text;`;
 
       // Make #refreshDataBtn act as a TRUE full reload when an update alert is active (and refresh normally otherwise)
       $('refreshDataBtn')?.addEventListener('click', (e) => {
-        if ($('refreshDataBtn')?.classList.contains('v51-must-refresh')) {
+        if ($('refreshDataBtn')?.classList.contains('v51-must-refresh') || $('refreshDataBtn')?.classList.contains('btn-has-update')) {
           e.stopImmediatePropagation();
           v51DoFullReload();
         }
@@ -15563,6 +15567,57 @@ alter table public.students add column if not exists interest_rank text;`;
 
       // Re-apply calm overlay immediately
       try { renderSeasonOverlay(); } catch (e) {}
+
+
+      // ================== V53: SERIALIZED CHECKLIST SYNC (FIXES PARTIAL CHECKS & UNCHECK SYNC) ==================
+      let _v53DcWriteQueue = Promise.resolve();
+      let _v53DcDirty = false;
+
+      setTodayCheckedMap = function(m) {
+        const cleanMap = (m && typeof m === 'object') ? { ...m } : {};
+        safeStorage.set(`crm_dc_checked_${todayStr()}`, JSON.stringify(cleanMap));
+        const me = state.agentViewAs || state.profile?.agent_name || state.profile?.full_name || (state.profile?.email ? state.profile.email.split('@')[0] : '') || 'agent';
+        state.teamDailyChecks = { ...(state.teamDailyChecks || {}), [me]: cleanMap };
+        safeStorage.set(`crm_team_dc_${todayStr()}`, JSON.stringify(state.teamDailyChecks));
+        renderAdminChecklistMatrix();
+
+        // Serialize cloud writes so rapid check/uncheck clicks NEVER overwrite each other with stale data!
+        _v53DcDirty = true;
+        _v53DcWriteQueue = _v53DcWriteQueue.then(async () => {
+          try {
+            const key = `daily_checks_${todayStr()}`;
+            // Always take the absolute latest local state for the current user (including false for unchecked tasks!)
+            const latestMine = getTodayCheckedMap();
+            let serverAll = {};
+            const { data } = await sb.from('app_settings').select('value').eq('key', key).maybeSingle();
+            if (data?.value && typeof data.value === 'object') {
+              serverAll = data.value;
+            }
+            const meCompact = v51CompactKey(me);
+            // Remove any stale duplicate-cased keys for the same user so Admin matrix always reflects exact latest checked/unchecked state
+            const merged = {};
+            Object.entries(serverAll).forEach(([k, val]) => {
+              if (v51CompactKey(k) !== meCompact) merged[k] = val;
+            });
+            merged[me] = latestMine;
+
+            state.teamDailyChecks = merged;
+            safeStorage.set(`crm_team_dc_${todayStr()}`, JSON.stringify(merged));
+            if (typeof sbUpsertSetting === 'function') {
+              await sbUpsertSetting(key, merged);
+            }
+            _v53DcDirty = false;
+            renderAdminChecklistMatrix();
+          } catch (e) {}
+        });
+      };
+
+      // Live auto-refresh of Admin Completion Matrix every 20s while viewing مهام اليوم (never clobbers active local write)
+      setInterval(() => {
+        if (state.view === 'todayTasks' && isRealAdmin() && !_v53DcDirty && typeof loadTeamDailyChecksCloud === 'function') {
+          loadTeamDailyChecksCloud();
+        }
+      }, 20000);
 
       applyTheme();
       applyLang();
