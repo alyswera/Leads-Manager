@@ -2884,6 +2884,57 @@ html, body, #appView, main, #homeSection, #homeFocusPanel, .hero-card {
   50% { transform: scale(1.06); }
 }
 
+  
+/* ==================== V52: COMPACT ARCHIVE PILL, CALM CELEBRATION & CONTINUOUS WINTER SNOW ==================== */
+#v51UpdateBanner { display: none !important; }
+#v41ArchiveBanner {
+  padding: 5px 12px !important;
+  margin: 4px auto 8px auto !important;
+  max-width: fit-content !important;
+  border-radius: 999px !important;
+  font-size: 11px !important;
+  gap: 8px !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08) !important;
+}
+#v41ArchiveBanner button {
+  padding: 3px 10px !important;
+  font-size: 10.5px !important;
+  border-radius: 999px !important;
+}
+#v52WinterSnow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 22;
+  overflow: hidden;
+}
+.v52-snowflake {
+  position: absolute;
+  top: -6vh;
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 0 0 6px rgba(186, 230, 253, 0.8);
+  user-select: none;
+  will-change: transform, opacity;
+  animation: v52SnowFall var(--sdur, 11s) linear infinite;
+}
+html[data-theme="light"] .v52-snowflake,
+html:not([data-theme="dark"]) .v52-snowflake {
+  color: rgba(56, 189, 248, 0.65);
+  text-shadow: 0 0 5px rgba(255, 255, 255, 0.9);
+}
+@keyframes v52SnowFall {
+  0% { transform: translate3d(0, -6vh, 0) rotate(0deg); opacity: 0; }
+  12% { opacity: var(--sopa, 0.55); }
+  88% { opacity: var(--sopa, 0.45); }
+  100% { transform: translate3d(var(--sdrift, 28px), 108vh, 0) rotate(160deg); opacity: 0; }
+}
+/* Make V46 particles calmer & softer */
+.v46-particle {
+  opacity: 0.72 !important;
+  filter: none !important;
+}
+.v46-firework { display: none !important; }
+
   </style>
 </head>
 <body>
@@ -3028,15 +3079,6 @@ html, body, #appView, main, #homeSection, #homeFocusPanel, .hero-card {
         </div>
       </div>
     </header>
-    <div id="v51UpdateBanner" class="hidden mx-4 mt-2">
-      <div class="flex items-center gap-2">
-        <span style="font-size:18px;">🔔</span>
-        <span id="v51UpdateBannerText">يوجد تحديث جديد من الإدارة — اضغط للتحديث الآن لتظهر أحدث الأرقام والبيانات!</span>
-      </div>
-      <button type="button" id="v51ForceReloadBtn" class="rounded-xl px-4 py-1.5 text-xs font-black bg-white text-orange-600 shadow hover:bg-orange-50 transition">
-        🔄 تحديث الصفحة الآن
-      </button>
-    </div>
 
     <!-- Admin Agent View Mode Banner -->
     <div id="agentViewBanner" class="hidden agent-view-bar">
@@ -3200,7 +3242,7 @@ html, body, #appView, main, #homeSection, #homeFocusPanel, .hero-card {
               </div>
               <div id="leaderboardGrid" class="hero-top3-list"></div>
               <div id="heroWeightLegend" class="text-[9.5px] text-white/70 text-center pt-0.5 leading-tight">
-                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v51</span>
+                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v52</span>
               </div>
             </aside>
           </div>
@@ -12296,8 +12338,8 @@ alter table public.students add column if not exists interest_rank text;`;
         const leg = $('heroWeightLegend');
         if (leg) {
           leg.innerHTML = isAr
-            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v51</span>'
-            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v51</span>';
+            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v52</span>'
+            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v52</span>';
         }
         const execOpt0 = $('execSummaryAgentFilter')?.options?.[0];
         if (execOpt0) execOpt0.textContent = isAr ? 'كل الفريق (All Team)' : 'All Team';
@@ -15189,7 +15231,7 @@ alter table public.students add column if not exists interest_rank text;`;
 
       // 1) Fix Daily Checklist Matrix so employee check-offs MERGE cleanly with Supabase (never overwrite!) and match normalized keys!
       setTodayCheckedMap = function(m) {
-        safeStorage.set(`crm_dc_chk_${todayStr()}`, JSON.stringify(m));
+        safeStorage.set(`crm_dc_checked_${todayStr()}`, JSON.stringify(m));
         const me = state.agentViewAs || state.profile?.agent_name || state.profile?.full_name || (state.profile?.email ? state.profile.email.split('@')[0] : '') || 'agent';
         state.teamDailyChecks = { ...(state.teamDailyChecks || {}), [me]: m };
         safeStorage.set(`crm_team_dc_${todayStr()}`, JSON.stringify(state.teamDailyChecks));
@@ -15373,6 +15415,154 @@ alter table public.students add column if not exists interest_rank text;`;
       }
       setInterval(v51CheckUpdates, 30000);
       setTimeout(v51CheckUpdates, 2800);
+
+
+      // ================== V52: REFRESH BUTTON ONLY, CALM 16s CELEBRATION & COZY WINTER SNOW ==================
+      v51ShowUpdateAlert = function() {
+        const btn = $('refreshDataBtn');
+        const isAr = state.lang === 'ar';
+        if (btn) {
+          btn.classList.add('v51-must-refresh');
+          const lbl = btn.querySelector('span');
+          if (lbl) lbl.textContent = isAr ? 'تحديث جديد!' : 'Update Now!';
+          btn.title = isAr ? 'يوجد تحديث جديد من الإدارة — اضغط لتحديث الصفحة بالكامل' : 'New update from Admin — click to reload page';
+        }
+      };
+
+      // Calm, lighter, slower, longer-lasting (16s) celebration + continuous gentle snow in New Year mode
+      const V52_CALM_CONFIG = {
+        newyear: { count: 24, minDur: 7.5, spread: 4.5, burstMs: 16000, continuousSnow: true },
+        ramadan: { count: 20, minDur: 8.0, spread: 4.5, burstMs: 16000, continuousSnow: false },
+        eid:     { count: 24, minDur: 7.2, spread: 4.0, burstMs: 16000, continuousSnow: false },
+        target:  { count: 30, minDur: 6.5, spread: 4.0, burstMs: 16000, continuousSnow: false }
+      };
+
+      const _v52OrigRenderSeason = renderSeasonOverlay;
+      renderSeasonOverlay = function() {
+        document.getElementById('v52WinterSnow')?.remove();
+        document.getElementById('v46BurstLayer')?.remove();
+        clearTimeout(_v46BurstTimeout);
+        clearTimeout(_v46CleanupTimeout);
+
+        const btn = $('seasonThemeBtn');
+        const key = V46_THEME_CONFIG[state.activeSeasonTheme] ? state.activeSeasonTheme : 'newyear';
+        const theme = V46_THEME_CONFIG[key];
+        const calm = V52_CALM_CONFIG[key] || V52_CALM_CONFIG.newyear;
+        if (btn) {
+          btn.textContent = theme.icon;
+          btn.classList.toggle('active', state.seasonEnabled);
+        }
+        if (!state.seasonEnabled) {
+          document.getElementById('v46HangingGarland')?.remove();
+          document.documentElement.removeAttribute('data-season');
+          return;
+        }
+        document.documentElement.setAttribute('data-season', key);
+
+        // 1) Persistent Header-Anchored Interactive Hanging Garland
+        document.getElementById('v46HangingGarland')?.remove();
+        const headerEl = document.querySelector('header');
+        const garland = document.createElement('div');
+        garland.id = 'v46HangingGarland';
+        garland.innerHTML = theme.garland.map((g, i) => {
+          const drop = 4 + (i % 3) * 5;
+          const delay = (i * 0.28).toFixed(2);
+          return `<span class="v46-ornament" style="--drop:${drop}px; animation-delay:${delay}s" data-idx="${i}">${g}</span>`;
+        }).join('');
+        garland.querySelectorAll('.v46-ornament').forEach(el => {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            el.classList.remove('popping');
+            void el.offsetWidth;
+            el.classList.add('popping');
+            const rect = el.getBoundingClientRect();
+            v46SpawnClickSparks(rect.left + rect.width / 2, rect.top + rect.height / 2, theme.symbols);
+          });
+        });
+        if (headerEl) headerEl.appendChild(garland);
+
+        // 2) Continuous light, cozy winter snowfall ONLY for `newyear` theme (non-intrusive!)
+        if (calm.continuousSnow) {
+          const snow = document.createElement('div');
+          snow.id = 'v52WinterSnow';
+          const flakes = ['❄', '❅', '•', '✧'];
+          for (let i = 0; i < 18; i++) {
+            const fl = document.createElement('span');
+            fl.className = 'v52-snowflake';
+            fl.textContent = flakes[i % flakes.length];
+            fl.style.left = `${(i * 5.6 + (i % 3) * 1.8) % 98}%`;
+            fl.style.fontSize = `${i % 4 === 0 ? 15 : 9 + (i % 4) * 2}px`;
+            fl.style.setProperty('--sdur', `${9.5 + (i % 6) * 1.4}s`);
+            fl.style.setProperty('--sdrift', `${(i % 2 === 0 ? 1 : -1) * (16 + (i % 4) * 10)}px`);
+            fl.style.setProperty('--sopa', `${(0.32 + (i % 3) * 0.14).toFixed(2)}`);
+            fl.style.animationDelay = `${((i * 0.65) % 9).toFixed(2)}s`;
+            snow.appendChild(fl);
+          }
+          document.body.appendChild(snow);
+        }
+
+        // 3) Calm, gentle, slow 16-second welcome drift (then softly fades away!)
+        const burst = document.createElement('div');
+        burst.id = 'v46BurstLayer';
+        for (let i = 0; i < calm.count; i++) {
+          const p = document.createElement('span');
+          p.className = 'v46-particle' + (theme.dir === 'up' ? ' up' : '');
+          p.textContent = theme.symbols[i % theme.symbols.length];
+          p.style.left = `${(i * 4.1 + (i % 5) * 1.7) % 97}%`;
+          p.style.fontSize = `${12 + (i % 4) * 3}px`;
+          const dur = calm.minDur + (i % 5) * (calm.spread / 5);
+          p.style.setProperty('--dur', `${dur.toFixed(2)}s`);
+          p.style.setProperty('--drift', `${((i % 2 === 0 ? 1 : -1) * (18 + (i % 4) * 12))}px`);
+          p.style.setProperty('--rot', `${(i % 2 === 0 ? 1 : -1) * (theme.dir === 'up' ? 25 : 160)}deg`);
+          p.style.setProperty('--sc', `${(0.85 + (i % 3) * 0.12).toFixed(2)}`);
+          p.style.animationDelay = `${((i * 0.35) % 4.5).toFixed(2)}s`;
+          burst.appendChild(p);
+        }
+        document.body.appendChild(burst);
+
+        _v46BurstTimeout = setTimeout(() => {
+          burst.classList.add('v46-calming');
+          _v46CleanupTimeout = setTimeout(() => burst.remove(), 2200);
+        }, calm.burstMs);
+      };
+
+      // Compact archive pill text & visibility rule:
+      // Only show compactly when filtering on a month OTHER than current month!
+      const _v52OrigSwitchToMonth = switchToMonth;
+      switchToMonth = async function(mk) {
+        await _v52OrigSwitchToMonth(mk);
+        const banner = $('v41ArchiveBanner');
+        const txt = $('v41ArchiveText');
+        if (!banner || !txt) return;
+        const isCurrent = (mk === currentMonthKey());
+        const hasLive = (mk === state.liveDataMonth);
+        if (isCurrent && !state.isViewingArchive) {
+          banner.classList.add('hidden');
+          return;
+        }
+        if (isCurrent && !(state.archiveMonths || []).includes(mk) && !hasLive) {
+          // User specifically asked: hide big empty-month banner on current month, only show compact pill on OTHER months!
+          banner.classList.add('hidden');
+          return;
+        }
+        const isAr = state.lang === 'ar';
+        const liveLbl = formatMonthLabelAr(state.liveDataMonth);
+        if (hasLive) {
+          banner.classList.add('hidden');
+        } else if ((state.archiveMonths || []).includes(mk)) {
+          txt.textContent = isAr ? `📦 أرشيف ${formatMonthLabelAr(mk)}` : `📦 Archive: ${mk}`;
+          banner.classList.remove('hidden');
+        } else {
+          txt.innerHTML = isAr
+            ? `📭 ${formatMonthLabelAr(mk)} بدون بيانات بعد <button type="button" id="v52JumpLiveBtn" class="underline font-extrabold mr-1 text-blue-600">${liveLbl}</button>`
+            : `📭 No data for ${mk} <button type="button" id="v52JumpLiveBtn" class="underline font-extrabold ml-1 text-blue-600">${state.liveDataMonth}</button>`;
+          $('v52JumpLiveBtn')?.addEventListener('click', () => switchToMonth(state.liveDataMonth));
+          banner.classList.remove('hidden');
+        }
+      };
+
+      // Re-apply calm overlay immediately
+      try { renderSeasonOverlay(); } catch (e) {}
 
       applyTheme();
       applyLang();
