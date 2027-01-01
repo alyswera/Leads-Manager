@@ -2348,6 +2348,127 @@ html[data-theme="dark"] #heroTeamBenchPopover input {
   opacity: 0.7;
 }
 
+  
+/* ==================== V44: HEARTBEAT PULSE, FESTIVE SEASON OVERLAY & THEME PICKER ==================== */
+@keyframes v44Heartbeat {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(255,255,255,0)); }
+  14% { transform: scale(1.32); filter: drop-shadow(0 0 8px rgba(255,255,255,0.95)); }
+  28% { transform: scale(1.06); }
+  42% { transform: scale(1.26); filter: drop-shadow(0 0 6px rgba(254,202,202,0.95)); }
+  70% { transform: scale(1); }
+}
+.pip-heart-pulse svg, .pip-heart-pulse i {
+  animation: v44Heartbeat 1.45s ease-in-out infinite !important;
+  color: #fecaca !important;
+}
+
+/* Lightweight Pure-CSS Seasonal Overlay — NEVER blocks clicks or hides data! */
+#v44SeasonOverlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  overflow: hidden;
+}
+@keyframes v44Fall {
+  0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
+  12% { opacity: 0.82; }
+  88% { opacity: 0.72; }
+  100% { transform: translateY(108vh) translateX(28px) rotate(260deg); opacity: 0; }
+}
+@keyframes v44FloatUp {
+  0% { transform: translateY(106vh) translateX(0); opacity: 0; }
+  15% { opacity: 0.85; }
+  85% { opacity: 0.75; }
+  100% { transform: translateY(-14vh) translateX(-20px); opacity: 0; }
+}
+@keyframes v44Twinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+.v44-particle {
+  position: absolute;
+  top: -8vh;
+  font-size: 16px;
+  user-select: none;
+  animation: v44Fall linear infinite;
+}
+.v44-particle.up {
+  top: auto;
+  bottom: -10vh;
+  animation-name: v44FloatUp;
+}
+.v44-top-garland {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 18px;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  pointer-events: none;
+  z-index: 91;
+  font-size: 11px;
+}
+.v44-top-garland span {
+  animation: v44Twinkle 2.2s ease-in-out infinite;
+}
+.v44-season-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.v44-season-btn:hover { transform: scale(1.08); border-color: var(--accent); }
+.v44-season-btn.active {
+  background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(167,139,250,0.22));
+  border-color: rgba(56,189,248,0.65);
+}
+#seasonThemePopover {
+  position: fixed;
+  z-index: 9999;
+  width: 245px;
+  border-radius: 16px;
+  padding: 12px;
+  background: #ffffff;
+  border: 1.5px solid rgba(148,163,184,0.45);
+  box-shadow: 0 20px 48px rgba(15,23,42,0.28);
+  color: #0f172a;
+}
+html[data-theme="dark"] #seasonThemePopover {
+  background: #0f172a;
+  border-color: rgba(255,255,255,0.2);
+  color: #f8fafc;
+}
+.season-opt-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 800;
+  border: 1.5px solid transparent;
+  background: rgba(148,163,184,0.12);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.season-opt-btn:hover { background: rgba(37,99,235,0.14); }
+.season-opt-btn.selected {
+  border-color: #2563eb;
+  background: rgba(37,99,235,0.16);
+}
+
   </style>
 </head>
 <body>
@@ -2491,6 +2612,8 @@ html[data-theme="dark"] #heroTeamBenchPopover input {
           
           
           <button id="langToggleBtn" type="button" class="btn-secondary rounded-lg px-2.5 py-1.5 text-xs font-semibold">EN</button>
+          <select id="topBarMonthSelect" title="اختيار الشهر" class="rounded-xl px-2.5 py-1.5 text-xs font-extrabold outline-none cursor-pointer shrink-0" style="background:rgba(37,99,235,0.12); border:1.5px solid rgba(37,99,235,0.32); color:var(--accent);"></select>
+          <button type="button" id="seasonThemeBtn" class="v44-season-btn active shrink-0" title="ثيم المناسبات (ضغطة: تشغيل/إيقاف · ضغطتين للأدمن: اختيار المناسبة)">❄️</button>
           <button id="themeToggleBtn" type="button" class="btn-secondary rounded-lg p-1.5" aria-label="Toggle theme">
             <i data-lucide="moon" class="w-4 h-4"></i>
           </button>
@@ -2667,7 +2790,7 @@ html[data-theme="dark"] #heroTeamBenchPopover input {
               </div>
               <div id="leaderboardGrid" class="hero-top3-list"></div>
               <div id="heroWeightLegend" class="text-[9.5px] text-white/70 text-center pt-0.5 leading-tight">
-                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v43</span>
+                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v44</span>
               </div>
             </aside>
           </div>
@@ -11614,8 +11737,8 @@ alter table public.students add column if not exists interest_rank text;`;
         const leg = $('heroWeightLegend');
         if (leg) {
           leg.innerHTML = isAr
-            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v43</span>'
-            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v43</span>';
+            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v44</span>'
+            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v44</span>';
         }
         const execOpt0 = $('execSummaryAgentFilter')?.options?.[0];
         if (execOpt0) execOpt0.textContent = isAr ? 'كل الفريق (All Team)' : 'All Team';
@@ -13272,6 +13395,253 @@ alter table public.students add column if not exists interest_rank text;`;
       };
 
       setTimeout(() => { if (state.user) loadDailyChecklistCloud(); }, 1100);
+
+
+      // ================== V44: TRUE MONTH ISOLATION (ZERO FOR EMPTY MONTHS), HEARTBEAT PULSE & SEASONAL THEMES ==================
+      state.liveDataMonth = safeStorage.get('crm_live_data_month') || '2026-12';
+      state.activeSeasonTheme = safeStorage.get('crm_active_season_theme') || 'newyear'; // newyear | ramadan | eid | target
+      state.seasonEnabled = safeStorage.get('crm_season_enabled') !== '0'; // default ON for all employees!
+
+      // Override populateMonthSelectors to sync topBarMonthSelect too
+      const _v44OrigPopMonths = populateMonthSelectors;
+      populateMonthSelectors = function() {
+        _v44OrigPopMonths();
+        const months = getAvailableMonthsList();
+        const optsHtml = months.map(mk => `<option value="${mk}" style="color:#0f172a;">📅 ${formatMonthLabelAr(mk)}${mk === currentMonthKey() ? (state.lang === 'ar' ? ' (الحالي)' : ' (Live)') : ''}</option>`).join('');
+        const topSel = $('topBarMonthSelect');
+        if (topSel) {
+          topSel.innerHTML = optsHtml;
+          topSel.value = state.activeMonth || currentMonthKey();
+        }
+      };
+
+      $('topBarMonthSelect')?.addEventListener('change', async e => {
+        await switchToMonth(e.target.value);
+        if (state.view === 'execSummary') renderExecutiveSummary();
+      });
+
+      // Helper to capture/restore live rows cleanly in memory
+      function captureLiveDataToMem() {
+        if (!state.liveBackupInMem) {
+          state.liveBackupInMem = {
+            ccRows: state.ccRows,
+            ftRows: state.ftRows,
+            ecRows: state.ecRows,
+            cashRows: state.cashRows,
+            teamBenchmarks: state.teamBenchmarks,
+            teamSnapshot: state.teamSnapshot,
+            durationMtdRows: state.durationMtdRows
+          };
+        }
+      }
+      function restoreLiveDataFromMem() {
+        if (!state.liveBackupInMem) return;
+        state.ccRows = state.liveBackupInMem.ccRows;
+        state.ftRows = state.liveBackupInMem.ftRows;
+        state.ecRows = state.liveBackupInMem.ecRows;
+        state.cashRows = state.liveBackupInMem.cashRows;
+        state.teamBenchmarks = state.liveBackupInMem.teamBenchmarks;
+        state.teamSnapshot = state.liveBackupInMem.teamSnapshot;
+        state.durationMtdRows = state.liveBackupInMem.durationMtdRows;
+        state.liveBackupInMem = null;
+      }
+
+      // Override switchToMonth: If selected month has NO snapshot AND is NOT liveDataMonth, show CLEAN ZERO/EMPTY data!
+      switchToMonth = async function(mk) {
+        if (mk === state.liveDataMonth) {
+          state.activeMonth = mk;
+          state.isViewingArchive = false;
+          restoreLiveDataFromMem();
+          $('v41ArchiveBanner')?.classList.add('hidden');
+          populateMonthSelectors();
+          renderAll();
+          if (state.view === 'execSummary') renderExecutiveSummary();
+          showToast(`تم عرض بيانات ${formatMonthLabelAr(mk)} المباشرة`);
+          return;
+        }
+        captureLiveDataToMem();
+        let snap = null;
+        try {
+          const { data } = await sb.from('app_settings').select('value').eq('key', `month_snapshot_${mk}`).maybeSingle();
+          if (data?.value) snap = data.value;
+        } catch (e) {}
+        if (!snap) snap = safeStorage.getJson(`crm_month_snapshot_${mk}`, null);
+
+        state.activeMonth = mk;
+        state.isViewingArchive = true;
+        if (snap) {
+          state.ccRows = snap.ccRows || [];
+          state.ftRows = snap.ftRows || [];
+          state.ecRows = snap.ecRows || [];
+          state.cashRows = snap.cashRows || [];
+          state.teamBenchmarks = snap.teamBenchmarks || { today_benchmark: 0, small_team: 0, big_team: 0, company: 0 };
+          state.teamSnapshot = snap.teamSnapshot || [];
+          state.durationMtdRows = snap.durationMtdRows || [];
+          if ($('v41ArchiveText')) $('v41ArchiveText').textContent = `📦 تعرض الآن أرشيف ${formatMonthLabelAr(mk)} (محفوظ سحابياً)`;
+        } else {
+          // CLEAN ZERO STATE for months with no uploaded data yet (e.g., January 2027 before upload!)
+          state.ccRows = [];
+          state.ftRows = [];
+          state.ecRows = [];
+          state.cashRows = [];
+          state.teamBenchmarks = { today_benchmark: getDefaultTodayBenchmarkPct(), small_team: 0, big_team: 0, company: 0 };
+          state.teamSnapshot = [];
+          state.durationMtdRows = [];
+          if ($('v41ArchiveText')) $('v41ArchiveText').textContent = `📭 شهر ${formatMonthLabelAr(mk)} لا توجد له بيانات مرفوعة بعد — كل الأرقام صفر حتى يتم رفع شيتات هذا الشهر.`;
+        }
+        $('v41ArchiveBanner')?.classList.remove('hidden');
+        $('v41UpdateArchiveBtn')?.classList.toggle('hidden', !isRealAdmin());
+        populateMonthSelectors();
+        renderAll();
+        if (state.view === 'execSummary') renderExecutiveSummary();
+      };
+
+      // When Admin uploads live sheets for a month, remember that month as liveDataMonth in cloud!
+      const _v44OrigRunImport = runImport;
+      runImport = async function() {
+        const targetMk = $('importTargetMonth')?.value || currentMonthKey();
+        await _v44OrigRunImport();
+        if (targetMk >= currentMonthKey()) {
+          state.liveDataMonth = targetMk;
+          safeStorage.set('crm_live_data_month', targetMk);
+          if (typeof sbUpsertSetting === 'function') await sbUpsertSetting('live_data_month', targetMk);
+          state.activeMonth = targetMk;
+          state.isViewingArchive = false;
+          state.liveBackupInMem = null;
+          $('v41ArchiveBanner')?.classList.add('hidden');
+          populateMonthSelectors();
+        }
+      };
+
+      // Vivid Heartbeat Pulse on Coaching & PIP Hub heart icon whenever pending/due-soon cases exist
+      const _v44OrigLoadPip = loadCoachingPipBadge;
+      loadCoachingPipBadge = async function() {
+        await _v44OrigLoadPip();
+        const badge = $('heroCoachingBadge');
+        const btn = $('heroCoachingBtn');
+        if (btn && badge) {
+          const hasPending = !badge.classList.contains('hidden') && Number(badge.textContent || 0) > 0;
+          btn.classList.toggle('pip-heart-pulse', hasPending);
+        }
+      };
+
+      // Permanent Festive Seasonal Theme Engine (New Year / Ramadan / Eid / Target Achieved)
+      const SEASON_THEMES = {
+        newyear: { icon: '❄️', label: 'رأس السنة (ثلج وزينة)', symbols: ['❄️', '❅', '✨', '⭐'], garland: ['🔴', '✨', '🟢', '⭐', '🟡', '✨', '🔴', '🟢', '⭐', '🟡', '✨', '🟢'], dir: 'down', count: 22 },
+        ramadan: { icon: '🌙', label: 'رمضان كريم (فوانيس وهلال)', symbols: ['🌙', '✨', '⭐', '🏮'], garland: ['🏮', '✨', '🌙', '⭐', '🏮', '✨', '🌙', '⭐', '🏮', '✨'], dir: 'down', count: 16 },
+        eid: { icon: '🎈', label: 'عيد سعيد (بالونات وزينة)', symbols: ['🎈', '🎉', '✨', '🎊'], garland: ['🎈', '✨', '🎉', '💛', '🎈', '✨', '🎉', '💜', '🎈', '✨'], dir: 'up', count: 18 },
+        target: { icon: '🎉', label: 'تحقيق التارجت (احتفال)', symbols: ['🎉', '🎊', '🏆', '✨', '💫'], garland: ['🏆', '✨', '🎉', '🥇', '✨', '🎊', '🏆', '✨', '🎉', '🥇'], dir: 'down', count: 26 }
+      };
+
+      function renderSeasonOverlay() {
+        document.getElementById('v44SeasonOverlay')?.remove();
+        document.getElementById('v44TopGarland')?.remove();
+        const btn = $('seasonThemeBtn');
+        const theme = SEASON_THEMES[state.activeSeasonTheme] || SEASON_THEMES.newyear;
+        if (btn) {
+          btn.textContent = theme.icon;
+          btn.classList.toggle('active', state.seasonEnabled);
+        }
+        if (!state.seasonEnabled) return;
+
+        const overlay = document.createElement('div');
+        overlay.id = 'v44SeasonOverlay';
+        for (let i = 0; i < theme.count; i++) {
+          const p = document.createElement('span');
+          p.className = 'v44-particle' + (theme.dir === 'up' ? ' up' : '');
+          p.textContent = theme.symbols[i % theme.symbols.length];
+          p.style.left = `${(i * 4.7 + (i % 3) * 2.1) % 98}%`;
+          p.style.fontSize = `${12 + (i % 4) * 3}px`;
+          p.style.animationDuration = `${7 + (i % 6) * 1.6}s`;
+          p.style.animationDelay = `${(i * 0.45) % 6}s`;
+          overlay.appendChild(p);
+        }
+        document.body.appendChild(overlay);
+
+        const garland = document.createElement('div');
+        garland.id = 'v44TopGarland';
+        garland.className = 'v44-top-garland';
+        garland.innerHTML = theme.garland.map((g, i) => `<span style="animation-delay:${(i * 0.25).toFixed(2)}s">${g}</span>`).join('');
+        document.body.appendChild(garland);
+      }
+
+      function openSeasonPickerPopover(anchorEl) {
+        if (!isRealAdmin()) return;
+        document.getElementById('seasonThemePopover')?.remove();
+        const pop = document.createElement('div');
+        pop.id = 'seasonThemePopover';
+        pop.innerHTML = `
+          <div class="flex items-center justify-between mb-2 pb-1.5" style="border-bottom:1px solid rgba(148,163,184,0.3);">
+            <span class="text-xs font-extrabold">🎨 اختيار ثيم المناسبة (للجميع)</span>
+            <button type="button" id="closeSeasonPop" class="text-xs font-bold px-1.5 py-0.5 rounded" style="background:rgba(148,163,184,0.2);">✕</button>
+          </div>
+          <div class="space-y-1.5">
+            ${Object.entries(SEASON_THEMES).map(([k, th]) => `
+              <button type="button" data-season-pick="${k}" class="season-opt-btn ${state.activeSeasonTheme === k ? 'selected' : ''}">
+                <span>${th.icon} ${th.label}</span>
+                ${state.activeSeasonTheme === k ? '<span class="text-blue-600">✓</span>' : ''}
+              </button>`).join('')}
+          </div>`;
+        document.body.appendChild(pop);
+        const rect = anchorEl.getBoundingClientRect();
+        pop.style.top = (rect.bottom + 8) + 'px';
+        pop.style.left = Math.max(12, Math.min(window.innerWidth - pop.offsetWidth - 12, rect.left)) + 'px';
+        $('closeSeasonPop')?.addEventListener('click', () => pop.remove());
+        pop.addEventListener('click', async e => {
+          const b = e.target.closest('[data-season-pick]');
+          if (!b) return;
+          const pick = b.dataset.seasonPick;
+          state.activeSeasonTheme = pick;
+          state.seasonEnabled = true;
+          safeStorage.set('crm_active_season_theme', pick);
+          safeStorage.set('crm_season_enabled', '1');
+          if (typeof sbUpsertSetting === 'function') await sbUpsertSetting('active_season_theme', pick);
+          renderSeasonOverlay();
+          pop.remove();
+          showToast(`✓ تم تفعيل ثيم ${SEASON_THEMES[pick].label} للجميع`);
+        });
+        setTimeout(() => {
+          const onDoc = ev => { if (!pop.contains(ev.target) && !anchorEl.contains(ev.target)) { pop.remove(); document.removeEventListener('click', onDoc); } };
+          document.addEventListener('click', onDoc);
+        }, 50);
+      }
+
+      // Single click = toggle ON/OFF for anyone; Double click = Admin picks global occasion theme!
+      let _seasonClickTimer = null;
+      $('seasonThemeBtn')?.addEventListener('click', e => {
+        clearTimeout(_seasonClickTimer);
+        _seasonClickTimer = setTimeout(() => {
+          state.seasonEnabled = !state.seasonEnabled;
+          safeStorage.set('crm_season_enabled', state.seasonEnabled ? '1' : '0');
+          renderSeasonOverlay();
+        }, 220);
+      });
+      $('seasonThemeBtn')?.addEventListener('dblclick', e => {
+        clearTimeout(_seasonClickTimer);
+        if (isRealAdmin()) openSeasonPickerPopover(e.currentTarget);
+      });
+
+      async function loadSeasonSettingsCloud() {
+        try {
+          const [lm, th] = await Promise.all([
+            sb.from('app_settings').select('value').eq('key', 'live_data_month').maybeSingle(),
+            sb.from('app_settings').select('value').eq('key', 'active_season_theme').maybeSingle()
+          ]);
+          if (typeof lm?.data?.value === 'string' && /^\d{4}-\d{2}$/.test(lm.data.value)) {
+            state.liveDataMonth = lm.data.value;
+            safeStorage.set('crm_live_data_month', lm.data.value);
+          }
+          if (typeof th?.data?.value === 'string' && SEASON_THEMES[th.data.value]) {
+            state.activeSeasonTheme = th.data.value;
+            safeStorage.set('crm_active_season_theme', th.data.value);
+          }
+        } catch (e) {}
+        renderSeasonOverlay();
+        populateMonthSelectors();
+      }
+
+      renderSeasonOverlay();
+      setTimeout(() => { if (state.user) loadSeasonSettingsCloud(); }, 900);
 
       applyTheme();
       applyLang();
