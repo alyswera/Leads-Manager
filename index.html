@@ -2822,6 +2822,68 @@ html[data-theme="dark"] .v47-emp-card {
   100% { transform: translate(calc(-50% + var(--bx, 0px)), calc(-50% + var(--by, -34px))) rotate(var(--br, 140deg)) scale(1.05); opacity: 0; }
 }
 
+  
+/* ==================== V51: ZERO HORIZONTAL SHIFT, COMPACT CASH TABLE & FULL-REFRESH UPDATE ALERT ==================== */
+html, body, #appView, main, #homeSection, #homeFocusPanel, .hero-card {
+  max-width: 100% !important;
+  overflow-x: clip !important;
+}
+#homeFocusPanel { min-width: 0 !important; }
+#homeFocusPanel .crm-table {
+  width: 100% !important;
+  table-layout: auto !important;
+}
+#homeFocusPanel .cash-input {
+  width: 100% !important;
+  max-width: 82px !important;
+  min-width: 58px !important;
+  padding: 4px 6px !important;
+  font-size: 12px !important;
+  text-align: center !important;
+}
+#homeFocusPanel .crm-table th,
+#homeFocusPanel .crm-table td {
+  padding: 8px 6px !important;
+  font-size: 11.5px !important;
+  white-space: nowrap;
+}
+#v51UpdateBanner {
+  position: sticky;
+  top: 56px;
+  z-index: 29;
+  margin: 0 auto 10px auto;
+  max-width: 1520px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 12.5px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 10px 28px rgba(234, 88, 12, 0.38);
+  animation: v51UpdatePulse 1.7s ease-in-out infinite;
+}
+#v51UpdateBanner.hidden { display: none !important; }
+@keyframes v51UpdatePulse {
+  0%, 100% { box-shadow: 0 8px 20px rgba(234, 88, 12, 0.32); transform: translateY(0); }
+  50% { box-shadow: 0 12px 32px rgba(245, 158, 11, 0.58); transform: translateY(-1px); }
+}
+#refreshDataBtn.v51-must-refresh {
+  background: linear-gradient(135deg, #f59e0b, #ef4444) !important;
+  color: #ffffff !important;
+  border-color: rgba(255,255,255,0.75) !important;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.45), 0 8px 22px rgba(239, 68, 68, 0.38) !important;
+  animation: v51BtnShake 1.6s ease-in-out infinite !important;
+}
+@keyframes v51BtnShake {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
   </style>
 </head>
 <body>
@@ -2966,6 +3028,15 @@ html[data-theme="dark"] .v47-emp-card {
         </div>
       </div>
     </header>
+    <div id="v51UpdateBanner" class="hidden mx-4 mt-2">
+      <div class="flex items-center gap-2">
+        <span style="font-size:18px;">🔔</span>
+        <span id="v51UpdateBannerText">يوجد تحديث جديد من الإدارة — اضغط للتحديث الآن لتظهر أحدث الأرقام والبيانات!</span>
+      </div>
+      <button type="button" id="v51ForceReloadBtn" class="rounded-xl px-4 py-1.5 text-xs font-black bg-white text-orange-600 shadow hover:bg-orange-50 transition">
+        🔄 تحديث الصفحة الآن
+      </button>
+    </div>
 
     <!-- Admin Agent View Mode Banner -->
     <div id="agentViewBanner" class="hidden agent-view-bar">
@@ -3129,7 +3200,7 @@ html[data-theme="dark"] .v47-emp-card {
               </div>
               <div id="leaderboardGrid" class="hero-top3-list"></div>
               <div id="heroWeightLegend" class="text-[9.5px] text-white/70 text-center pt-0.5 leading-tight">
-                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v50</span>
+                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v51</span>
               </div>
             </aside>
           </div>
@@ -12225,8 +12296,8 @@ alter table public.students add column if not exists interest_rank text;`;
         const leg = $('heroWeightLegend');
         if (leg) {
           leg.innerHTML = isAr
-            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v50</span>'
-            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v50</span>';
+            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v51</span>'
+            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v51</span>';
         }
         const execOpt0 = $('execSummaryAgentFilter')?.options?.[0];
         if (execOpt0) execOpt0.textContent = isAr ? 'كل الفريق (All Team)' : 'All Team';
@@ -13287,9 +13358,31 @@ alter table public.students add column if not exists interest_rank text;`;
               shouldPulse = Number(v.due_soon || 0) > 0 || count > 0;
             } else {
               const ag = state.profile?.agent_name || '';
-              const my = v.by_agent?.[ag] || {};
-              count = Number(my.open || 0);
-              shouldPulse = Boolean(my.is_new) || count > 0;
+              const _cKey = (s) => {
+                let k = String(s || '').trim().toLowerCase();
+                if (k.includes('@')) k = k.split('@')[0];
+                k = k.replace(/^(egss|egcc|admin)[-_\s]+/i, '');
+                return k.replace(/[^a-z0-9\u0600-\u06ff]+/g, '');
+              };
+              const cands = [
+                ag,
+                state.profile?.agent_name,
+                state.profile?.full_name,
+                state.profile?.email ? String(state.profile.email).split('@')[0] : ''
+              ].map(_cKey).filter(Boolean);
+              let bestOpen = 0;
+              let anyNew = false;
+              Object.entries(v.by_agent || {}).forEach(([k, val]) => {
+                const nk = _cKey(k);
+                if (!nk) return;
+                const matched = cands.some(c => c === nk || (c.length >= 4 && nk.length >= 4 && (c.includes(nk) || nk.includes(c))));
+                if (matched && val) {
+                  bestOpen = Math.max(bestOpen, Number(val.open || 0));
+                  if (val.is_new) anyNew = true;
+                }
+              });
+              count = bestOpen;
+              shouldPulse = anyNew || count > 0;
             }
             if (count > 0) {
               badge.textContent = count;
@@ -15084,6 +15177,202 @@ alter table public.students add column if not exists interest_rank text;`;
           if (state.view === 'execSummary') renderExecutiveSummary();
         } catch (e) {}
       };
+
+
+      // ================== V51: NORMALIZED CHECKLIST SYNC, FULL-REFRESH UPDATE ALERT & PIP MATCHING ==================
+      function v51CompactKey(s) {
+        let k = String(s || '').trim().toLowerCase();
+        if (k.includes('@')) k = k.split('@')[0];
+        k = k.replace(/^(egss|egcc|admin)[-_\s]+/i, '');
+        return k.replace(/[^a-z0-9\u0600-\u06ff]+/g, '');
+      }
+
+      // 1) Fix Daily Checklist Matrix so employee check-offs MERGE cleanly with Supabase (never overwrite!) and match normalized keys!
+      setTodayCheckedMap = function(m) {
+        safeStorage.set(`crm_dc_chk_${todayStr()}`, JSON.stringify(m));
+        const me = state.agentViewAs || state.profile?.agent_name || state.profile?.full_name || (state.profile?.email ? state.profile.email.split('@')[0] : '') || 'agent';
+        state.teamDailyChecks = { ...(state.teamDailyChecks || {}), [me]: m };
+        safeStorage.set(`crm_team_dc_${todayStr()}`, JSON.stringify(state.teamDailyChecks));
+        renderAdminChecklistMatrix();
+
+        // Read freshest server map first so we NEVER overwrite another employee's check-offs!
+        (async () => {
+          try {
+            const key = `daily_checks_${todayStr()}`;
+            let merged = { ...(state.teamDailyChecks || {}) };
+            const { data } = await sb.from('app_settings').select('value').eq('key', key).maybeSingle();
+            if (data?.value && typeof data.value === 'object') {
+              merged = { ...data.value, [me]: m };
+            }
+            state.teamDailyChecks = merged;
+            safeStorage.set(`crm_team_dc_${todayStr()}`, JSON.stringify(merged));
+            if (typeof sbUpsertSetting === 'function') {
+              const ok = await sbUpsertSetting(key, merged);
+              if (!ok) {
+                console.warn('daily_checks upsert returned false — check Supabase RLS policy on app_settings for agent role');
+              }
+            }
+            renderAdminChecklistMatrix();
+          } catch (e) {}
+        })();
+      };
+
+      // Override renderAdminChecklistMatrix with normalized key matching (so EGSS-omar == omar == Omar!)
+      renderAdminChecklistMatrix = function() {
+        const wrap = $('dcAdminMatrixWrap');
+        const box = $('dcAdminMatrix');
+        if (!wrap || !box) return;
+        const isAdm = isRealAdmin();
+        wrap.classList.toggle('hidden', !isAdm);
+        if (!isAdm) return;
+
+        const items = state.dailyChecklistItems || [];
+        const rawChecks = state.teamDailyChecks || {};
+        const checkByCompact = {};
+        Object.entries(rawChecks).forEach(([k, val]) => {
+          const ck = v51CompactKey(k);
+          if (ck && val && typeof val === 'object') {
+            checkByCompact[ck] = { ...(checkByCompact[ck] || {}), ...val };
+          }
+        });
+
+        // Build clean deduplicated list of agents
+        const seen = new Set();
+        const agents = [];
+        [...(state.registeredAgents || []), ...Object.keys(rawChecks)].filter(Boolean).forEach(ag => {
+          const ck = v51CompactKey(ag);
+          if (!ck || seen.has(ck)) return;
+          seen.add(ck);
+          agents.push(ag);
+        });
+        agents.sort();
+
+        const isAr = state.lang === 'ar';
+        if (!items.length || !agents.length) {
+          box.innerHTML = `<div class="text-xs py-2 text-center" style="color:var(--text-muted);">${isAr ? 'لا توجد بيانات بعد.' : 'No data yet.'}</div>`;
+          return;
+        }
+        box.innerHTML = `
+          <table class="arena-table-v31">
+            <thead>
+              <tr>
+                <th style="text-align:right;">${isAr ? 'اسم الموظف' : 'Agent Name'}</th>
+                ${items.map(it => `<th>${escapeHtml(it.label)}</th>`).join('')}
+                <th>${isAr ? 'الإنجاز' : 'Progress'}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${agents.map(ag => {
+                const map = checkByCompact[v51CompactKey(ag)] || {};
+                const done = items.filter(it => Boolean(map[it.id])).length;
+                const clean = escapeHtml(String(ag).replace(/^EGSS-|^EGCC-/i, ''));
+                return `<tr>
+                  <td style="text-align:right; font-weight:700;">${clean}</td>
+                  ${items.map(it => `<td class="text-center text-sm">${map[it.id] ? '✅' : '⏳'}</td>`).join('')}
+                  <td class="text-center font-black tabular ${done === items.length ? 'text-emerald-600' : 'text-amber-500'}">${done} / ${items.length}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>`;
+      };
+
+      // Always pull latest teamDailyChecks whenever Admin views مهام اليوم
+      const _v51OrigRenderAll = renderAll;
+      renderAll = function() {
+        _v51OrigRenderAll();
+        if (state.view === 'todayTasks' && isRealAdmin() && typeof loadTeamDailyChecksCloud === 'function') {
+          loadTeamDailyChecksCloud();
+        }
+      };
+
+      // 2) Full-Refresh Update Alert System for Agents (Admin saves -> pulse sent -> Agent sees unmistakable banner & pulsing button!)
+      let _v51BootTs = Number(safeStorage.get('crm_v51_seen_ts') || Date.now());
+      safeStorage.set('crm_v51_seen_ts', String(_v51BootTs));
+
+      async function v51EmitPortalUpdate(reason = 'update') {
+        if (!isRealAdmin() || typeof sbUpsertSetting !== 'function') return;
+        const ts = Date.now();
+        _v51BootTs = ts;
+        safeStorage.set('crm_v51_seen_ts', String(ts));
+        try {
+          await sbUpsertSetting('portal_update_pulse', { ts, reason, by: state.profile?.email || '', at: new Date().toISOString() });
+        } catch (e) {}
+      }
+
+      // Hook Admin save functions to emit portal_update_pulse automatically
+      const _v51OrigSaveCash = saveCashRowsCloud;
+      saveCashRowsCloud = async function() {
+        await _v51OrigSaveCash();
+        await v51EmitPortalUpdate('cash_target');
+      };
+
+      const _v51OrigSaveEmp = typeof saveEmployeesDirectoryCloud === 'function' ? saveEmployeesDirectoryCloud : null;
+      if (_v51OrigSaveEmp) {
+        saveEmployeesDirectoryCloud = async function() {
+          await _v51OrigSaveEmp();
+          await v51EmitPortalUpdate('employees_dir');
+        };
+      }
+
+      const _v51OrigRunImp = runImport;
+      runImport = async function() {
+        await _v51OrigRunImp();
+        await v51EmitPortalUpdate('import');
+      };
+
+      function v51ShowUpdateAlert() {
+        const banner = $('v51UpdateBanner');
+        const btn = $('refreshDataBtn');
+        const isAr = state.lang === 'ar';
+        if (banner) {
+          const txt = $('v51UpdateBannerText');
+          if (txt) {
+            txt.textContent = isAr
+              ? 'يوجد تحديث جديد من الإدارة — اضغط للتحديث الآن لتظهر أحدث الأرقام والبيانات!'
+              : 'New update available from Admin — click to reload and view latest data!';
+          }
+          const rb = $('v51ForceReloadBtn');
+          if (rb) rb.textContent = isAr ? '🔄 تحديث الصفحة الآن' : '🔄 Reload Page Now';
+          banner.classList.remove('hidden');
+        }
+        if (btn) {
+          btn.classList.add('v51-must-refresh');
+          const lbl = btn.querySelector('span');
+          if (lbl) lbl.textContent = isAr ? 'تحديث جديد!' : 'Update Now!';
+        }
+      }
+
+      function v51DoFullReload() {
+        safeStorage.set('crm_v51_seen_ts', String(Date.now()));
+        window.location.reload();
+      }
+
+      $('v51ForceReloadBtn')?.addEventListener('click', v51DoFullReload);
+
+      // Make #refreshDataBtn act as a TRUE full reload when an update alert is active (and refresh normally otherwise)
+      $('refreshDataBtn')?.addEventListener('click', (e) => {
+        if ($('refreshDataBtn')?.classList.contains('v51-must-refresh')) {
+          e.stopImmediatePropagation();
+          v51DoFullReload();
+        }
+      }, true);
+
+      // Poll Supabase every 30s for new updates & Coaching PIP badge refresh
+      async function v51CheckUpdates() {
+        if (!state.user || !sb) return;
+        try {
+          const { data } = await sb.from('app_settings').select('value').eq('key', 'portal_update_pulse').maybeSingle();
+          const serverTs = Number(data?.value?.ts || 0);
+          if (serverTs > _v51BootTs) {
+            v51ShowUpdateAlert();
+          }
+        } catch (e) {}
+        try {
+          if (typeof loadCoachingPipSummary === 'function') await loadCoachingPipSummary();
+        } catch (e) {}
+      }
+      setInterval(v51CheckUpdates, 30000);
+      setTimeout(v51CheckUpdates, 2800);
 
       applyTheme();
       applyLang();
