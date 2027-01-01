@@ -2806,6 +2806,22 @@ html[data-theme="dark"] .v47-emp-card {
 }
 .v47-input:focus { border-color: #2563eb; }
 
+  
+/* ==================== V49: BUTTON CLICK THEME MICRO-BURST ==================== */
+.v49-btn-spark {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  font-size: 13px;
+  line-height: 1;
+  user-select: none;
+  animation: v49BtnBurst 0.62s cubic-bezier(0.16, 0.88, 0.32, 1) forwards;
+}
+@keyframes v49BtnBurst {
+  0% { transform: translate(-50%, -50%) scale(0.55); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--bx, 0px)), calc(-50% + var(--by, -34px))) rotate(var(--br, 140deg)) scale(1.05); opacity: 0; }
+}
+
   </style>
 </head>
 <body>
@@ -3113,7 +3129,7 @@ html[data-theme="dark"] .v47-emp-card {
               </div>
               <div id="leaderboardGrid" class="hero-top3-list"></div>
               <div id="heroWeightLegend" class="text-[9.5px] text-white/70 text-center pt-0.5 leading-tight">
-                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v48</span>
+                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v49</span>
               </div>
             </aside>
           </div>
@@ -3592,7 +3608,6 @@ html[data-theme="dark"] .v47-emp-card {
         <div class="surface rounded-2xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <input id="empDirSearchInput" type="text" placeholder="ابحث بالاسم، الإيميل، الفريق، أو رقم التليفون..." class="v47-input" style="max-width:340px;">
-            <span id="empDirSyncNote" class="text-[11px] font-bold" style="color:var(--text-muted);">متزامن سحابياً عبر Supabase</span>
           </div>
           <div class="overflow-x-auto">
             <div id="empDirTableWrap"></div>
@@ -4844,6 +4859,56 @@ html[data-theme="dark"] .v47-emp-card {
       <div class="flex items-center justify-end gap-2 pt-2">
         <button type="button" id="cancelTeamBenchBtn" class="btn-secondary rounded-xl px-4 py-2 text-xs font-bold">إلغاء</button>
         <button type="button" id="saveTeamBenchBtn" class="btn-primary rounded-xl px-4 py-2 text-xs font-extrabold">حفظ ومزامنة للجميع</button>
+      </div>
+    </div>
+  </div>
+
+  
+
+  <div id="empDirModal" class="hidden" role="dialog" aria-modal="true">
+    <div class="v47-emp-card space-y-4">
+      <div class="flex items-center justify-between pb-2" style="border-bottom:1px solid var(--border);">
+        <h3 id="empDirModalTitle" class="text-sm font-extrabold">➕ إضافة بيانات موظف</h3>
+        <button type="button" id="empDirModalClose" class="btn-secondary rounded-lg px-2.5 py-1 text-xs font-bold">✕</button>
+      </div>
+      <input type="hidden" id="empFormId">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="v47-field-label" id="empLblName">الاسم الكامل *</label>
+          <input type="text" id="empFormName" class="v47-input" placeholder="مثال: Ahmed Hassan">
+        </div>
+        <div>
+          <label class="v47-field-label" id="empLblUser">اليوزر نيم / الإيميل</label>
+          <input type="text" id="empFormUsername" class="v47-input" placeholder="مثال: EGSS-ahmedhassan">
+        </div>
+        <div>
+          <label class="v47-field-label" id="empLblPhone">رقم التليفون</label>
+          <input type="text" id="empFormPhone" class="v47-input" placeholder="01xxxxxxxxx">
+        </div>
+        <div>
+          <label class="v47-field-label" id="empLblTeam">الفريق / Small Team</label>
+          <input type="text" id="empFormTeam" class="v47-input" placeholder="مثال: Team Alpha">
+        </div>
+        <div>
+          <label class="v47-field-label" id="empLblRole">المسمى الوظيفي</label>
+          <input type="text" id="empFormRole" class="v47-input" placeholder="مثال: Sales Specialist">
+        </div>
+        <div>
+          <label class="v47-field-label" id="empLblHire">تاريخ التعيين</label>
+          <input type="date" id="empFormHire" class="v47-input">
+        </div>
+        <div class="sm:col-span-2">
+          <label class="v47-field-label" id="empLblBirth">🎂 تاريخ الميلاد (يظهر يومه لباقي الفريق!)</label>
+          <input type="date" id="empFormBirthday" class="v47-input">
+        </div>
+        <div class="sm:col-span-2">
+          <label class="v47-field-label" id="empLblNotes">ملاحظات إضافية</label>
+          <textarea id="empFormNotes" rows="2" class="v47-input" placeholder="أي معلومات إضافية (العنوان، طوارئ، تفضيلات...)"></textarea>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2" style="border-top:1px solid var(--border);">
+        <button type="button" id="empDirCancelBtn" class="btn-secondary rounded-xl px-4 py-2 text-xs font-bold">إلغاء</button>
+        <button type="button" id="empDirSaveBtn" class="btn-primary rounded-xl px-5 py-2 text-xs font-extrabold">💾 حفظ البيانات</button>
       </div>
     </div>
   </div>
@@ -12105,8 +12170,8 @@ alter table public.students add column if not exists interest_rank text;`;
         const leg = $('heroWeightLegend');
         if (leg) {
           leg.innerHTML = isAr
-            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v48</span>'
-            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v48</span>';
+            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v49</span>'
+            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v49</span>';
         }
         const execOpt0 = $('execSummaryAgentFilter')?.options?.[0];
         if (execOpt0) execOpt0.textContent = isAr ? 'كل الفريق (All Team)' : 'All Team';
@@ -14385,7 +14450,7 @@ alter table public.students add column if not exists interest_rank text;`;
       captureLiveDataToMem = function() {
         if (!state.liveBackupInMem) {
           state.liveBackupInMem = {
-            students: Array.isArray(state.students) ? state.students : [],
+            /* V49: keep students live & unaffected by month filter */
             ccRows: Array.isArray(state.ccRows) ? state.ccRows : [],
             ftRows: Array.isArray(state.ftRows) ? state.ftRows : [],
             ecRows: Array.isArray(state.ecRows) ? state.ecRows : [],
@@ -14404,7 +14469,7 @@ alter table public.students add column if not exists interest_rank text;`;
       restoreLiveDataFromMem = function() {
         if (!state.liveBackupInMem) return;
         const b = state.liveBackupInMem;
-        state.students = b.students || [];
+        /* V49: keep students live & unaffected by month filter */
         state.ccRows = b.ccRows || [];
         state.ftRows = b.ftRows || [];
         state.ecRows = b.ecRows || [];
@@ -14443,7 +14508,7 @@ alter table public.students add column if not exists interest_rank text;`;
         state.activeMonth = mk;
         state.isViewingArchive = true;
         if (snap) {
-          state.students = Array.isArray(snap.students) ? snap.students : [];
+          /* V49: keep students live & unaffected by month filter */
           state.ccRows = snap.ccRows || [];
           state.ftRows = snap.ftRows || [];
           state.ecRows = snap.ecRows || [];
@@ -14462,7 +14527,7 @@ alter table public.students add column if not exists interest_rank text;`;
           }
         } else {
           // STRICT CLEAN ZERO STATE for ANY month without uploaded data yet (e.g. January 2027)!
-          state.students = [];
+          /* V49: keep students live & unaffected by month filter */
           state.ccRows = [];
           state.ftRows = [];
           state.ecRows = [];
@@ -14477,8 +14542,8 @@ alter table public.students add column if not exists interest_rank text;`;
           if ($('v41ArchiveText')) {
             const liveLbl = formatMonthLabelAr(state.liveDataMonth);
             $('v41ArchiveText').innerHTML = isAr
-              ? `📭 شهر <b>${formatMonthLabelAr(mk)}</b> لا توجد له بيانات مرفوعة بعد — كل الأرقام <b>صفر</b> حتى يتم رفع شيتات هذا الشهر. <button type="button" id="v47JumpLiveMonthBtn" class="underline font-extrabold mr-2 text-blue-600">عرض بيانات ${liveLbl}</button>`
-              : `📭 No data uploaded yet for <b>${mk}</b> — all numbers show <b>0</b> until sheets are uploaded. <button type="button" id="v47JumpLiveMonthBtn" class="underline font-extrabold ml-2 text-blue-600">View ${state.liveDataMonth}</button>`;
+              ? `📭 شهر <b>${formatMonthLabelAr(mk)}</b> لا توجد له بيانات مرفوعة بعد — أرقام الـ KPIs والكاش والمدة <b>صفر</b> حتى يتم رفع شيتات هذا الشهر (الطلاب والمتابعات تبقى كما هي). <button type="button" id="v47JumpLiveMonthBtn" class="underline font-extrabold mr-2 text-blue-600">عرض بيانات ${liveLbl}</button>`
+              : `📭 No data uploaded yet for <b>${mk}</b> — KPIs, Cash & Duration show <b>0</b> until sheets are uploaded (students & leads stay live). <button type="button" id="v47JumpLiveMonthBtn" class="underline font-extrabold ml-2 text-blue-600">View ${state.liveDataMonth}</button>`;
             $('v47JumpLiveMonthBtn')?.addEventListener('click', () => switchToMonth(state.liveDataMonth));
           }
         }
@@ -14497,7 +14562,7 @@ alter table public.students add column if not exists interest_rank text;`;
             const snap = {
               saved_at: new Date().toISOString(),
               saved_by: state.profile?.email || '',
-              students: Array.isArray(state.students) ? state.students : [],
+              /* V49: keep students live & unaffected by month filter */
               ccRows: state.ccRows || [],
               ftRows: state.ftRows || [],
               ecRows: state.ecRows || [],
@@ -14860,60 +14925,62 @@ alter table public.students add column if not exists interest_rank text;`;
       // Safe preview-proof startup call for birthday check & theme
       setTimeout(() => { try { if (state.user) loadEmployeesDirectoryCloud(); } catch (e) {} }, 1400);
 
+
+      // ================== V49: MODAL BACKDROP/ESC CLOSE, DEFAULT-ON THEME & BUTTON CLICK SPARKS ==================
+      // Always default seasonal theme ON on every refresh (user can still toggle OFF via the navbar button)
+      state.seasonEnabled = true;
+
+      // Close #empDirModal when clicking outside the card or pressing Escape
+      $('empDirModal')?.addEventListener('click', (e) => {
+        if (e.target === $('empDirModal')) $('empDirModal').classList.add('hidden');
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          $('empDirModal')?.classList.add('hidden');
+        }
+      });
+
+      // Delegated subtle theme-matching sparkle burst on EVERY button / tab / ring-card click when theme is active
+      document.addEventListener('click', (e) => {
+        if (!state.seasonEnabled) return;
+        const target = e.target?.closest?.('button, .nav-item, .ring-card, .admin-hub-tile');
+        if (!target) return;
+        // Skip garland ornaments (they already have their own larger V46 click burst!)
+        if (target.classList?.contains('v46-ornament')) return;
+        const key = (typeof V46_THEME_CONFIG !== 'undefined' && V46_THEME_CONFIG[state.activeSeasonTheme])
+          ? state.activeSeasonTheme
+          : 'newyear';
+        const syms = (typeof V46_THEME_CONFIG !== 'undefined' && V46_THEME_CONFIG[key]?.symbols)
+          ? V46_THEME_CONFIG[key].symbols
+          : ['✨', '❄️', '⭐'];
+        const x = e.clientX || (target.getBoundingClientRect().left + target.getBoundingClientRect().width / 2);
+        const y = e.clientY || (target.getBoundingClientRect().top + target.getBoundingClientRect().height / 2);
+        const n = 5;
+        for (let i = 0; i < n; i++) {
+          const sp = document.createElement('span');
+          sp.className = 'v49-btn-spark';
+          sp.textContent = syms[(i + Math.floor(Math.random() * syms.length)) % syms.length];
+          sp.style.left = `${x}px`;
+          sp.style.top = `${y}px`;
+          const angle = -Math.PI * 0.15 - (Math.PI * 0.7 * i) / (n - 1) + (Math.random() - 0.5) * 0.45;
+          const dist = 24 + Math.random() * 32;
+          sp.style.setProperty('--bx', `${Math.cos(angle) * dist}px`);
+          sp.style.setProperty('--by', `${Math.sin(angle) * dist}px`);
+          sp.style.setProperty('--br', `${Math.floor((Math.random() - 0.5) * 200)}deg`);
+          document.body.appendChild(sp);
+          setTimeout(() => sp.remove(), 680);
+        }
+      }, true);
+
+      // Re-apply overlay with default ON state
+      try { if (typeof renderSeasonOverlay === 'function') renderSeasonOverlay(); } catch (e) {}
+
       applyTheme();
       applyLang();
       initSession();
     })();
     </script>
   <div id="fuReminderStack" aria-live="polite"></div>
-
-  <div id="empDirModal" class="hidden" role="dialog" aria-modal="true">
-    <div class="v47-emp-card space-y-4">
-      <div class="flex items-center justify-between pb-2" style="border-bottom:1px solid var(--border);">
-        <h3 id="empDirModalTitle" class="text-sm font-extrabold">➕ إضافة بيانات موظف</h3>
-        <button type="button" id="empDirModalClose" class="btn-secondary rounded-lg px-2.5 py-1 text-xs font-bold">✕</button>
-      </div>
-      <input type="hidden" id="empFormId">
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-          <label class="v47-field-label" id="empLblName">الاسم الكامل *</label>
-          <input type="text" id="empFormName" class="v47-input" placeholder="مثال: Ahmed Hassan">
-        </div>
-        <div>
-          <label class="v47-field-label" id="empLblUser">اليوزر نيم / الإيميل</label>
-          <input type="text" id="empFormUsername" class="v47-input" placeholder="مثال: EGSS-ahmedhassan">
-        </div>
-        <div>
-          <label class="v47-field-label" id="empLblPhone">رقم التليفون</label>
-          <input type="text" id="empFormPhone" class="v47-input" placeholder="01xxxxxxxxx">
-        </div>
-        <div>
-          <label class="v47-field-label" id="empLblTeam">الفريق / Small Team</label>
-          <input type="text" id="empFormTeam" class="v47-input" placeholder="مثال: Team Alpha">
-        </div>
-        <div>
-          <label class="v47-field-label" id="empLblRole">المسمى الوظيفي</label>
-          <input type="text" id="empFormRole" class="v47-input" placeholder="مثال: Sales Specialist">
-        </div>
-        <div>
-          <label class="v47-field-label" id="empLblHire">تاريخ التعيين</label>
-          <input type="date" id="empFormHire" class="v47-input">
-        </div>
-        <div class="sm:col-span-2">
-          <label class="v47-field-label" id="empLblBirth">🎂 تاريخ الميلاد (يظهر يومه لباقي الفريق!)</label>
-          <input type="date" id="empFormBirthday" class="v47-input">
-        </div>
-        <div class="sm:col-span-2">
-          <label class="v47-field-label" id="empLblNotes">ملاحظات إضافية</label>
-          <textarea id="empFormNotes" rows="2" class="v47-input" placeholder="أي معلومات إضافية (العنوان، طوارئ، تفضيلات...)"></textarea>
-        </div>
-      </div>
-      <div class="flex items-center justify-end gap-2 pt-2" style="border-top:1px solid var(--border);">
-        <button type="button" id="empDirCancelBtn" class="btn-secondary rounded-xl px-4 py-2 text-xs font-bold">إلغاء</button>
-        <button type="button" id="empDirSaveBtn" class="btn-primary rounded-xl px-5 py-2 text-xs font-extrabold">💾 حفظ البيانات</button>
-      </div>
-    </div>
-  </div>
 
 </body>
 </html>
