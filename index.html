@@ -2263,6 +2263,91 @@ html[data-theme="dark"] #heroTeamBenchPopover input {
   color: #f8fafc;
 }
 
+  
+/* ==================== V43: ADMIN HUB, QUICK TOOLS DROPDOWN & DAILY CHECKLIST ==================== */
+.hero-adminhub-btn {
+  padding: 9px 16px !important;
+  font-size: 13px !important;
+  font-weight: 900 !important;
+  border-radius: 13px !important;
+  background: linear-gradient(135deg, #10b981 0%, #0284c7 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 22px rgba(2, 132, 199, 0.36) !important;
+  transition: transform 0.22s ease, box-shadow 0.22s ease !important;
+}
+.hero-adminhub-btn:hover {
+  transform: translateY(-2px) scale(1.03) !important;
+  box-shadow: 0 12px 28px rgba(2, 132, 199, 0.5) !important;
+}
+.admin-hub-tile {
+  border-radius: 18px;
+  padding: 16px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+.admin-hub-tile:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+  box-shadow: 0 14px 28px rgba(37, 99, 235, 0.14);
+}
+#quickToolsMenu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 175px;
+  border-radius: 14px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22);
+  z-index: 60;
+}
+.qt-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+.qt-item:hover { background: rgba(37, 99, 235, 0.10); }
+
+.daily-check-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.daily-check-item.checked {
+  background: rgba(16, 185, 129, 0.10);
+  border-color: rgba(16, 185, 129, 0.38);
+}
+.daily-check-item.checked .dc-label {
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+
   </style>
 </head>
 <body>
@@ -2345,7 +2430,7 @@ html[data-theme="dark"] #heroTeamBenchPopover input {
               <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
               <span data-i18n="navHome">الرئيسية</span>
             </button>
-            <button type="button" data-nav="leads" id="navLeads" class="nav-item px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
+            <button type="button" data-nav="leads" id="navLeads" class="hidden nav-item px-3 py-1.5 text-[13px] whitespace-nowrap flex items-center gap-1.5">
               <i data-lucide="users" class="w-4 h-4"></i>
               <span id="navLeadsLabel" data-i18n="navMyLeads">الطلاب</span>
               <span id="navLeadsCount" class="badge badge-neutral tabular">0</span>
@@ -2392,15 +2477,19 @@ html[data-theme="dark"] #heroTeamBenchPopover input {
             <i data-lucide="upload" class="w-3.5 h-3.5" style="color: var(--accent);"></i>
             <span class="hidden sm:inline" data-i18n="importBtn">رفع ملفات</span>
           </button>
+          <div class="relative" id="quickToolsWrap">
+            <button type="button" id="quickToolsBtn" class="btn-secondary rounded-xl px-3 py-1.5 text-xs font-extrabold flex items-center gap-1.5">
+              <span>⚡ أدوات سريعة</span>
+              <span class="text-[10px]">▾</span>
+            </button>
+            <div id="quickToolsMenu" class="hidden">
+              <button type="button" data-nav="prices" class="qt-item">🏷️ <span id="qtPricesLbl">الأسعار والباقات</span></button>
+              <a href="https://alyswera.github.io/Student-Report/" target="_blank" rel="noopener" class="qt-item">📄 <span id="qtReportLbl">تقرير الطالب</span></a>
+            </div>
+          </div>
           
-          <button type="button" data-nav="prices" id="navPrices" class="rounded-lg px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 transition hover:brightness-110 shadow-sm" style="background: linear-gradient(135deg, #7c3aed, #4f46e5); color:#fff; border:1px solid rgba(255,255,255,0.2);">
-            <i data-lucide="tag" class="w-3.5 h-3.5"></i>
-            <span data-i18n="navPrices">الأسعار</span>
-          </button>
-          <a href="https://alyswera.github.io/Student-Report/" target="_blank" rel="noopener" id="navStudentReport" class="rounded-lg px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 transition hover:brightness-110 shadow-sm whitespace-nowrap" style="background: linear-gradient(135deg, #0d9488, #059669); color:#fff; border:1px solid rgba(255,255,255,0.2);">
-            <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-            <span data-i18n="navStudentReport">تقرير الطالب</span>
-          </a>
+          
+          
           <button id="langToggleBtn" type="button" class="btn-secondary rounded-lg px-2.5 py-1.5 text-xs font-semibold">EN</button>
           <button id="themeToggleBtn" type="button" class="btn-secondary rounded-lg p-1.5" aria-label="Toggle theme">
             <i data-lucide="moon" class="w-4 h-4"></i>
@@ -2465,6 +2554,7 @@ html[data-theme="dark"] #heroTeamBenchPopover input {
               <div>
                 <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
                   <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full" style="background: rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.18);" id="welcomeSubtitle">SS Tasks Manager</span>
+                  <select id="heroMonthSelect" title="اختيار الشهر" class="rounded-full px-3 py-0.5 text-[11px] font-extrabold outline-none cursor-pointer" style="background:rgba(255,255,255,0.22); border:1px solid rgba(255,255,255,0.45); color:#fff;"></select>
                   <span id="importLogPill" class="hidden text-[11px] font-medium px-2.5 py-0.5 rounded-full flex items-center gap-1" style="background: rgba(16,185,129,0.24); border: 1px solid rgba(255,255,255,0.22);"></span>
                   <button type="button" id="heroDepositsPill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 cursor-pointer transition hover:opacity-90" style="background: rgba(245,158,11,0.34); border: 1px solid rgba(255,255,255,0.28); color:#fff;"></button>
                 </div>
@@ -2479,7 +2569,11 @@ html[data-theme="dark"] #heroTeamBenchPopover input {
                   <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
                   <span data-i18n="refresh">تحديث</span>
                 </button>
-                <button type="button" id="heroExecSummaryBtn" data-nav="execSummary" class="hidden hero-exec-btn-v31 flex items-center gap-2 text-white">
+                <button type="button" id="heroAdminHubBtn" data-nav="adminHub" class="hidden hero-adminhub-btn flex items-center gap-2">
+                  <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                  <span id="heroAdminHubLbl">Admin Hub</span>
+                </button>
+                <button type="button" id="heroExecSummaryBtn" data-nav="execSummary" style="display:none !important;" class="hidden hero-exec-btn-v31 flex items-center gap-2 text-white">
                   <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
                   <span id="heroExecBtnLabel">الملخص التنفيذي</span>
                 </button>
@@ -2488,7 +2582,7 @@ html[data-theme="dark"] #heroTeamBenchPopover input {
                   <span>Coaching &amp; PIP Hub</span>
                   <span id="heroCoachingBadge" class="pip-badge-v39 tabular hidden">0</span>
                 </a>
-                <button type="button" id="heroPermissionsBtn" data-nav="permissions" class="hidden hero-perm-btn-v33 flex items-center gap-1.5">
+                <button type="button" id="heroPermissionsBtn" data-nav="permissions" style="display:none !important;" class="hidden hero-perm-btn-v33 flex items-center gap-1.5">
                   <i data-lucide="shield-check" class="w-4 h-4"></i>
                   <span id="heroPermBtnLabel">إدارة الصلاحيات</span>
                 </button>
@@ -2573,7 +2667,7 @@ html[data-theme="dark"] #heroTeamBenchPopover input {
               </div>
               <div id="leaderboardGrid" class="hero-top3-list"></div>
               <div id="heroWeightLegend" class="text-[9.5px] text-white/70 text-center pt-0.5 leading-tight">
-                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v41</span>
+                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v43</span>
               </div>
             </aside>
           </div>
@@ -2710,6 +2804,7 @@ html[data-theme="dark"] #heroTeamBenchPopover input {
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <select id="execSummaryMonthSelect" class="rounded-xl px-3 py-2 text-xs font-extrabold outline-none cursor-pointer" style="background: var(--surface); border: 1.5px solid rgba(37,99,235,0.38); color: var(--accent);"></select>
             <select id="execSummaryAgentFilter" class="rounded-xl px-3 py-2 text-xs font-bold outline-none cursor-pointer" style="background: var(--surface); border: 1.5px solid var(--border); color: var(--text-primary);">
               <option value="">كل الفريق (All Team)</option>
             </select>
@@ -2881,6 +2976,22 @@ html[data-theme="dark"] #heroTeamBenchPopover input {
           <div id="todayTasksSummaryPill" class="badge badge-red text-xs font-extrabold px-3 py-1.5 tabular">0 مهمة</div>
         </div>
 
+        <!-- 0. V43: Editable Daily Checklist (Daily Tasks / Follow Ups / 150 Mins Target) -->
+        <div class="surface rounded-2xl p-4 sm:p-5 space-y-3" style="border-top:3px solid #10b981;">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold flex items-center gap-2 text-emerald-600">
+              <i data-lucide="check-square" class="w-4 h-4"></i>
+              <span>الروتين اليومي (Daily Checklist)</span>
+            </h3>
+            <span id="dailyChecklistProgress" class="badge badge-green tabular">0 / 3</span>
+          </div>
+          <div id="dailyChecklistItems" class="space-y-2"></div>
+          <div id="dailyChecklistAdminAdd" class="hidden flex flex-wrap items-center gap-2 pt-2" style="border-top:1px solid var(--border);">
+            <input id="dcNewItemInput" type="text" placeholder="إضافة تاسك جديدة للروتين اليومي..." class="flex-1 min-w-[180px] rounded-xl px-3 py-1.5 text-xs font-bold outline-none" style="background:var(--surface); border:1.5px solid var(--border);">
+            <button type="button" id="dcAddItemBtn" class="btn-primary rounded-xl px-3.5 py-1.5 text-xs font-extrabold">+ إضافة</button>
+          </div>
+        </div>
+
         <!-- 1. Overdue & Today Follow-ups -->
         <div class="surface rounded-2xl p-4 sm:p-5 space-y-3" style="border-top:3px solid #e11d48;">
           <div class="flex items-center justify-between">
@@ -2915,6 +3026,86 @@ html[data-theme="dark"] #heroTeamBenchPopover input {
             <span id="ttRefCount" class="badge badge-blue tabular">0</span>
           </div>
           <div id="ttRefList" class="overflow-x-auto"></div>
+        </div>
+      </section>
+
+      <!-- ================= V43: CONSOLIDATED ADMIN HUB ================= -->
+      <section id="adminHubSection" class="hidden space-y-5 view-animate">
+        <div class="inner-page-banner flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button type="button" data-back-btn="1" class="btn-secondary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              <span data-i18n="backPrev">رجوع</span>
+            </button>
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2">
+                <i data-lucide="layout-grid" class="w-5 h-5 text-emerald-500"></i>
+                <span>مركز الإدارة (Admin Hub)</span>
+              </h2>
+              <p class="text-xs" style="color: var(--text-muted);">كل أدوات الإدارة، التقارير، الصلاحيات، حركة البيانات، والأرشفة في مكان واحد منظم.</p>
+            </div>
+          </div>
+          <button type="button" id="adminHubRefreshBtn" class="btn-secondary rounded-xl px-3.5 py-2 text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>تحديث الحالة</span>
+          </button>
+        </div>
+
+        <!-- 1. Quick Admin Actions Grid -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <button type="button" data-nav="execSummary" class="admin-hub-tile">
+            <span class="w-11 h-11 rounded-2xl flex items-center justify-center text-white shadow" style="background:linear-gradient(135deg,#2563eb,#4f46e5);"><i data-lucide="bar-chart-3" class="w-5 h-5"></i></span>
+            <span>الملخص التنفيذي</span>
+            <span class="text-[10.5px] font-semibold" style="color:var(--text-muted);">كل الشارتات وتحليل التيم</span>
+          </button>
+          <button type="button" id="hubPermsTile" data-nav="permissions" class="admin-hub-tile hidden">
+            <span class="w-11 h-11 rounded-2xl flex items-center justify-center text-white shadow" style="background:linear-gradient(135deg,#f59e0b,#ea580c);"><i data-lucide="shield-check" class="w-5 h-5"></i></span>
+            <span>إدارة الصلاحيات</span>
+            <span class="text-[10.5px] font-semibold" style="color:var(--text-muted);">المالك فقط (Owner)</span>
+          </button>
+          <button type="button" id="hubImportTile" class="admin-hub-tile">
+            <span class="w-11 h-11 rounded-2xl flex items-center justify-center text-white shadow" style="background:linear-gradient(135deg,#0ea5e9,#06b6d4);"><i data-lucide="upload" class="w-5 h-5"></i></span>
+            <span>رفع وتحديث الشيتات</span>
+            <span class="text-[10.5px] font-semibold" style="color:var(--text-muted);">مع اختيار الشهر</span>
+          </button>
+          <button type="button" id="hubBackupTile" class="admin-hub-tile hidden">
+            <span class="w-11 h-11 rounded-2xl flex items-center justify-center text-white shadow" style="background:linear-gradient(135deg,#10b981,#059669);"><i data-lucide="download" class="w-5 h-5"></i></span>
+            <span>نسخة احتياطية (JSON)</span>
+            <span class="text-[10.5px] font-semibold" style="color:var(--text-muted);">تحميل كل بيانات النظام</span>
+          </button>
+        </div>
+
+        <!-- 2. Live Sync Health & Tables Status -->
+        <div class="surface rounded-2xl p-4 sm:p-5 space-y-3" style="border-top:3px solid #0284c7;">
+          <h3 class="text-sm font-extrabold flex items-center gap-2">
+            <i data-lucide="activity" class="w-4 h-4 text-sky-500"></i>
+            <span>حالة الجداول وآخر تحديث</span>
+          </h3>
+          <div id="adminHubHealthGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+        </div>
+
+        <!-- 3. Monthly Archives Management -->
+        <div class="surface rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3" style="border-top:3px solid #f59e0b;">
+          <div>
+            <h3 class="text-sm font-extrabold flex items-center gap-2">
+              <i data-lucide="archive" class="w-4 h-4 text-amber-500"></i>
+              <span>أرشفة الشهور (Monthly Snapshots)</span>
+            </h3>
+            <p class="text-xs" style="color:var(--text-muted);" id="adminHubArchivesList">—</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="adminHubArchiveMonth" class="rounded-xl px-3 py-2 text-xs font-bold outline-none" style="background:var(--surface); border:1.5px solid var(--border); color:var(--text-primary);"></select>
+            <button type="button" id="adminHubSaveSnapBtn" class="btn-primary rounded-xl px-4 py-2 text-xs font-extrabold">💾 حفظ أرشيف الشهر</button>
+          </div>
+        </div>
+
+        <!-- 4. Import History Log -->
+        <div class="surface rounded-2xl p-4 sm:p-5 space-y-3 overflow-x-auto" style="border-top:3px solid #4f46e5;">
+          <h3 class="text-sm font-extrabold flex items-center gap-2">
+            <i data-lucide="history" class="w-4 h-4 text-indigo-500"></i>
+            <span>سجل رفع وتحديث البيانات (Import Log)</span>
+          </h3>
+          <div id="adminHubImportLog"></div>
         </div>
       </section>
 
@@ -3571,6 +3762,13 @@ html[data-theme="dark"] #heroTeamBenchPopover input {
           <div class="flex flex-wrap items-center gap-2">
             <input type="month" id="allocMonthFilter" class="input rounded-xl px-3 py-1.5 text-xs font-bold" />
             <select id="allocAgentFilter" class="input rounded-xl px-3 py-1.5 text-xs font-semibold hidden"></select>
+            <select id="allocYearFilter" title="السنة" class="rounded-xl px-2.5 py-2 text-xs font-bold outline-none cursor-pointer" style="background:var(--surface); border:1px solid var(--border); color:var(--text-primary);">
+              <option value="">كل السنوات</option>
+              <option value="2025">2025</option>
+              <option value="2026">2026</option>
+              <option value="2027">2027</option>
+              <option value="2028">2028</option>
+            </select>
           </div>
         </div>
         <div id="allocSummaryGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
@@ -11416,8 +11614,8 @@ alter table public.students add column if not exists interest_rank text;`;
         const leg = $('heroWeightLegend');
         if (leg) {
           leg.innerHTML = isAr
-            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v41</span>'
-            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v41</span>';
+            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v43</span>'
+            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v43</span>';
         }
         const execOpt0 = $('execSummaryAgentFilter')?.options?.[0];
         if (execOpt0) execOpt0.textContent = isAr ? 'كل الفريق (All Team)' : 'All Team';
@@ -12821,6 +13019,259 @@ alter table public.students add column if not exists interest_rank text;`;
       };
 
       setTimeout(() => { if (state.user) loadArchiveIndexCloud(); }, 1000);
+
+
+      // ================== V42: VISIBLE HERO & EXEC MONTH SELECTORS + ALLOCATION YEAR FILTER ==================
+      const _v42OrigPopulateMonths = populateMonthSelectors;
+      populateMonthSelectors = function() {
+        _v42OrigPopulateMonths();
+        const months = getAvailableMonthsList();
+        const optsHtml = months.map(mk => `<option value="${mk}" style="color:#0f172a;">📅 ${formatMonthLabelAr(mk)}${mk === currentMonthKey() ? (state.lang === 'ar' ? ' (الحالي)' : ' (Live)') : ''}</option>`).join('');
+        const heroSel = $('heroMonthSelect');
+        if (heroSel) {
+          heroSel.innerHTML = optsHtml;
+          heroSel.value = state.activeMonth || currentMonthKey();
+        }
+        const execSel = $('execSummaryMonthSelect');
+        if (execSel) {
+          execSel.innerHTML = optsHtml;
+          execSel.value = state.activeMonth || currentMonthKey();
+        }
+      };
+
+      $('heroMonthSelect')?.addEventListener('change', e => switchToMonth(e.target.value));
+      $('execSummaryMonthSelect')?.addEventListener('change', async e => {
+        await switchToMonth(e.target.value);
+        if (state.view === 'execSummary') renderExecutiveSummary();
+      });
+
+      // Keep Allocation page year filter working with month filter
+      const _allocYearSel = $('allocYearFilter');
+      if (_allocYearSel) {
+        _allocYearSel.value = String(new Date().getFullYear());
+        _allocYearSel.addEventListener('change', () => {
+          if (typeof renderAllocation === 'function') renderAllocation();
+        });
+      }
+      // Patch alloc filter inside renderAllocation rows if present
+      const _v42OrigRenderAlloc = (typeof renderAllocation === 'function') ? renderAllocation : null;
+      if (_v42OrigRenderAlloc) {
+        renderAllocation = function() {
+          _v42OrigRenderAlloc();
+          const yr = $('allocYearFilter')?.value || '';
+          if (!yr) return;
+          const tbody = $('allocTableBody') || document.querySelector('#allocationSection tbody');
+          if (!tbody) return;
+          tbody.querySelectorAll('tr').forEach(tr => {
+            const txt = tr.textContent || '';
+            if (/20\d{2}/.test(txt) && !txt.includes(yr)) {
+              tr.style.display = 'none';
+            }
+          });
+        };
+      }
+
+
+      // ================== V43: ADMIN HUB, QUICK TOOLS DROPDOWN & EDITABLE DAILY CHECKLIST ==================
+      // 1) Quick Tools Dropdown
+      $('quickToolsBtn')?.addEventListener('click', e => {
+        e.stopPropagation();
+        $('quickToolsMenu')?.classList.toggle('hidden');
+      });
+      document.addEventListener('click', e => {
+        const wrap = $('quickToolsWrap');
+        if (wrap && !wrap.contains(e.target)) $('quickToolsMenu')?.classList.add('hidden');
+      });
+      $('quickToolsMenu')?.addEventListener('click', () => $('quickToolsMenu')?.classList.add('hidden'));
+
+      // 2) Admin Hub Rendering
+      function renderAdminHub() {
+        if (!isRealAdmin()) return;
+        const ownerFlag = isOwner();
+        $('hubPermsTile')?.classList.toggle('hidden', !ownerFlag);
+        $('hubBackupTile')?.classList.toggle('hidden', !ownerFlag);
+
+        const healthEl = $('adminHubHealthGrid');
+        if (healthEl) {
+          const cards = [
+            { label: 'Students', count: state.students.length, ok: state.students.length > 0 },
+            { label: 'Class Consumption', count: state.ccRows.length, ok: state.ccRows.length > 0 },
+            { label: 'Fixed Teacher', count: state.ftRows.length, ok: state.ftRows.length > 0 },
+            { label: 'English Club', count: state.ecRows.length, ok: state.ecRows.length > 0 },
+            { label: 'Call Duration Rows', count: state.durationRows.length, ok: state.durationRows.length > 0 },
+            { label: 'Cash Agents', count: (state.cashRows || []).length, ok: (state.cashRows || []).length > 0 },
+          ];
+          healthEl.innerHTML = cards.map(c => `
+            <div class="rounded-xl p-3 text-center" style="border:1.5px solid ${c.ok ? 'rgba(16,185,129,0.38)' : 'rgba(245,158,11,0.4)'}; background:${c.ok ? 'rgba(16,185,129,0.08)' : 'rgba(245,158,11,0.08)'};">
+              <div class="text-[10.5px] font-bold" style="color:var(--text-muted);">${c.label}</div>
+              <div class="text-lg font-black tabular mt-0.5 ${c.ok ? 'text-emerald-600' : 'text-amber-500'}">${c.count.toLocaleString()}</div>
+            </div>`).join('');
+        }
+
+        const arcSel = $('adminHubArchiveMonth');
+        if (arcSel) {
+          const months = getAvailableMonthsList();
+          arcSel.innerHTML = months.map(mk => `<option value="${mk}">${formatMonthLabelAr(mk)} (${mk})</option>`).join('');
+          arcSel.value = state.activeMonth || currentMonthKey();
+        }
+        const arcList = $('adminHubArchivesList');
+        if (arcList) {
+          arcList.textContent = (state.archiveMonths || []).length
+            ? `الشهور المؤرشفة: ${state.archiveMonths.map(m => formatMonthLabelAr(m)).join(' · ')}`
+            : 'لا توجد شهور مؤرشفة بعد.';
+        }
+
+        const logEl = $('adminHubImportLog');
+        if (logEl) {
+          const logs = state.importLogs || [];
+          logEl.innerHTML = logs.length ? `
+            <table class="arena-table-v31">
+              <thead><tr><th>التاريخ</th><th style="text-align:right;">الملفات</th><th>عدد الصفوف</th><th>بواسطة</th></tr></thead>
+              <tbody>${logs.map(l => `<tr>
+                <td class="text-center tabular">${escapeHtml(l.date || '—')}</td>
+                <td style="text-align:right;">${escapeHtml(l.file || '—')}</td>
+                <td class="text-center tabular font-bold">${Number(l.rows || 0).toLocaleString()}</td>
+                <td class="text-center">${escapeHtml(l.by || 'Admin')}</td>
+              </tr>`).join('')}</tbody>
+            </table>` : `<div class="text-xs py-3 text-center" style="color:var(--text-muted);">لا توجد عمليات رفع مسجلة حتى الآن.</div>`;
+        }
+      }
+
+      $('hubImportTile')?.addEventListener('click', () => $('openImportBtn')?.click());
+      $('hubBackupTile')?.addEventListener('click', () => $('ownerBackupJsonBtn')?.click());
+      $('adminHubRefreshBtn')?.addEventListener('click', async () => {
+        await loadStudents();
+        if (typeof loadSharedCloudData === 'function') await loadSharedCloudData();
+        renderAdminHub();
+        showToast('✓ تم تحديث حالة مركز الإدارة');
+      });
+      $('adminHubSaveSnapBtn')?.addEventListener('click', async () => {
+        const mk = $('adminHubArchiveMonth')?.value || state.activeMonth || currentMonthKey();
+        await saveMonthSnapshot(mk);
+        renderAdminHub();
+        showToast(`✓ تم حفظ أرشيف شهر ${formatMonthLabelAr(mk)}`);
+      });
+
+      // 3) Editable Daily Checklist (Default: Daily Tasks / Follow Ups / 150 Mins Target)
+      const DEFAULT_DAILY_CHECKLIST = [
+        { id: 'dc_tasks', label: 'Daily Tasks' },
+        { id: 'dc_followups', label: 'Follow Ups' },
+        { id: 'dc_150min', label: '150 Mins Target' }
+      ];
+      state.dailyChecklistItems = safeStorage.getJson('crm_daily_checklist_items', DEFAULT_DAILY_CHECKLIST);
+
+      function getTodayCheckedMap() {
+        return safeStorage.getJson(`crm_dc_checked_${todayStr()}`, {});
+      }
+      function setTodayCheckedMap(m) {
+        safeStorage.set(`crm_dc_checked_${todayStr()}`, JSON.stringify(m));
+      }
+
+      async function loadDailyChecklistCloud() {
+        try {
+          const { data, error } = await sb.from('app_settings').select('value').eq('key', 'daily_checklist_items').maybeSingle();
+          if (!error && Array.isArray(data?.value) && data.value.length) {
+            state.dailyChecklistItems = data.value;
+            safeStorage.set('crm_daily_checklist_items', JSON.stringify(data.value));
+          }
+        } catch (e) {}
+        renderDailyChecklist();
+      }
+
+      async function saveDailyChecklistCloud() {
+        safeStorage.set('crm_daily_checklist_items', JSON.stringify(state.dailyChecklistItems));
+        if (isRealAdmin() && typeof sbUpsertSetting === 'function') {
+          await sbUpsertSetting('daily_checklist_items', state.dailyChecklistItems);
+        }
+        renderDailyChecklist();
+      }
+
+      function renderDailyChecklist() {
+        const wrap = $('dailyChecklistItems');
+        const prog = $('dailyChecklistProgress');
+        const addBar = $('dailyChecklistAdminAdd');
+        if (!wrap) return;
+        const items = state.dailyChecklistItems || DEFAULT_DAILY_CHECKLIST;
+        const checkedMap = getTodayCheckedMap();
+        const isAdm = isRealAdmin();
+        if (addBar) addBar.classList.toggle('hidden', !isAdm);
+
+        const doneCount = items.filter(it => checkedMap[it.id]).length;
+        if (prog) prog.textContent = `${doneCount} / ${items.length}`;
+
+        wrap.innerHTML = items.map(it => {
+          const chk = Boolean(checkedMap[it.id]);
+          return `
+            <div class="daily-check-item ${chk ? 'checked' : ''}">
+              <label class="flex items-center gap-2.5 flex-1 cursor-pointer">
+                <input type="checkbox" data-dc-toggle="${escapeHtml(it.id)}" ${chk ? 'checked' : ''} class="w-4 h-4 accent-emerald-600 cursor-pointer">
+                <span class="dc-label text-xs sm:text-sm font-extrabold">${escapeHtml(it.label)}</span>
+              </label>
+              ${isAdm ? `
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-dc-edit="${escapeHtml(it.id)}" class="text-[11px] font-bold px-2 py-0.5 rounded-lg" style="background:rgba(37,99,235,0.12); color:var(--accent);">✎</button>
+                <button type="button" data-dc-del="${escapeHtml(it.id)}" class="text-[11px] font-bold px-2 py-0.5 rounded-lg" style="background:rgba(225,29,72,0.12); color:#e11d48;">✕</button>
+              </div>` : ''}
+            </div>`;
+        }).join('');
+      }
+
+      $('dailyChecklistItems')?.addEventListener('change', e => {
+        const cb = e.target.closest('input[data-dc-toggle]');
+        if (!cb) return;
+        const m = getTodayCheckedMap();
+        m[cb.dataset.dcToggle] = cb.checked;
+        setTodayCheckedMap(m);
+        renderDailyChecklist();
+      });
+
+      $('dailyChecklistItems')?.addEventListener('click', async e => {
+        if (!isRealAdmin()) return;
+        const delBtn = e.target.closest('[data-dc-del]');
+        if (delBtn) {
+          const id = delBtn.dataset.dcDel;
+          state.dailyChecklistItems = state.dailyChecklistItems.filter(it => it.id !== id);
+          await saveDailyChecklistCloud();
+          showToast('تم حذف التاسك من الروتين اليومي');
+          return;
+        }
+        const editBtn = e.target.closest('[data-dc-edit]');
+        if (editBtn) {
+          const id = editBtn.dataset.dcEdit;
+          const item = state.dailyChecklistItems.find(it => it.id === id);
+          if (!item) return;
+          const next = prompt('عدّل اسم التاسك:', item.label);
+          if (next && next.trim()) {
+            item.label = next.trim();
+            await saveDailyChecklistCloud();
+            showToast('✓ تم تعديل التاسك للجميع');
+          }
+        }
+      });
+
+      $('dcAddItemBtn')?.addEventListener('click', async () => {
+        if (!isRealAdmin()) return;
+        const inp = $('dcNewItemInput');
+        const txt = (inp?.value || '').trim();
+        if (!txt) return;
+        state.dailyChecklistItems.push({ id: `dc_${Date.now()}`, label: txt });
+        inp.value = '';
+        await saveDailyChecklistCloud();
+        showToast('✓ تمت إضافة التاسك للروتين اليومي للجميع');
+      });
+
+      const _v43RenderAll = renderAll;
+      renderAll = function() {
+        _v43RenderAll();
+        const isAdm = isRealAdmin();
+        $('heroAdminHubBtn')?.classList.toggle('hidden', !isAdm);
+        const hubSec = $('adminHubSection');
+        if (hubSec) hubSec.classList.toggle('hidden', state.view !== 'adminHub' || !isAdm);
+        if (state.view === 'adminHub' && isAdm) renderAdminHub();
+        if (state.view === 'todayTasks') renderDailyChecklist();
+      };
+
+      setTimeout(() => { if (state.user) loadDailyChecklistCloud(); }, 1100);
 
       applyTheme();
       applyLang();
