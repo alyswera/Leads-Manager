@@ -2327,7 +2327,8 @@ html[data-theme="dark"] #heroTeamBenchPopover input {
               <div class="font-bold text-sm leading-tight" data-i18n="appName">SS Tasks Manager</div>
               <div class="text-[11px] leading-tight flex items-center gap-1.5" style="color: var(--text-muted);">
                 <span class="w-1.5 h-1.5 rounded-full pulse-dot" style="background: var(--emerald);"></span>
-                <span id="headerMonthLabel" class="tabular">2026-12</span>
+                <span id="headerMonthLabel" class="hidden">2026-12</span>
+                <select id="headerMonthSelect" title="اختيار الشهر" class="tabular font-extrabold text-[11px] rounded-md px-1.5 py-0.5 outline-none cursor-pointer" style="background:rgba(37,99,235,0.12); color:var(--accent); border:1px solid rgba(37,99,235,0.28);"></select>
               </div>
               <div class="header-sync-line tabular" style="margin-top:1px;">
                 <span id="headerDataUpdated" title="آخر تحديث للبيانات"></span>
@@ -2443,6 +2444,13 @@ html[data-theme="dark"] #heroTeamBenchPopover input {
       </div>
 
       <!-- ================= CLEAN VISUAL HOME VIEW ================= -->
+      <div id="v41ArchiveBanner" class="hidden mb-3 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-bold" style="background:linear-gradient(135deg, rgba(245,158,11,0.18), rgba(234,88,12,0.14)); border:1.5px solid rgba(245,158,11,0.45); color:var(--text-primary);">
+        <span id="v41ArchiveText">📦 أنت الآن تعرض أرشيف شهر سابق (للقراءة فقط) — قاعدة استهلاك الحصص: 12+</span>
+        <div class="flex items-center gap-2">
+          <button type="button" id="v41UpdateArchiveBtn" class="hidden rounded-lg px-2.5 py-1 text-[11px] font-extrabold bg-amber-500 text-white hover:bg-amber-600 transition">💾 تحديث أرشيف الشهر</button>
+          <button type="button" id="v41BackLiveBtn" class="rounded-lg px-2.5 py-1 text-[11px] font-extrabold bg-blue-600 text-white hover:bg-blue-700 transition">العودة للشهر الحالي</button>
+        </div>
+      </div>
       <section id="homeSection" class="space-y-5 view-animate">
         <!-- Hero Banner with Rotating Motivational Quote & Import Log Pill -->
         <div class="rounded-2xl text-white relative hero-banner-v18 shadow-md">
@@ -2565,7 +2573,7 @@ html[data-theme="dark"] #heroTeamBenchPopover input {
               </div>
               <div id="leaderboardGrid" class="hero-top3-list"></div>
               <div id="heroWeightLegend" class="text-[9.5px] text-white/70 text-center pt-0.5 leading-tight">
-                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v40</span>
+                تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v41</span>
               </div>
             </aside>
           </div>
@@ -2816,10 +2824,16 @@ html[data-theme="dark"] #heroTeamBenchPopover input {
               <p class="text-xs" id="permPageSub" style="color: var(--text-muted);">حساب المالك (Owner) محمي بالكامل ولا يمكن لأي أدمن تعديله أو إيقافه. يمكنك ترقية الموظفين لأدمن وتخصيص صلاحياتهم الفرعية.</p>
             </div>
           </div>
-          <button type="button" id="refreshPermsBtn" class="btn-secondary rounded-xl px-3.5 py-2 text-xs font-bold flex items-center gap-1.5">
+          <div class="flex items-center gap-2">
+            <button type="button" id="ownerBackupJsonBtn" class="rounded-xl px-3.5 py-2 text-xs font-extrabold flex items-center gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700 transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>نسخة احتياطية كاملة (JSON)</span>
+            </button>
+            <button type="button" id="refreshPermsBtn" class="btn-secondary rounded-xl px-3.5 py-2 text-xs font-bold flex items-center gap-1.5">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
             <span>تحديث القائمة</span>
           </button>
+          </div>
         </div>
 
         <div class="surface rounded-2xl p-4 sm:p-5 overflow-x-auto">
@@ -3740,6 +3754,13 @@ html[data-theme="dark"] #heroTeamBenchPopover input {
         </label>
 
         <div id="importPreview" class="hidden surface-subtle rounded-xl p-3 text-xs space-y-1"></div>
+        <div class="mb-3 p-3 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs font-bold" style="background:rgba(37,99,235,0.08); border:1px solid rgba(37,99,235,0.22);">
+          <label for="importTargetMonth" class="flex items-center gap-1.5">📅 <span>هذه البيانات تابعة لشهر:</span></label>
+          <div class="flex items-center gap-2">
+            <select id="importTargetMonth" class="rounded-lg px-2.5 py-1.5 text-xs font-extrabold outline-none cursor-pointer" style="background:var(--surface); border:1.5px solid var(--border); color:var(--text-primary);"></select>
+            <button type="button" id="v41SnapshotNowBtn" class="rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold bg-amber-500 text-white hover:bg-amber-600 transition" title="حفظ نسخة أرشيف للشهر المعروض حالياً">أرشفة الشهر</button>
+          </div>
+        </div>
         <div id="importProgressWrap" class="hidden space-y-1.5">
           <div class="flex justify-between text-[11px]" style="color: var(--text-muted);">
             <span id="importProgressLabel">0 / 0</span>
@@ -11395,8 +11416,8 @@ alter table public.students add column if not exists interest_rank text;`;
         const leg = $('heroWeightLegend');
         if (leg) {
           leg.innerHTML = isAr
-            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v40</span>'
-            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v40</span>';
+            ? 'تحقيق الكاش 30% · استهلاك الحصص 25% · تثبيت المعلم 25% · النادي الإنجليزي 20% <span style="opacity:.6;">· v41</span>'
+            : 'Cash 30% · Class Consumption 25% · Fixed Teacher 25% · English Club 20% <span style="opacity:.6;">· v41</span>';
         }
         const execOpt0 = $('execSummaryAgentFilter')?.options?.[0];
         if (execOpt0) execOpt0.textContent = isAr ? 'كل الفريق (All Team)' : 'All Team';
@@ -12581,6 +12602,225 @@ alter table public.students add column if not exists interest_rank text;`;
         if (tc) tc.classList.toggle('hero-dur-clickable', isRealAdmin());
         setTimeout(v34SyncActiveRingConnector, 40);
       };
+
+
+      // ================== V41: MONTH SELECTOR, ARCHIVE SNAPSHOTS, IMPORT TARGET MONTH & OWNER BACKUP JSON ==================
+      state.activeMonth = currentMonthKey(); // default to live calendar month (e.g. 2027-01)
+      state.archiveMonths = safeStorage.getJson('crm_archive_months', ['2026-12']);
+      state.isViewingArchive = false;
+      state.liveBackupInMem = null;
+
+      function getAvailableMonthsList() {
+        const set = new Set([currentMonthKey(), '2026-12', ...(state.archiveMonths || [])]);
+        (state.durationRows || []).forEach(r => {
+          const mk = String(r.call_date || '').slice(0, 7);
+          if (/^\d{4}-\d{2}$/.test(mk)) set.add(mk);
+        });
+        return [...set].sort().reverse();
+      }
+
+      function formatMonthLabelAr(mk) {
+        const [y, m] = String(mk).split('-');
+        const namesAr = { '01':'يناير','02':'فبراير','03':'مارس','04':'أبريل','05':'مايو','06':'يونيو','07':'يوليو','08':'أغسطس','09':'سبتمبر','10':'أكتوبر','11':'نوفمبر','12':'ديسمبر' };
+        const namesEn = { '01':'Jan','02':'Feb','03':'Mar','04':'Apr','05':'May','06':'Jun','07':'Jul','08':'Aug','09':'Sep','10':'Oct','11':'Nov','12':'Dec' };
+        const nm = state.lang === 'ar' ? (namesAr[m] || m) : (namesEn[m] || m);
+        return `${nm} ${y}`;
+      }
+
+      function populateMonthSelectors() {
+        const months = getAvailableMonthsList();
+        const hdrSel = $('headerMonthSelect');
+        if (hdrSel) {
+          hdrSel.innerHTML = months.map(mk => `<option value="${mk}">${formatMonthLabelAr(mk)}${mk === currentMonthKey() ? (state.lang === 'ar' ? ' (الحالي)' : ' (Live)') : ''}</option>`).join('');
+          hdrSel.value = state.activeMonth || currentMonthKey();
+        }
+        const impSel = $('importTargetMonth');
+        if (impSel) {
+          const cur = impSel.value;
+          impSel.innerHTML = months.map(mk => `<option value="${mk}">${formatMonthLabelAr(mk)} (${mk})</option>`).join('');
+          impSel.value = months.includes(cur) ? cur : currentMonthKey();
+        }
+      }
+
+      // Override getCurrentCcThreshold: Past months ALWAYS evaluate on end-of-month (12+)!
+      const _v41OrigCcThr = getCurrentCcThreshold;
+      getCurrentCcThreshold = function() {
+        if (state.activeMonth && state.activeMonth < currentMonthKey()) {
+          return 12; // Closed/past month uses final end-of-month target (12+)
+        }
+        return _v41OrigCcThr();
+      };
+
+      async function saveMonthSnapshot(monthKey, customPayload) {
+        if (!isRealAdmin()) return false;
+        const snap = customPayload || {
+          month: monthKey,
+          saved_at: new Date().toISOString(),
+          ccRows: state.ccRows || [],
+          ftRows: state.ftRows || [],
+          ecRows: state.ecRows || [],
+          cashRows: state.cashRows || [],
+          teamBenchmarks: state.teamBenchmarks || {},
+          teamSnapshot: getUnifiedTeamRanking(),
+          durationMtdRows: state.durationMtdRows || []
+        };
+        const key = `month_snapshot_${monthKey}`;
+        safeStorage.set(`crm_${key}`, JSON.stringify(snap));
+        if (typeof sbUpsertSetting === 'function') await sbUpsertSetting(key, snap);
+        const months = [...new Set([...(state.archiveMonths || []), monthKey])].sort().reverse();
+        state.archiveMonths = months;
+        safeStorage.set('crm_archive_months', JSON.stringify(months));
+        if (typeof sbUpsertSetting === 'function') await sbUpsertSetting('monthly_archives_index', months);
+        populateMonthSelectors();
+        return true;
+      }
+
+      async function loadArchiveIndexCloud() {
+        try {
+          const { data } = await sb.from('app_settings').select('value').eq('key', 'monthly_archives_index').maybeSingle();
+          if (Array.isArray(data?.value) && data.value.length) {
+            state.archiveMonths = [...new Set([...(state.archiveMonths || []), ...data.value])].sort().reverse();
+            safeStorage.set('crm_archive_months', JSON.stringify(state.archiveMonths));
+          }
+        } catch (e) {}
+        populateMonthSelectors();
+      }
+
+      async function switchToMonth(mk) {
+        const liveMk = currentMonthKey();
+        if (mk === liveMk) {
+          state.activeMonth = liveMk;
+          state.isViewingArchive = false;
+          if (state.liveBackupInMem) {
+            state.ccRows = state.liveBackupInMem.ccRows;
+            state.ftRows = state.liveBackupInMem.ftRows;
+            state.ecRows = state.liveBackupInMem.ecRows;
+            state.cashRows = state.liveBackupInMem.cashRows;
+            state.teamBenchmarks = state.liveBackupInMem.teamBenchmarks;
+            state.teamSnapshot = state.liveBackupInMem.teamSnapshot;
+            state.durationMtdRows = state.liveBackupInMem.durationMtdRows;
+            state.liveBackupInMem = null;
+          }
+          $('v41ArchiveBanner')?.classList.add('hidden');
+          renderAll();
+          showToast(`تم العرض المباشر لشهر ${formatMonthLabelAr(liveMk)}`);
+          return;
+        }
+        // Save live state in memory once before switching to a past month
+        if (!state.liveBackupInMem) {
+          state.liveBackupInMem = {
+            ccRows: state.ccRows,
+            ftRows: state.ftRows,
+            ecRows: state.ecRows,
+            cashRows: state.cashRows,
+            teamBenchmarks: state.teamBenchmarks,
+            teamSnapshot: state.teamSnapshot,
+            durationMtdRows: state.durationMtdRows
+          };
+        }
+        let snap = null;
+        try {
+          const { data } = await sb.from('app_settings').select('value').eq('key', `month_snapshot_${mk}`).maybeSingle();
+          if (data?.value) snap = data.value;
+        } catch (e) {}
+        if (!snap) snap = safeStorage.getJson(`crm_month_snapshot_${mk}`, null);
+
+        state.activeMonth = mk;
+        state.isViewingArchive = true;
+        if (snap) {
+          state.ccRows = snap.ccRows || [];
+          state.ftRows = snap.ftRows || [];
+          state.ecRows = snap.ecRows || [];
+          state.cashRows = snap.cashRows || [];
+          state.teamBenchmarks = snap.teamBenchmarks || state.teamBenchmarks;
+          state.teamSnapshot = snap.teamSnapshot || state.teamSnapshot;
+          state.durationMtdRows = snap.durationMtdRows || state.durationMtdRows;
+          if ($('v41ArchiveText')) $('v41ArchiveText').textContent = `📦 تعرض الآن أرشيف ${formatMonthLabelAr(mk)} (محفوظ سحابياً) — قاعدة الاستهلاك: 12+`;
+        } else {
+          if ($('v41ArchiveText')) $('v41ArchiveText').textContent = `📅 تعرض الآن شهر ${formatMonthLabelAr(mk)} بالبيانات الحالية (قاعدة 12+) — اضغط "تحديث أرشيف الشهر" لحفظ لقطة ثابتة له قبل رفع داتا جديدة.`;
+        }
+        $('v41ArchiveBanner')?.classList.remove('hidden');
+        $('v41UpdateArchiveBtn')?.classList.toggle('hidden', !isRealAdmin());
+        renderAll();
+      }
+
+      $('headerMonthSelect')?.addEventListener('change', e => switchToMonth(e.target.value));
+      $('v41BackLiveBtn')?.addEventListener('click', () => switchToMonth(currentMonthKey()));
+      $('v41UpdateArchiveBtn')?.addEventListener('click', async () => {
+        const mk = state.activeMonth || '2026-12';
+        await saveMonthSnapshot(mk);
+        showToast(`✓ تم حفظ أرشيف شهر ${formatMonthLabelAr(mk)} سحابياً بنجاح`);
+      });
+      $('v41SnapshotNowBtn')?.addEventListener('click', async () => {
+        const mk = $('importTargetMonth')?.value || state.activeMonth || '2026-12';
+        await saveMonthSnapshot(mk);
+        showToast(`✓ تم حفظ أرشيف شهر ${formatMonthLabelAr(mk)} سحابياً بنجاح`);
+      });
+
+      // Route imports cleanly: if Admin picks a PAST month in #importTargetMonth, save into that month's archive snapshot instead of overwriting live January data!
+      const _v41OrigRunImport = runImport;
+      runImport = async function() {
+        const targetMk = $('importTargetMonth')?.value || currentMonthKey();
+        if (targetMk < currentMonthKey()) {
+          const queue = (state.importQueue || []).filter(q => q.rows.length > 0 && q.kind !== 'unknown');
+          if (!queue.length) { showToast('لا توجد بيانات صالحة للاستيراد'); return; }
+          let snap = safeStorage.getJson(`crm_month_snapshot_${targetMk}`, null) || {
+            month: targetMk,
+            saved_at: new Date().toISOString(),
+            ccRows: [], ftRows: [], ecRows: [], cashRows: state.cashRows || [], teamBenchmarks: state.teamBenchmarks || {}, teamSnapshot: [], durationMtdRows: []
+          };
+          queue.forEach(item => {
+            if (item.kind === 'cc') snap.ccRows = item.rows;
+            if (item.kind === 'ft') snap.ftRows = item.rows;
+            if (item.kind === 'ec') snap.ecRows = item.rows;
+            if (item.kind === 'duration') snap.durationMtdRows = item.rows;
+          });
+          snap.saved_at = new Date().toISOString();
+          await saveMonthSnapshot(targetMk, snap);
+          $('importModal')?.classList.remove('open');
+          state.importQueue = [];
+          showToast(`✓ تم تحديث أرشيف شهر ${formatMonthLabelAr(targetMk)} بدون التأثير على الشهر الحالي!`);
+          if (state.activeMonth === targetMk) await switchToMonth(targetMk);
+          return;
+        }
+        await _v41OrigRunImport();
+        populateMonthSelectors();
+      };
+
+      // One-Click Full Backup JSON Download (Owner Only)
+      $('ownerBackupJsonBtn')?.addEventListener('click', () => {
+        if (!isOwner()) return;
+        const backup = {
+          exported_at: new Date().toISOString(),
+          version: 'v41',
+          students: state.students || [],
+          ccRows: state.ccRows || [],
+          ftRows: state.ftRows || [],
+          ecRows: state.ecRows || [],
+          cashRows: state.cashRows || [],
+          durationRows: state.durationRows || [],
+          durationMtdRows: state.durationMtdRows || [],
+          deposits: state.deposits || [],
+          referrals: state.referrals || [],
+          teamBenchmarks: state.teamBenchmarks || {},
+          teamSnapshot: state.teamSnapshot || [],
+          archiveMonths: state.archiveMonths || []
+        };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `ss-tasks-backup-${todayStr()}.json`;
+        a.click();
+        showToast('✓ تم تحميل النسخة الاحتياطية الكاملة (JSON) على جهازك');
+      });
+
+      const _v41RenderAll = renderAll;
+      renderAll = function() {
+        _v41RenderAll();
+        populateMonthSelectors();
+      };
+
+      setTimeout(() => { if (state.user) loadArchiveIndexCloud(); }, 1000);
 
       applyTheme();
       applyLang();
