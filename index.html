@@ -16026,6 +16026,102 @@ alter table public.students add column if not exists interest_rank text;`;
       // Also fetch current user's fresh checklist state right after session/profile loads
       setTimeout(() => { if (state.user) loadTeamDailyChecksCloud(); }, 1800);
 
+      // ================== V56: STRICT AGENT-SCOPED EXPORT & TEXT-LOCKED STUDENT IDs ==================
+      exportCsv = function() {
+        const isAdm = isRealAdmin();
+        const scopeRaw = String(effectiveAgentScope() || '').trim();
+        const scopeKey = (typeof v51CompactKey === 'function')
+          ? v51CompactKey(scopeRaw)
+          : scopeRaw.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, '');
+
+        // Fail closed for non-admins without an assigned agent_name — NEVER leak other employees' leads!
+        if (!isAdm && !scopeKey) {
+          showToast(state.lang === 'ar'
+            ? 'لا يمكن التصدير: حسابك غير مربوط باسم موظف في النظام.'
+            : 'Export blocked: no agent_name linked to your profile.', true);
+          return;
+        }
+
+        let list = ['home', 'performance'].includes(state.view)
+          ? (state.students || []).slice()
+          : getFilteredStudents();
+
+        // Enforce strict per-agent scoping for agents (and Admin previewing as agent)
+        if (!isAdm || state.agentViewAs) {
+          list = list.filter(s => {
+            const ag = String(s?.agent_name || '').trim();
+            const agKey = (typeof v51CompactKey === 'function')
+              ? v51CompactKey(ag)
+              : ag.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, '');
+            return Boolean(agKey && agKey === scopeKey);
+          });
+        }
+
+        if (!list.length) { showToast(t('emptyTitle')); return; }
+
+        const headers = ['student_id', 'agent_name', 'category', 'pool', 'current_point', 'this_month_consumption', 'last_month_consumption', 'contacted_this_month', 'crm_status', 'is_potential', 'is_dead_case', 'next_follow_up', 'last_note'];
+        const rows = list.map(s => [
+          String(s.student_id ?? '').trim(),
+          String(s.agent_name ?? '').trim(),
+          getCategory(s),
+          isInsidePool(s) ? 'Inside Pool' : 'Outside Pool',
+          Number(s.current_point ?? 0),
+          Number(s.this_month_consumption ?? 0),
+          Number(s.last_month_consumption ?? 0),
+          isContactedThisMonth(s) ? 'Yes' : 'No',
+          String(s.crm_status || ''),
+          s.is_potential ? 'Yes' : 'No',
+          s.is_dead_case ? 'Yes' : 'No',
+          String(s.next_follow_up || ''),
+          String(s.last_note || '')
+        ]);
+
+        const safeScope = (!isAdm || state.agentViewAs) ? `-${scopeRaw.replace(/[^a-zA-Z0-9_-]+/g, '')}` : '-team';
+        const baseName = `ss-tasks-manager-${state.view}${safeScope}-${todayStr()}`;
+
+        // Prefer real .xlsx with student_id locked as TEXT ('s') so Excel NEVER alters/rounds/reformats long IDs!
+        if (typeof XLSX !== 'undefined' && XLSX?.utils && XLSX?.writeFile) {
+          const aoa = [headers, ...rows];
+          const ws = XLSX.utils.aoa_to_sheet(aoa);
+          // Force column A (student_id) cells to literal string type
+          for (let r = 1; r <= rows.length; r++) {
+            const addr = XLSX.utils.encode_cell({ r, c: 0 });
+            if (ws[addr]) {
+              ws[addr].t = 's';
+              ws[addr].v = rows[r - 1][0];
+              ws[addr].z = '@';
+            }
+          }
+          ws['!cols'] = [
+            { wch: 16 }, { wch: 18 }, { wch: 10 }, { wch: 14 },
+            { wch: 12 }, { wch: 14 }, { wch: 14 }, { wch: 12 },
+            { wch: 16 }, { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 30 }
+          ];
+          const wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(wb, ws, 'Leads');
+          XLSX.writeFile(wb, `${baseName}.xlsx`);
+          return;
+        }
+
+        // Fallback UTF-8 CSV
+        const csv = [
+          headers.join(','),
+          ...rows.map(r => r.map((v, idx) => {
+            const str = String(v).replace(/"/g, '""');
+            return idx === 0 ? `"=""${str}"""` : `"${str}"`;
+          }).join(','))
+        ].join('\n');
+        const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${baseName}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      };
+
       applyTheme();
       applyLang();
       initSession();
